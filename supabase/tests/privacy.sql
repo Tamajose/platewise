@@ -46,11 +46,16 @@ begin
   if jsonb_array_length(overview->'water')<>0 then raise exception 'Water deletion did not update overview'; end if;
 end;
 $$;
+reset role;
+
+-- Keep the synthetic Storage row inside a savepoint so it can be rolled back.
+savepoint with_storage_object;
+set local role authenticated;
 insert into storage.objects(bucket_id,name,owner_id)
   values ('meal-media','71111111-1111-4111-8111-111111111111/73333333-3333-4333-8333-333333333333.jpg','71111111-1111-4111-8111-111111111111');
 reset role;
 do $$
-declare uid uuid:='71111111-1111-4111-8111-111111111111'; r jsonb;
+declare uid uuid:='71111111-1111-4111-8111-111111111111';
 begin
   perform public.pw_delete_begin(uid,false);
   begin
@@ -59,8 +64,15 @@ begin
   exception when raise_exception then if sqlerrm <> 'STORAGE_PENDING' then raise; end if;
   end;
   if not exists(select 1 from public.deletion_jobs where user_id=uid) then raise exception 'Deletion job lost'; end if;
-  -- Simulate the Storage API removing the physical object and deleting its metadata.
-  delete from storage.objects where owner_id=uid::text;
+end;
+$$;
+rollback to savepoint with_storage_object;
+release savepoint with_storage_object;
+
+do $$
+declare uid uuid:='71111111-1111-4111-8111-111111111111'; r jsonb;
+begin
+  perform public.pw_delete_begin(uid,false);
   r:=public.pw_delete_finalize(uid,false);
   if (r->>'delete_account')::boolean
     or not exists(select 1 from auth.users where id=uid)
