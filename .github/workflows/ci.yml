@@ -1,0 +1,46 @@
+name: PlateWise checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release --no-web-resources-cdn
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.76.15
+      - run: deno fmt --check --config supabase/functions/deno.json supabase/functions tools/evaluate.ts tools/metrics.ts
+      - run: deno lint --config supabase/functions/deno.json supabase/functions tools/evaluate.ts tools/metrics.ts
+      - run: deno check --config supabase/functions/deno.json supabase/functions/platewise/index.ts
+      - run: deno test --allow-env --config supabase/functions/deno.json supabase/functions/_shared
+      - run: supabase start -x studio,mailpit,imgproxy,logflare,vector,realtime,supavisor,postgres-meta,edge-runtime
+      - run: |
+          psql postgresql://postgres:postgres@localhost:54322/postgres -f supabase/tests/core.sql
+          psql postgresql://postgres:postgres@localhost:54322/postgres -f supabase/tests/privacy.sql
