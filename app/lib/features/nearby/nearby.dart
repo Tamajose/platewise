@@ -14,8 +14,9 @@ import '../../core/widgets/plate_widgets.dart';
 import '../comparison/decide.dart';
 import '../comparison/decision_models.dart';
 import '../meal_logging/review.dart';
+import 'restaurant_search.dart';
 
-const areas = {
+const _areas = {
   'Cumilla Town Hall': LatLng(23.4607, 91.1809),
   'University of Cumilla area': LatLng(23.4243, 91.1386),
   'Dhaka Dhanmondi': LatLng(23.746, 90.376),
@@ -29,24 +30,16 @@ class NearbyScreen extends ConsumerStatefulWidget {
 
 class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   final map = MapController();
-  LatLng point = areas.values.first;
-  String? area = areas.keys.first, error;
+  LatLng? point;
+  String? area, locationError, searchError;
+  String query = '';
   double radius = 3;
-  bool showMap = true,
-      dirty = false,
+  bool showMap = false,
       loading = false,
       locating = false,
-      mapReady = false;
-  int searchRevision = 0;
-  List<NearbyMeal>? meals;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) search();
-    });
-  }
+      mapReady = false,
+      showSamples = false;
+  List<NearbyRestaurant>? restaurants;
 
   @override
   void dispose() {
@@ -58,16 +51,21 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     setState(() {
       point = value;
       area = label;
-      dirty = true;
+      restaurants = null;
+      locationError = null;
+      searchError = null;
     });
     if (showMap && mapReady && move) map.move(value, 13.5);
   }
 
   Future<void> locate() async {
+    if (locating || loading) return;
     setState(() {
       locating = true;
-      error = null;
+      locationError = null;
+      searchError = null;
     });
+    final Position here;
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
         throw const PlateError(
@@ -75,7 +73,8 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
         );
       }
       var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.unableToDetermine) {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied ||
@@ -84,169 +83,124 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
           'Location permission was denied. Select a place or tap the map.',
         );
       }
-      final here = await Geolocator.getCurrentPosition(
+      here = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.medium,
           timeLimit: Duration(seconds: 8),
         ),
       );
-      if (mounted) {
-        select(
-          LatLng(here.latitude, here.longitude),
-          label: 'Current location',
-        );
-      }
     } on Object catch (e) {
       if (mounted) {
-        setState(
-          () => error = e is PlateError ? e.message : 'Current location could not be found. Select a place or tap the map.',
-        );
+        setState(() {
+          locationError = e is PlateError ? e.message : 'Current location could not be found. Select a place or tap the map.';
+        });
       }
+      return;
     } finally {
       if (mounted) setState(() => locating = false);
     }
+    if (!mounted) return;
+    select(LatLng(here.latitude, here.longitude), label: 'Current location');
+    await search();
   }
 
   Future<void> search() async {
-    final revision = ++searchRevision;
     final where = point;
-    final limit = radius;
-    final budget = suggestedBudget(ref.read(overviewProvider).value);
+    if (where == null || loading || locating) return;
     setState(() {
       loading = true;
-      error = null;
+      locationError = null;
+      searchError = null;
+      restaurants = null;
     });
     try {
       final rows = await ref
-          .read(repositoryProvider)
-          .nearby(where.latitude, where.longitude, limit, budget);
-      if (mounted && revision == searchRevision) {
-        setState(() {
-          meals = rows;
-          dirty = point != where || radius != limit;
-        });
-      }
+          .read(restaurantSearchProvider)
+          .search(where, radius);
+      if (mounted) setState(() => restaurants = rows);
     } on Object catch (e) {
-      if (mounted && revision == searchRevision) {
-        setState(() => error = visibleError(e));
-      }
+      if (mounted) setState(() => searchError = visibleError(e));
     } finally {
-      if (mounted && revision == searchRevision) {
-        setState(() => loading = false);
-      }
+      if (mounted) setState(() => loading = false);
     }
   }
 
   Future<void> coordinates() async {
     final chosen = await showDialog<LatLng>(
       context: context,
-      builder: (_) => _CoordinatesDialog(point),
+      builder: (_) => _CoordinatesDialog(point ?? _areas.values.first),
     );
     if (chosen != null && mounted) select(chosen);
   }
 
-  Future<void> choose(NearbyMeal meal) async {
-    final saved = await context.push<bool>(
-      '/review',
-      extra: ReviewArgs(
-        MealDraft(
-          id: ids.v4(),
-          source: MealSource.nearby,
-          items: [meal.food],
-          model: 'demo-fixtures',
-          assumptions: [
-            '${meal.portion} · ${meal.restaurant}',
-            'Illustrative seeded menu. Availability and nutrition are unverified.',
-          ],
-        ),
-      ),
-    );
-    if (saved == true && mounted) context.go('/today');
-  }
-
   @override
   Widget build(BuildContext context) {
-    final useTiles = ref.watch(configProvider).protectedMapTiles;
-    final budget = suggestedBudget(ref.watch(overviewProvider).value);
-    ref.listen(overviewProvider, (before, after) {
-      if (!dirty &&
-          suggestedBudget(before?.value) != suggestedBudget(after.value) &&
-          after.hasValue) {
-        search();
-      }
-    });
-    final visibleMarkers = <String, NearbyMeal>{
-      for (final meal in meals ?? <NearbyMeal>[]) meal.restaurantId: meal,
-    };
+    final config = ref.watch(configProvider);
+    final useTiles = config.protectedMapTiles;
+    final busy = loading || locating;
+    final pin = point;
+    final matches = rankRestaurants(restaurants ?? [], query);
+    final visiblePlaces = matches.take(24).toList();
     return PageScroll(
       children: [
         const PageHeading(
           'Nearby',
-          detail: 'Pick a location and find seeded meals that fit your budget.',
+          detail: 'Find restaurants near your location.',
         ),
-        const SizedBox(height: 13),
+        const SizedBox(height: 12),
         Wrap(
-          spacing: 8,
-          runSpacing: 5,
+          spacing: 10,
+          runSpacing: 7,
           children: [
-            const IndicatorTag(
-              'Seeded menus',
-              icon: Icons.inventory_2_outlined,
+            PrimaryButton(
+              locating ? 'Locating…' : 'Use my location',
+              icon: Icons.my_location_rounded,
+              busy: locating,
+              onPressed: busy ? null : locate,
             ),
-            IndicatorTag(
-              budget == null
-                  ? 'No budget set'
-                  : '${number(budget)} kcal remaining',
-              icon: Icons.track_changes,
+            TextButton(
+              onPressed: busy ? null : coordinates,
+              child: const Text('Enter coordinates'),
             ),
           ],
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           key: ValueKey(area),
-          initialValue: areas.containsKey(area) ? area : null,
+          initialValue: _areas.containsKey(area) ? area : null,
           isExpanded: true,
           decoration: const InputDecoration(
             labelText: 'Select a location',
             prefixIcon: Icon(Icons.place_outlined),
           ),
-          hint: Text(area ?? 'Custom map point'),
+          hint: Text(
+            area ?? (pin == null ? 'Choose an area' : 'Custom map point'),
+          ),
           items: [
-            for (final entry in areas.entries)
+            for (final entry in _areas.entries)
               DropdownMenuItem(
                 value: entry.key,
                 child: Text(entry.key, overflow: TextOverflow.ellipsis),
               ),
           ],
-          onChanged: (a) {
-            if (a != null) select(areas[a]!, label: a);
-          },
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 7,
-          children: [
-            SecondaryButton(
-              locating ? 'Locating…' : 'Use my location',
-              icon: Icons.my_location_rounded,
-              onPressed: locating ? null : locate,
-            ),
-            TextButton(
-              onPressed: coordinates,
-              child: const Text('Enter coordinates'),
-            ),
-          ],
+          onChanged: busy
+              ? null
+              : (a) {
+                  if (a != null) select(_areas[a]!, label: a);
+                },
         ),
         const SizedBox(height: 6),
         Row(
           children: [
-            Expanded(
-              child: Text(
-                showMap ? 'Tap the map to set your pin' : 'List view',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
+            if (showMap)
+              Expanded(
+                child: Text(
+                  'Tap the map to set your pin',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              )
+            else
+              const Spacer(),
             TextButton.icon(
               onPressed: () => setState(() {
                 showMap = !showMap;
@@ -267,7 +221,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               child: FlutterMap(
                 mapController: map,
                 options: MapOptions(
-                  initialCenter: point,
+                  initialCenter: pin ?? _areas.values.first,
                   initialZoom: 13.5,
                   minZoom: 5,
                   maxZoom: 18,
@@ -275,7 +229,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                   interactionOptions: const InteractionOptions(
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
-                  onTap: (_, where) => select(where, move: false),
+                  onTap: busy ? null : (_, where) => select(where, move: false),
                   onMapReady: () => mapReady = true,
                 ),
                 children: [
@@ -289,44 +243,48 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                       maxNativeZoom: 19,
                     ),
                   if (!useTiles) const _SchematicGrid(),
-                  CircleLayer(
-                    circles: [
-                      CircleMarker(
-                        point: point,
-                        radius: radius * 1000,
-                        useRadiusInMeter: true,
-                        color: PlateColors.forest.withValues(alpha: .12),
-                        borderColor: PlateColors.forest.withValues(alpha: .55),
-                        borderStrokeWidth: 1,
-                      ),
-                    ],
-                  ),
+                  if (pin != null)
+                    CircleLayer(
+                      circles: [
+                        CircleMarker(
+                          point: pin,
+                          radius: radius * 1000,
+                          useRadiusInMeter: true,
+                          color: PlateColors.forest.withValues(alpha: .12),
+                          borderColor: PlateColors.forest.withValues(
+                            alpha: .55,
+                          ),
+                          borderStrokeWidth: 1,
+                        ),
+                      ],
+                    ),
                   MarkerLayer(
                     markers: [
-                      for (final venue in visibleMarkers.values)
+                      for (final place in visiblePlaces)
                         Marker(
-                          point: LatLng(venue.latitude, venue.longitude),
+                          point: place.point,
                           width: 46,
                           height: 46,
                           child: Tooltip(
-                            message: venue.restaurant,
+                            message: place.name,
                             child: const IconTile(
                               Icons.restaurant,
                               color: Colors.white,
                             ),
                           ),
                         ),
-                      Marker(
-                        point: point,
-                        width: 45,
-                        height: 45,
-                        child: const Icon(
-                          Icons.location_on,
-                          color: PlateColors.deep,
-                          size: 42,
-                          semanticLabel: 'Selected location',
+                      if (pin != null)
+                        Marker(
+                          point: pin,
+                          width: 45,
+                          height: 45,
+                          child: const Icon(
+                            Icons.location_on,
+                            color: PlateColors.deep,
+                            size: 42,
+                            semanticLabel: 'Selected location',
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   if (useTiles)
@@ -365,44 +323,198 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               child: Slider(
                 value: radius,
                 min: 1,
-                max: 25,
-                divisions: 24,
+                max: maxNearbyRadiusKm,
+                divisions: maxNearbyRadiusKm.toInt() - 1,
                 label: '${radius.toStringAsFixed(0)} km',
-                onChanged: (r) => setState(() {
-                  radius = r;
-                  dirty = true;
-                }),
+                onChanged: busy
+                    ? null
+                    : (r) => setState(() {
+                        radius = r;
+                        restaurants = null;
+                        searchError = null;
+                      }),
               ),
             ),
           ],
         ),
-        PrimaryButton(
+        SecondaryButton(
           'Search this area',
-          busy: loading,
           icon: Icons.search,
-          onPressed: search,
+          onPressed: busy || pin == null ? null : search,
         ),
-        if (error != null) ...[
+        if (locationError != null) ...[
           const SizedBox(height: 8),
-          ErrorState(error!, retry: search),
+          ErrorState(locationError!, retry: locate),
+        ],
+        if (searchError != null) ...[
+          const SizedBox(height: 8),
+          ErrorState(searchError!, retry: search),
         ],
         const SizedBox(height: 16),
-        SectionTitle(
-          'Meal suggestions',
-          detail: dirty
-              ? 'Location or radius changed. Search again to refresh.'
-              : 'Illustrative menus and portions from fictional venues.',
+        TextField(
+          decoration: const InputDecoration(
+            labelText: 'Restaurant or cuisine',
+            prefixIcon: Icon(Icons.search),
+          ),
+          textInputAction: TextInputAction.done,
+          onChanged: (value) => setState(() => query = value),
+        ),
+        if (loading) const LoadingState('Finding nearby restaurants…'),
+        if (restaurants != null) ...[
+          const SizedBox(height: 14),
+          SectionTitle(
+            'Nearby restaurants',
+            detail: matches.length > visiblePlaces.length
+                ? 'Showing ${visiblePlaces.length} of ${matches.length} matches'
+                : null,
+          ),
+          const SizedBox(height: 7),
+          if (restaurants!.isEmpty)
+            const EmptyState(
+              'No restaurants found',
+              'Try a larger radius or a different location.',
+              icon: Icons.location_off_outlined,
+            )
+          else if (matches.isEmpty)
+            const EmptyState(
+              'No matches',
+              'Try another restaurant name or cuisine.',
+              icon: Icons.search_off_outlined,
+            ),
+          for (final place in visiblePlaces) ...[
+            _RestaurantCard(place),
+            const SizedBox(height: 7),
+          ],
+          TextButton(
+            onPressed: () =>
+                launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+            child: const Text('© OpenStreetMap contributors'),
+          ),
+        ],
+        if (config.demo) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => setState(() => showSamples = !showSamples),
+            child: Text(showSamples ? 'Hide sample menus' : 'Sample menus'),
+          ),
+          if (showSamples)
+            _SampleMenus(point: pin ?? _areas.values.first, radius: radius),
+        ],
+      ],
+    );
+  }
+}
+
+class _RestaurantCard extends StatelessWidget {
+  const _RestaurantCard(this.place);
+  final NearbyRestaurant place;
+
+  @override
+  Widget build(BuildContext context) {
+    final distance = place.distanceKm < 1
+        ? '${(place.distanceKm * 1000).round()} m'
+        : '${place.distanceKm.toStringAsFixed(1)} km';
+    final description = place.cuisine.isEmpty ? place.category : place.cuisine;
+    return Surface(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const IconTile(Icons.restaurant_outlined),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  place.name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text('$description · $distance'),
+                TextButton.icon(
+                  onPressed: () async {
+                    final opened = await launchUrl(place.directions);
+                    if (!opened && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Directions could not be opened.'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.directions_outlined),
+                  label: const Text('Directions'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final _sampleMenusProvider = FutureProvider.autoDispose
+    .family<List<NearbyMeal>, ({LatLng point, double radius})>((ref, area) {
+      final budget = suggestedBudget(ref.watch(overviewProvider).value);
+      return ref
+          .watch(repositoryProvider)
+          .nearby(
+            area.point.latitude,
+            area.point.longitude,
+            area.radius,
+            budget,
+          );
+    });
+
+class _SampleMenus extends ConsumerWidget {
+  const _SampleMenus({required this.point, required this.radius});
+  final LatLng point;
+  final double radius;
+
+  Future<void> choose(BuildContext context, NearbyMeal meal) async {
+    final saved = await context.push<bool>(
+      '/review',
+      extra: ReviewArgs(
+        MealDraft(
+          id: ids.v4(),
+          source: MealSource.nearby,
+          items: [meal.food],
+          model: 'demo-fixtures',
+          assumptions: [
+            '${meal.portion} · ${meal.restaurant}',
+            'Illustrative seeded menu. Availability and nutrition are unverified.',
+          ],
+        ),
+      ),
+    );
+    if (saved == true && context.mounted) context.go('/today');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final request = _sampleMenusProvider((point: point, radius: radius));
+    final samples = ref.watch(request);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionTitle(
+          'Sample meal suggestions',
+          detail: 'Illustrative menus and portions from fictional venues.',
         ),
         const SizedBox(height: 7),
-        if (loading && meals == null)
-          const LoadingState('Looking for seeded meals…'),
-        if (meals?.isEmpty ?? false)
+        if (samples.isLoading) const LoadingState('Loading sample meals…'),
+        if (samples.hasError)
+          ErrorState(
+            visibleError(samples.error!),
+            retry: () => ref.invalidate(request),
+          ),
+        if (samples.value?.isEmpty ?? false)
           const EmptyState(
-            'No seeded meals here',
+            'No sample meals available',
             'Try a larger radius or choose Cumilla Town Hall.',
             icon: Icons.location_off_outlined,
           ),
-        for (final meal in meals ?? <NearbyMeal>[]) ...[
+        for (final meal in samples.value ?? <NearbyMeal>[]) ...[
           Surface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -434,7 +546,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                 BudgetFitBadge(meal.fit),
                 const SizedBox(height: 5),
                 TextButton(
-                  onPressed: () => choose(meal),
+                  onPressed: () => choose(context, meal),
                   child: const Text('Review this meal'),
                 ),
               ],

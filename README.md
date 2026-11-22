@@ -12,6 +12,8 @@ Use Flutter 3.50.1 stable and Dart 3.14.0. The equivalent packaged web build can
 
 Choose **Explore a sample day** for labeled sample history or **Set up my profile** for an empty log. Demo text estimation uses a small, documented lookup. The sample photo, menu and transcript each have their own labeled entry point. Added demo entries live on the device or in the browser profile.
 
+Open **Nearby** and choose **Use my location** to search live OpenStreetMap listings. You can filter by restaurant or cuisine and open directions for any result. On the web, location permission requires HTTPS or localhost. Nearby search needs an internet connection and works in both app modes. Demo mode keeps an optional offline **Sample menus** view.
+
 ## Run the live application
 
 Start the Supabase development stack from the repository root.

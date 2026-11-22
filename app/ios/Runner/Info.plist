@@ -9,7 +9,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record a food description for transcription.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Find seeded meals near the location you choose.</string>
+	<string>Find restaurants near your current location.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

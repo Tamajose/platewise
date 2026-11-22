@@ -16,7 +16,7 @@ Start with project-status.md and the requirement audit. Use the API contracts be
 2. Open **Decide** and **Review sample menu**. The menu includes vegetable khichuri, a chicken tikka rice bowl and chicken biryani. Check portions and compare selected dishes. Read the range and fit reason. A qualifying budget fit applies to those portions.
 3. Choose an option. Change its quantity from the review item's editor, then confirm. Return to Today to show the updated estimate.
 4. Open **Log meal**, select **Voice** and **Use sample transcript**. Edit the text before estimating. The photo picker and live AI controls require live services. Demo sample controls disclose their source.
-5. Open **Nearby**. Keep Cumilla Town Hall or pick another area, then search. Show the seeded restaurant label, distance and a review-ready meal.
+5. Open **Nearby** and choose **Use my location**, or select an area and choose **Search this area**. Filter the live listings by restaurant or cuisine and open directions. For the offline demo, open **Sample menus** and review a meal from the fictional catalog.
 6. Add 250 ml on Today and use **Undo**, or open the Water log to edit an amount.
 7. Open **Progress**. Show the historical target bars, missing-day coverage and nutrient denominators. The demo recap uses visible aggregates.
 8. Open Settings. Explain private live photos, deletion controls, provenance and the app's general nutrition scope.

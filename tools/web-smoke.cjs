@@ -113,6 +113,7 @@ async function main() {
     await heading('Today').waitFor();
 
     await tab('Nearby');
+    await tap('Sample menus');
     await (await seek(button('Review this meal'))).waitFor({timeout:10000});
     await shot('08-nearby');
     await tab('Today');
