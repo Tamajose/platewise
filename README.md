@@ -4,7 +4,11 @@ AI decision support for what to eat, before you eat. Compare portions and calori
 
 ## Run the demo
 
-Use Flutter 3.50.1 stable and Dart 3.14.0. The equivalent packaged web build can be served with a static HTTP server. The demo runs without accounts or external API credentials.
+Extract the web demo ZIP, open PowerShell in the extracted folder, and run the included launcher with your Conda Python. The launcher opens PlateWise in your browser.
+
+    python .\run_platewise.py
+
+To run from source, use Flutter 3.50.1 stable and Dart 3.14.0. The demo runs without accounts or external API credentials.
 
     cd app
     flutter pub get --enforce-lockfile

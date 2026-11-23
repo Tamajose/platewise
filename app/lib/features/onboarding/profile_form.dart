@@ -37,6 +37,39 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final demo = ref.watch(repositoryProvider).demo;
+    const heading = PageHeading(
+      'Decide before you eat',
+      detail: 'Compare portions and calorie ranges. Review each estimate before saving it to your daily log.',
+      prominent: true,
+    );
+    final actions = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (error != null) ...[
+          ErrorState(error!, retry: sample),
+          const SizedBox(height: 8),
+        ],
+        PrimaryButton(
+          'Set up my profile',
+          icon: Icons.arrow_forward_rounded,
+          onPressed: busy ? null : () => setState(() => form = true),
+        ),
+        const SizedBox(height: 8),
+        if (demo)
+          SecondaryButton(
+            'Explore a sample day',
+            onPressed: busy ? null : sample,
+          )
+        else
+          TextButton(
+            onPressed: () => context.push('/account?mode=signin'),
+            child: const Text('Sign in to an existing account'),
+          ),
+        if (busy) const LoadingState('Opening sample day…'),
+        const SizedBox(height: 14),
+        const DisclaimerNotice(),
+      ],
+    );
     return Scaffold(
       appBar: AppBar(
         title: const Wordmark(),
@@ -51,95 +84,59 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       body: form
           ? ProfileForm(onSaved: () => context.go('/today'))
           : PageScroll(
+              maxWidth: 1080,
               children: [
-                const FoodPicture(editorial: true, height: 218),
-                const SizedBox(height: 24),
-                const PageHeading(
-                  'Decide before you eat',
-                  detail: 'Compare meals, review what’s on your plate, and keep a simple daily log.',
+                LayoutBuilder(
+                  builder: (context, size) {
+                    final wide =
+                        size.maxWidth >= 745 &&
+                        MediaQuery.textScalerOf(context).scale(14) <= 20;
+                    if (wide) {
+                      return Row(
+                        children: [
+                          Expanded(
+                            flex: 4,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 400,
+                                    ),
+                                    child: heading,
+                                  ),
+                                ),
+                                const SizedBox(height: 25),
+                                actions,
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 42),
+                          const Expanded(
+                            flex: 5,
+                            child: FoodPicture(editorial: true, height: 420),
+                          ),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        heading,
+                        const SizedBox(height: 18),
+                        const FoodPicture(editorial: true, height: 203),
+                        const SizedBox(height: 16),
+                        actions,
+                      ],
+                    );
+                  },
                 ),
-                const SizedBox(height: 24),
-                const Surface(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _WelcomeFeature(
-                        Icons.compare_arrows_rounded,
-                        'Compare meal options',
-                        'Find the option that fits your chosen budget.',
-                      ),
-                      SizedBox(height: 16),
-                      _WelcomeFeature(
-                        Icons.restaurant_menu_rounded,
-                        'Log what you eat',
-                        'Review the portion and range before anything is saved.',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const DisclaimerNotice(),
-                const SizedBox(height: 20),
-                if (error != null) ...[
-                  ErrorState(error!),
-                  const SizedBox(height: 8),
-                ],
-                PrimaryButton(
-                  'Set up my profile',
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: busy ? null : () => setState(() => form = true),
-                ),
-                if (!demo)
-                  TextButton(
-                    onPressed: () => context.push('/account?mode=signin'),
-                    child: const Text('Sign in to an existing account'),
-                  ),
-                if (demo) ...[
-                  const SizedBox(height: 9),
-                  SecondaryButton(
-                    'Explore a sample day',
-                    onPressed: busy ? null : sample,
-                  ),
-                ],
-                const SizedBox(height: 7),
-                if (demo)
-                  Text(
-                    'Sample meals stay in this local demo.',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: PlateColors.muted),
-                    textAlign: TextAlign.center,
-                  ),
               ],
             ),
     );
   }
-}
-
-class _WelcomeFeature extends StatelessWidget {
-  const _WelcomeFeature(this.icon, this.title, this.detail);
-  final IconData icon;
-  final String title, detail;
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      IconTile(icon),
-      const SizedBox(width: 13),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            Text(
-              detail,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: PlateColors.muted),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
 }
 
 class ProfileForm extends ConsumerStatefulWidget {

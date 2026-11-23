@@ -63,37 +63,80 @@ class PageScroll extends StatelessWidget {
     super.key,
     required this.children,
     this.onRefresh,
-    this.padding = const EdgeInsets.fromLTRB(20, 17, 20, 26),
+    this.padding,
+    this.maxWidth = 610,
   });
   final List<Widget> children;
   final Future<void> Function()? onRefresh;
-  final EdgeInsets padding;
+  final EdgeInsets? padding;
+  final double maxWidth;
   @override
-  Widget build(BuildContext context) {
-    final list = ListView(
-      padding: padding,
-      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 570),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    bottom: false,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final insets = constraints.maxWidth >= 720
+            ? const EdgeInsets.fromLTRB(32, 30, 32, 36)
+            : const EdgeInsets.fromLTRB(18, 18, 18, 26);
+        final list = ListView(
+          padding: padding ?? insets,
+          physics: onRefresh == null
+              ? null
+              : const AlwaysScrollableScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
-    );
-    return SafeArea(
-      top: false,
-      bottom: false,
-      child: onRefresh == null
-          ? list
-          : RefreshIndicator(onRefresh: onRefresh!, child: list),
-    );
-  }
+          ],
+        );
+        return onRefresh == null
+            ? list
+            : RefreshIndicator(onRefresh: onRefresh!, child: list);
+      },
+    ),
+  );
+}
+
+class AdaptiveColumns extends StatelessWidget {
+  const AdaptiveColumns({
+    super.key,
+    required this.primary,
+    required this.secondary,
+    this.primaryFlex = 3,
+    this.secondaryFlex = 2,
+    this.breakpoint = 720,
+  });
+  final Widget primary, secondary;
+  final int primaryFlex, secondaryFlex;
+  final double breakpoint;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, size) {
+      final wide =
+          size.maxWidth >= breakpoint &&
+          MediaQuery.textScalerOf(context).scale(14) <= 20;
+      return Flex(
+        direction: wide ? Axis.horizontal : Axis.vertical,
+        crossAxisAlignment: wide
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.stretch,
+        children: [
+          Expanded(flex: wide ? primaryFlex : 0, child: primary),
+          SizedBox(width: wide ? 20 : 0, height: wide ? 0 : 14),
+          Expanded(flex: wide ? secondaryFlex : 0, child: secondary),
+        ],
+      );
+    },
+  );
 }
 
 class Standalone extends StatelessWidget {
@@ -129,7 +172,7 @@ class BottomAction extends StatelessWidget {
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 570),
+            constraints: const BoxConstraints(maxWidth: 610),
             child: SizedBox(width: double.infinity, child: child),
           ),
         ),
@@ -209,7 +252,13 @@ class SectionTitle extends StatelessWidget {
       Row(
         children: [
           Expanded(
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+            ),
           ),
           ?trailing,
         ],
@@ -228,9 +277,16 @@ class SectionTitle extends StatelessWidget {
 }
 
 class PageHeading extends StatelessWidget {
-  const PageHeading(this.title, {super.key, this.detail, this.eyebrow});
+  const PageHeading(
+    this.title, {
+    super.key,
+    this.detail,
+    this.eyebrow,
+    this.prominent = false,
+  });
   final String title;
   final String? detail, eyebrow;
+  final bool prominent;
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -247,13 +303,18 @@ class PageHeading extends StatelessWidget {
         Semantics(
           container: true,
           header: true,
-          child: Text(title, style: t.headlineLarge),
+          child: Text(
+            title,
+            style: prominent ? t.displayMedium : t.headlineLarge,
+          ),
         ),
         if (detail != null) ...[
           const SizedBox(height: 7),
           Text(
             detail!,
-            style: t.bodyMedium?.copyWith(color: PlateColors.muted),
+            style: (prominent ? t.bodyLarge : t.bodyMedium)?.copyWith(
+              color: PlateColors.muted,
+            ),
           ),
         ],
       ],
@@ -265,7 +326,7 @@ class Surface extends StatelessWidget {
   const Surface({
     super.key,
     required this.child,
-    this.color = Colors.white,
+    this.color = PlateColors.surface,
     this.padding = const EdgeInsets.all(16),
     this.border = PlateColors.line,
   });
@@ -277,7 +338,7 @@ class Surface extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(20),
       border: Border.all(color: border),
     ),
     child: child,
@@ -473,7 +534,14 @@ class EmptyState extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Semantics(
+                header: true,
+                container: true,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
               const SizedBox(height: 3),
               Text(
                 message,
@@ -548,6 +616,8 @@ class FoodPicture extends StatelessWidget {
         ? Image.asset(
             'assets/images/platewise-hero.webp',
             fit: BoxFit.cover,
+            alignment: const Alignment(.28, 0),
+            excludeFromSemantics: true,
             errorBuilder: error,
           )
         : placeholder;

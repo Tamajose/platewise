@@ -2,7 +2,7 @@
 
 Mahdeen Mannaf owns product design and UX. Tanvir Mahmud Hossain owns Flutter development. Juhan Ahmed owns AI and backend.
 
-The welcome and example-meal photograph was generated for PlateWise with OpenAI image generation. It is illustrative. The app icon was drawn for PlateWise. No reference-app art is included. The bundled Inter and Noto Sans Bengali fonts include their upstream SIL Open Font License texts in app/assets/fonts. [Inter](https://github.com/google/fonts/tree/main/ofl/inter) · [Noto Sans Bengali](https://github.com/google/fonts/tree/main/ofl/notosansbengali)
+The welcome and example-meal photograph was generated for PlateWise with OpenAI image generation. It is illustrative. The app icon was drawn for PlateWise. The bundled DM Serif Text, Inter, and Noto Sans Bengali fonts include their upstream SIL Open Font License texts in app/assets/fonts. [DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) · [Inter](https://github.com/google/fonts/tree/main/ofl/inter) · [Noto Sans Bengali](https://github.com/google/fonts/tree/main/ofl/notosansbengali)
 
 The seeded out-of-home menus and approximate coordinates are original, fictional fixtures. Six evaluation cases cite a small number of kcal facts from the Food Composition Table for Bangladesh, ISBN 978984337522-3. The full table and provider imagery are absent from the distribution. [FAO-hosted tables](https://www.fao.org/fileadmin/templates/food_composition/documents/FCT_10_2_14_final_version.pdf)
 

@@ -20,7 +20,32 @@ import '../features/settings/energy.dart';
 import '../features/settings/settings.dart';
 import '../features/weekly/progress.dart';
 
-const destinations = ['/today', '/decide', '/nearby', '/progress'];
+const _destinations = [
+  (
+    path: '/today',
+    label: 'Today',
+    icon: Icons.today_outlined,
+    selected: Icons.today_rounded,
+  ),
+  (
+    path: '/decide',
+    label: 'Decide',
+    icon: Icons.compare_arrows_rounded,
+    selected: Icons.compare_arrows_rounded,
+  ),
+  (
+    path: '/nearby',
+    label: 'Nearby',
+    icon: Icons.place_outlined,
+    selected: Icons.place_rounded,
+  ),
+  (
+    path: '/progress',
+    label: 'Progress',
+    icon: Icons.insights_outlined,
+    selected: Icons.insights,
+  ),
+];
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
@@ -191,53 +216,100 @@ class AppShell extends ConsumerWidget {
         }
       });
     }
+    final wide =
+        MediaQuery.sizeOf(context).width >= 1000 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 20;
+    final selected = _destinations
+        .indexWhere((item) => item.path == path)
+        .clamp(0, _destinations.length - 1);
+    void go(int index) => context.go(_destinations[index].path);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Wordmark(),
-        actions: [
-          if (demo) const Center(child: IndicatorTag('Demo mode')),
-          const SizedBox(width: 5),
-          Padding(
-            padding: const EdgeInsets.only(right: 9),
-            child: IconButton(
-              onPressed: () => context.push('/settings'),
-              tooltip: 'Settings and profile',
-              icon: const Icon(Icons.account_circle_outlined),
+      appBar: wide
+          ? null
+          : AppBar(
+              title: const Wordmark(),
+              actions: [
+                if (demo) const Center(child: IndicatorTag('Demo mode')),
+                const SizedBox(width: 5),
+                Padding(
+                  padding: const EdgeInsets.only(right: 9),
+                  child: IconButton(
+                    onPressed: () => context.push('/settings'),
+                    tooltip: 'Settings and profile',
+                    icon: const Icon(Icons.account_circle_outlined),
+                  ),
+                ),
+              ],
             ),
+      body: Row(
+        children: [
+          if (wide) ...[
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                extended: true,
+                minExtendedWidth: 192,
+                scrollable: true,
+                backgroundColor: PlateColors.surface,
+                indicatorColor: PlateColors.sage,
+                leading: const Padding(
+                  padding: EdgeInsets.fromLTRB(18, 14, 18, 24),
+                  child: SizedBox(width: 156, child: Wordmark()),
+                ),
+                trailingAtBottom: true,
+                trailing: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+                  child: Column(
+                    children: [
+                      if (demo) const IndicatorTag('Demo mode'),
+                      TextButton.icon(
+                        onPressed: () => context.push('/settings'),
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('Settings'),
+                      ),
+                    ],
+                  ),
+                ),
+                selectedIndex: selected,
+                onDestinationSelected: go,
+                destinations: [
+                  for (final item in _destinations)
+                    NavigationRailDestination(
+                      icon: Icon(item.icon),
+                      selectedIcon: Icon(item.selected),
+                      label: Text(item.label),
+                    ),
+                ],
+              ),
+            ),
+            const VerticalDivider(width: 1),
+          ],
+          Expanded(
+            key: const ValueKey('active-screen'),
+            child: redirect ? const LoadingState('Opening PlateWise…') : child,
           ),
         ],
       ),
-      body: redirect ? const LoadingState('Opening PlateWise…') : child,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: PlateColors.line)),
-        ),
-        child: NavigationBar(
-          selectedIndex: destinations.indexOf(path).clamp(0, 3),
-          onDestinationSelected: (i) => context.go(destinations[i]),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.today_outlined),
-              selectedIcon: Icon(Icons.today_rounded),
-              label: 'Today',
+      bottomNavigationBar: wide
+          ? null
+          : DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: PlateColors.line)),
+              ),
+              child: NavigationBar(
+                selectedIndex: selected,
+                onDestinationSelected: go,
+                destinations: [
+                  for (final item in _destinations)
+                    NavigationDestination(
+                      icon: Icon(item.icon),
+                      selectedIcon: Icon(item.selected),
+                      label: item.label,
+                    ),
+                ],
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.compare_arrows_rounded),
-              label: 'Decide',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.place_outlined),
-              selectedIcon: Icon(Icons.place_rounded),
-              label: 'Nearby',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights),
-              label: 'Progress',
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

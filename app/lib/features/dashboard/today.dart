@@ -29,6 +29,7 @@ class TodayScreen extends ConsumerWidget {
       data: (data) {
         final today = data.today;
         return PageScroll(
+          maxWidth: 1080,
           onRefresh: () async {
             ref.invalidate(overviewProvider);
             await ref.read(overviewProvider.future);
@@ -37,45 +38,38 @@ class TodayScreen extends ConsumerWidget {
             PageHeading(
               'Today',
               eyebrow: DateFormat('EEEE, MMMM d').format(today.day),
-              detail: 'Here’s what you’ve logged so far.',
             ),
-            const SizedBox(height: 17),
-            CalorieSummary(today),
-            const SizedBox(height: 13),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final log = PrimaryButton(
-                  'Log meal',
-                  icon: Icons.add_rounded,
-                  onPressed: () => context.push('/log'),
-                );
-                final compare = SecondaryButton(
-                  'Compare meals',
-                  icon: Icons.compare_arrows_rounded,
-                  onPressed: () => context.go('/decide'),
-                );
-                return constraints.maxWidth < 305 ||
-                        MediaQuery.textScalerOf(context).scale(14) > 20
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [log, const SizedBox(height: 8), compare],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(child: log),
-                          const SizedBox(width: 10),
-                          Expanded(child: compare),
-                        ],
-                      );
-              },
+            const SizedBox(height: 20),
+            AdaptiveColumns(
+              primary: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CalorieSummary(today),
+                  const SizedBox(height: 12),
+                  AdaptiveColumns(
+                    breakpoint: 335,
+                    primaryFlex: 1,
+                    secondaryFlex: 1,
+                    primary: PrimaryButton(
+                      'Compare meals',
+                      icon: Icons.compare_arrows_rounded,
+                      onPressed: () => context.go('/decide'),
+                    ),
+                    secondary: SecondaryButton(
+                      'Log meal',
+                      icon: Icons.add_rounded,
+                      onPressed: () => context.push('/log'),
+                    ),
+                  ),
+                ],
+              ),
+              secondary: WaterQuickAdd(
+                today,
+                data.profile?.waterGoal ?? 2000,
+                compact: true,
+              ),
             ),
-            const SizedBox(height: 19),
-            WaterQuickAdd(
-              today,
-              data.profile?.waterGoal ?? 2000,
-              compact: true,
-            ),
-            const SizedBox(height: 19),
+            const SizedBox(height: 24),
             const SectionTitle('Meals today'),
             const SizedBox(height: 9),
             if (today.meals.isEmpty)
@@ -137,86 +131,85 @@ class CalorieSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final target = log.target, consumed = log.representative;
     final remaining = target == null ? null : target - consumed;
-    final int over = remaining != null && remaining < 0 ? remaining.abs() : 0;
+    final aboveTarget = remaining != null && remaining < 0;
+    final progress = target != null && target > 0 ? consumed / target : null;
+    final accent = aboveTarget ? const Color(0xFFFFCF94) : PlateColors.lime;
     final style = Theme.of(context).textTheme;
     final detail = target == null
         ? 'Set a target in Settings'
-        : '${number(consumed)} logged  /  ${number(target)} target';
+        : '${number(consumed)} logged · ${number(target)} target';
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: PlateColors.deep,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF215640), PlateColors.deep],
-        ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.all(Radius.circular(24)),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Daily calorie estimate',
-                      style: style.labelLarge?.copyWith(
-                        color: const Color(0xFFDEF0E0),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      number(over > 0 ? over : remaining ?? consumed),
-                      style: style.displaySmall?.copyWith(
-                        color: PlateColors.lime,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      target == null
-                          ? 'kcal logged'
-                          : over > 0
-                          ? 'kcal above target'
-                          : 'kcal remaining',
-                      style: style.bodyMedium?.copyWith(color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-              if (target != null &&
-                  MediaQuery.textScalerOf(context).scale(14) < 21) ...[
-                const SizedBox(width: 10),
-                Semantics(
-                  label:
-                      '${(consumed / target * 100).round()} percent of target logged',
-                  child: SizedBox.square(
-                    dimension: 75,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CircularProgressIndicator(
-                          value: (consumed / target).clamp(0, 1).toDouble(),
-                          strokeWidth: 6,
-                          strokeCap: StrokeCap.round,
-                          color: PlateColors.lime,
-                          backgroundColor: const Color(0xFF517361),
+          LayoutBuilder(
+            builder: (context, size) {
+              final showRim =
+                  progress != null &&
+                  size.maxWidth >= 238 &&
+                  MediaQuery.textScalerOf(context).scale(14) <= 20;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Daily calorie estimate',
+                              style: style.labelLarge?.copyWith(
+                                color: const Color(0xFFE0E9DA),
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              number(remaining?.abs() ?? consumed),
+                              style: style.displaySmall?.copyWith(
+                                color: accent,
+                              ),
+                            ),
+                            Text(
+                              target == null
+                                  ? 'kcal logged'
+                                  : aboveTarget
+                                  ? 'kcal above target'
+                                  : 'kcal remaining',
+                              style: style.bodyMedium?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
-                        const Icon(
-                          Icons.restaurant_rounded,
-                          color: PlateColors.lime,
-                          size: 27,
+                      ),
+                      if (showRim) ...[
+                        const SizedBox(width: 12),
+                        _PlateGauge(
+                          progress,
+                          accent,
+                          size.maxWidth >= 400 ? 120 : 84,
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                ),
-              ],
-            ],
+                  if (progress != null && !showRim) ...[
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(
+                      value: progress.clamp(0, 1).toDouble(),
+                      color: accent,
+                      backgroundColor: const Color(0xFF527060),
+                      semanticsLabel: 'Daily calorie target logged',
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 11),
@@ -236,6 +229,58 @@ class CalorieSummary extends StatelessWidget {
               style: style.bodySmall?.copyWith(color: const Color(0xFFDEF0E0)),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _PlateGauge extends StatelessWidget {
+  const _PlateGauge(this.progress, this.color, this.size);
+  final double progress, size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final percentage = (progress * 100).round();
+    return Semantics(
+      label: '$percentage percent of target logged',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: progress.clamp(0, 1).toDouble(),
+              strokeWidth: 5,
+              strokeCap: StrokeCap.round,
+              color: color,
+              backgroundColor: const Color(0xFF527060),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(11),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFF6B8675)),
+                ),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$percentage%',
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(color: color),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

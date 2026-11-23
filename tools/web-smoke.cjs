@@ -146,7 +146,7 @@ async function main() {
     await field('Weight (kg)', '69');
     await tap('Continue to Today');
     await heading('Today').waitFor();
-    await page.getByRole('progressbar', {name: /No meals logged yet/}).or(page.getByText('No meals logged yet', {exact:true})).first().waitFor();
+    await heading('No meals logged yet').waitFor();
     await shot('14-today-empty');
 
     assert.deepEqual(errors, []);

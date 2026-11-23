@@ -275,6 +275,7 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
     final overview = ref.watch(overviewProvider).value;
     final current = suggestedBudget(overview);
     return PageScroll(
+      maxWidth: 1080,
       children: [
         const PageHeading(
           'Decide',
@@ -335,71 +336,115 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 17),
-        const SectionTitle(
-          'Compare meal photos',
-          detail: 'Add two or three options.',
-        ),
-        const SizedBox(height: 9),
-        for (var i = 0; i < photos.length; i++) ...[
-          Surface(
-            padding: const EdgeInsets.all(9),
-            child: Row(
+        const SizedBox(height: 18),
+        AdaptiveColumns(
+          primaryFlex: 5,
+          secondaryFlex: 6,
+          primary: Surface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (photos[i] != null)
-                  SizedBox(
-                    width: 62,
-                    child: FoodPicture(bytes: photos[i], height: 51),
-                  )
-                else
-                  const IconTile(Icons.add_a_photo_outlined),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    photos[i] == null
-                        ? 'Meal option ${i + 1}'
-                        : 'Photo ${i + 1} added',
-                  ),
+                const SectionTitle(
+                  'Compare from a menu',
+                  detail: 'Review dish names and portions before comparing.',
                 ),
-                IconButton(
-                  onPressed: busy ? null : () => pick(i),
-                  icon: Icon(
-                    photos[i] == null ? Icons.add : Icons.edit_outlined,
+                const SizedBox(height: 14),
+                if (repository.demo) ...[
+                  PrimaryButton(
+                    'Review sample menu',
+                    icon: Icons.restaurant_menu_rounded,
+                    onPressed: busy ? null : () => launchMenu(sample: true),
                   ),
-                  tooltip: photos[i] == null
-                      ? 'Add photo ${i + 1}'
-                      : 'Replace photo ${i + 1}',
+                  const SizedBox(height: 8),
+                ],
+                SecondaryButton(
+                  'Choose menu photo',
+                  icon: Icons.photo_library_outlined,
+                  onPressed: busy ? null : () => launchMenu(scan: true),
                 ),
-                if (photos[i] != null || i == 2)
-                  IconButton(
-                    onPressed: busy ? null : () => remove(i),
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: 'Remove option ${i + 1}',
-                  ),
+                TextButton(
+                  onPressed: busy ? null : launchMenu,
+                  child: const Text('Type menu dishes'),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 7),
-        ],
-        if (photos.length < 3)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: busy
-                  ? null
-                  : () => setState(() {
-                      photos.add(null);
-                      paths.add(null);
-                    }),
-              icon: const Icon(Icons.add),
-              label: const Text('Add a third option'),
+          secondary: Surface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionTitle(
+                  'Compare meal photos',
+                  detail: 'Add two or three options.',
+                ),
+                const SizedBox(height: 12),
+                for (var i = 0; i < photos.length; i++) ...[
+                  Surface(
+                    color: PlateColors.canvas,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      children: [
+                        if (photos[i] != null)
+                          SizedBox(
+                            width: 54,
+                            child: FoodPicture(bytes: photos[i], height: 48),
+                          )
+                        else
+                          const IconTile(Icons.add_a_photo_outlined),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            photos[i] == null
+                                ? 'Meal option ${i + 1}'
+                                : 'Photo ${i + 1} added',
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: busy ? null : () => pick(i),
+                          icon: Icon(
+                            photos[i] == null ? Icons.add : Icons.edit_outlined,
+                          ),
+                          tooltip: photos[i] == null
+                              ? 'Add photo ${i + 1}'
+                              : 'Replace photo ${i + 1}',
+                        ),
+                        if (photos[i] != null || i == 2)
+                          IconButton(
+                            onPressed: busy ? null : () => remove(i),
+                            icon: const Icon(Icons.close_rounded),
+                            tooltip: 'Remove option ${i + 1}',
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (photos.length < 3)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () => setState(() {
+                              photos.add(null);
+                              paths.add(null);
+                            }),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add a third option'),
+                    ),
+                  ),
+                PrimaryButton(
+                  'Compare photos',
+                  icon: Icons.compare_arrows_rounded,
+                  busy: busy,
+                  onPressed: photos.nonNulls.length >= 2 ? comparePhotos : null,
+                ),
+              ],
             ),
           ),
-        PrimaryButton(
-          'Compare photos',
-          icon: Icons.compare_arrows_rounded,
-          busy: busy,
-          onPressed: photos.nonNulls.length >= 2 ? comparePhotos : null,
         ),
         if (busy) const LoadingState('Working on your options…'),
         if (error != null) ...[const SizedBox(height: 10), ErrorState(error!)],
@@ -412,42 +457,10 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
             onRetry: busy ? null : comparePhotos,
           ),
         ],
-        const SizedBox(height: 19),
-        Surface(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Row(
-                children: [
-                  IconTile(Icons.menu_book_rounded),
-                  SizedBox(width: 11),
-                  Expanded(child: SectionTitle('Scan a menu')),
-                ],
-              ),
-              const SizedBox(height: 7),
-              const Text(
-                'Check the extracted names and portions before comparing.',
-              ),
-              const SizedBox(height: 10),
-              SecondaryButton(
-                'Choose menu photo',
-                icon: Icons.photo_library_outlined,
-                onPressed: busy ? null : () => launchMenu(scan: true),
-              ),
-              TextButton(
-                onPressed: busy ? null : launchMenu,
-                child: const Text('Type menu dishes'),
-              ),
-              if (repository.demo)
-                SecondaryButton(
-                  'Review sample menu',
-                  onPressed: busy ? null : () => launchMenu(sample: true),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        const DisclaimerNotice(),
+        if (result == null) ...[
+          const SizedBox(height: 14),
+          const DisclaimerNotice(),
+        ],
       ],
     );
   }
@@ -509,17 +522,37 @@ class DecisionResults extends StatelessWidget {
       ],
       if (result.failures.isNotEmpty && onRetry != null)
         SecondaryButton('Retry comparison', onPressed: onRetry),
-      for (final candidate in result.meals) ...[
-        RankedMealCard(
-          candidate,
-          best:
-              candidate.rank == 1 &&
-              candidate.fit == BudgetFit.fits &&
-              result.meals.length >= 2,
-          onChoose: () => choose(candidate),
-        ),
-        const SizedBox(height: 9),
-      ],
+      LayoutBuilder(
+        builder: (context, size) {
+          final count = result.meals.length;
+          final wide =
+              count >= 2 &&
+              size.maxWidth >= count * 257 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 20;
+          final width = wide
+              ? (size.maxWidth - (count - 1) * 10) / count
+              : size.maxWidth;
+          return Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final candidate in result.meals)
+                SizedBox(
+                  width: width,
+                  child: RankedMealCard(
+                    candidate,
+                    best:
+                        candidate.rank == 1 &&
+                        candidate.fit == BudgetFit.fits &&
+                        count >= 2,
+                    onChoose: () => choose(candidate),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+      const SizedBox(height: 10),
       const DisclaimerNotice(),
     ],
   );
@@ -541,7 +574,8 @@ class RankedMealCard extends StatelessWidget {
     final nutrients = nutrientTotals(draft.items);
     final protein = nutrients[Nutrient.protein]!.value;
     return Surface(
-      color: best ? const Color(0xFFEEF3E4) : Colors.white,
+      color: best ? PlateColors.sage : PlateColors.surface,
+      border: best ? const Color(0xFF9FB88F) : PlateColors.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -552,10 +586,12 @@ class RankedMealCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(draft.title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 3),
+          const SizedBox(height: 7),
           Text(
-            '${draft.range.label} kcal · ${draft.items.map((item) => item.portion).join(' + ')}',
+            '${draft.range.label} kcal',
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
+          Text(draft.items.map((item) => item.portion).join(' + ')),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -682,6 +718,7 @@ class _MenuReviewScreenState extends ConsumerState<MenuReviewScreen> {
   Widget build(BuildContext context) => Standalone(
     title: 'Review menu',
     body: PageScroll(
+      maxWidth: 880,
       children: [
         PageHeading(
           'Check menu options',

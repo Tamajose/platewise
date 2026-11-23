@@ -34,6 +34,7 @@ class ProgressScreen extends ConsumerWidget {
           final average = report.average;
           final target = report.targetAverage;
           return PageScroll(
+            maxWidth: 1080,
             children: [
               PageHeading(
                 'Progress',
@@ -52,52 +53,48 @@ class ProgressScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              _WeekChart(report),
-              const SizedBox(height: 12),
-              LayoutBuilder(
-                builder: (context, size) {
-                  final logged = MetricCard(
-                    label: 'Meal coverage',
-                    value: '${report.logged.length} / 7 days',
-                    detail: 'Days with a confirmed meal',
-                  );
-                  final overlap = MetricCard(
-                    label: 'Ranges on target',
-                    value: report.paired.isEmpty
-                        ? 'Unavailable'
-                        : '${report.overlap} / ${report.paired.length} days',
-                    detail: 'At least part of the range overlaps',
-                  );
-                  return size.maxWidth < 315 ||
-                          MediaQuery.textScalerOf(context).scale(14) > 19
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            logged,
-                            const SizedBox(height: 8),
-                            overlap,
-                          ],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: logged),
-                            const SizedBox(width: 8),
-                            Expanded(child: overlap),
-                          ],
-                        );
-                },
-              ),
-              const SizedBox(height: 10),
-              Surface(
-                child: Text(
-                  [
-                    if (average != null)
-                      'Mean logged intake: ${number(average)} kcal on ${report.logged.length} days.',
-                    if (target != null)
-                      'Mean target: ${number(target)} kcal across ${report.paired.length} logged days with a target.',
-                    'A partial log cannot establish what you ate for the whole day.',
-                  ].join(' '),
+              AdaptiveColumns(
+                primary: _WeekChart(report),
+                secondary: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AdaptiveColumns(
+                      breakpoint: 340,
+                      primaryFlex: 1,
+                      secondaryFlex: 1,
+                      primary: MetricCard(
+                        label: 'Meal coverage',
+                        value: '${report.logged.length} / 7 days',
+                        detail: 'Days with a confirmed meal',
+                      ),
+                      secondary: MetricCard(
+                        label: 'Ranges on target',
+                        value: report.paired.isEmpty
+                            ? 'Unavailable'
+                            : '${report.overlap} / ${report.paired.length} days',
+                        detail: 'At least part of the range overlaps',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Surface(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (average != null)
+                            Text(
+                              'Mean logged intake: ${number(average)} kcal on ${report.logged.length} days.',
+                            ),
+                          if (target != null)
+                            Text(
+                              'Mean target: ${number(target)} kcal across ${report.paired.length} logged days with a target.',
+                            ),
+                          const Text(
+                            'A partial log cannot establish what you ate for the whole day.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 15),

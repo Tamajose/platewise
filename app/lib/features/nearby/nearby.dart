@@ -69,7 +69,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
         throw const PlateError(
-          'Location services are unavailable. Select a place below.',
+          'Location services are unavailable. Select an area or enter coordinates.',
         );
       }
       var permission = await Geolocator.checkPermission();
@@ -142,264 +142,302 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     final matches = rankRestaurants(restaurants ?? [], query);
     final visiblePlaces = matches.take(24).toList();
     return PageScroll(
+      maxWidth: 1080,
       children: [
         const PageHeading(
           'Nearby',
-          detail: 'Find restaurants near your location.',
+          detail:
+              'Find live restaurant listings around your selected location.',
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 7,
-          children: [
-            PrimaryButton(
-              locating ? 'Locating…' : 'Use my location',
-              icon: Icons.my_location_rounded,
-              busy: locating,
-              onPressed: busy ? null : locate,
-            ),
-            TextButton(
-              onPressed: busy ? null : coordinates,
-              child: const Text('Enter coordinates'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          key: ValueKey(area),
-          initialValue: _areas.containsKey(area) ? area : null,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Select a location',
-            prefixIcon: Icon(Icons.place_outlined),
-          ),
-          hint: Text(
-            area ?? (pin == null ? 'Choose an area' : 'Custom map point'),
-          ),
-          items: [
-            for (final entry in _areas.entries)
-              DropdownMenuItem(
-                value: entry.key,
-                child: Text(entry.key, overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: busy
-              ? null
-              : (a) {
-                  if (a != null) select(_areas[a]!, label: a);
-                },
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            if (showMap)
-              Expanded(
-                child: Text(
-                  'Tap the map to set your pin',
-                  style: Theme.of(context).textTheme.bodySmall,
+        const SizedBox(height: 18),
+        AdaptiveColumns(
+          primaryFlex: 2,
+          secondaryFlex: 3,
+          primary: Surface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionTitle('Search area'),
+                const SizedBox(height: 12),
+                PrimaryButton(
+                  locating ? 'Locating…' : 'Use my location',
+                  icon: Icons.my_location_rounded,
+                  busy: locating,
+                  onPressed: busy ? null : locate,
                 ),
-              )
-            else
-              const Spacer(),
-            TextButton.icon(
-              onPressed: () => setState(() {
-                showMap = !showMap;
-                mapReady = false;
-              }),
-              icon: Icon(
-                showMap ? Icons.view_list_outlined : Icons.map_outlined,
-              ),
-              label: Text(showMap ? 'List view' : 'Map view'),
-            ),
-          ],
-        ),
-        if (showMap)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: SizedBox(
-              height: 235,
-              child: FlutterMap(
-                mapController: map,
-                options: MapOptions(
-                  initialCenter: pin ?? _areas.values.first,
-                  initialZoom: 13.5,
-                  minZoom: 5,
-                  maxZoom: 18,
-                  backgroundColor: const Color(0xFFE8EEE2),
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(area),
+                  initialValue: _areas.containsKey(area) ? area : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Select a location',
+                    prefixIcon: Icon(Icons.place_outlined),
                   ),
-                  onTap: busy ? null : (_, where) => select(where, move: false),
-                  onMapReady: () => mapReady = true,
+                  hint: Text(
+                    area ??
+                        (pin == null ? 'Choose an area' : 'Custom map point'),
+                  ),
+                  items: [
+                    for (final entry in _areas.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.key, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (a) {
+                          if (a != null) select(_areas[a]!, label: a);
+                        },
                 ),
-                children: [
-                  if (useTiles)
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: kIsWeb
-                          ? 'unknown'
-                          : 'com.platewise.platewise',
-                      maxNativeZoom: 19,
-                    ),
-                  if (!useTiles) const _SchematicGrid(),
-                  if (pin != null)
-                    CircleLayer(
-                      circles: [
-                        CircleMarker(
-                          point: pin,
-                          radius: radius * 1000,
-                          useRadiusInMeter: true,
-                          color: PlateColors.forest.withValues(alpha: .12),
-                          borderColor: PlateColors.forest.withValues(
-                            alpha: .55,
-                          ),
-                          borderStrokeWidth: 1,
-                        ),
-                      ],
-                    ),
-                  MarkerLayer(
-                    markers: [
-                      for (final place in visiblePlaces)
-                        Marker(
-                          point: place.point,
-                          width: 46,
-                          height: 46,
-                          child: Tooltip(
-                            message: place.name,
-                            child: const IconTile(
-                              Icons.restaurant,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      if (pin != null)
-                        Marker(
-                          point: pin,
-                          width: 45,
-                          height: 45,
-                          child: const Icon(
-                            Icons.location_on,
-                            color: PlateColors.deep,
-                            size: 42,
-                            semanticLabel: 'Selected location',
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (useTiles)
-                    RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution(
-                          'OpenStreetMap contributors',
-                          onTap: () => launchUrl(
-                            Uri.parse(
-                              'https://www.openstreetmap.org/copyright',
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  else
-                    const Align(
-                      alignment: Alignment.bottomRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(5),
-                        child: IndicatorTag(
-                          'Schematic pin map',
-                          background: Colors.white,
-                        ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text('Radius ${radius.toStringAsFixed(0)} km'),
+                    Expanded(
+                      child: Slider(
+                        value: radius,
+                        min: 1,
+                        max: maxNearbyRadiusKm,
+                        divisions: maxNearbyRadiusKm.toInt() - 1,
+                        label: '${radius.toStringAsFixed(0)} km',
+                        onChanged: busy
+                            ? null
+                            : (r) => setState(() {
+                                radius = r;
+                                restaurants = null;
+                                searchError = null;
+                              }),
                       ),
                     ),
+                  ],
+                ),
+                SecondaryButton(
+                  'Search this area',
+                  icon: Icons.search,
+                  onPressed: busy || pin == null ? null : search,
+                ),
+                if (locationError != null) ...[
+                  const SizedBox(height: 8),
+                  ErrorState(locationError!, retry: locate),
+                ],
+                if (searchError != null) ...[
+                  const SizedBox(height: 8),
+                  ErrorState(searchError!, retry: search),
+                ],
+
+                TextButton(
+                  onPressed: busy ? null : coordinates,
+                  child: const Text('Enter coordinates'),
+                ),
+              ],
+            ),
+          ),
+          secondary: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Restaurant or cuisine',
+                  prefixIcon: Icon(Icons.search),
+                ),
+                textInputAction: TextInputAction.done,
+                onChanged: (value) => setState(() => query = value),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  if (showMap)
+                    Expanded(
+                      child: Text(
+                        'Tap the map to set your pin',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  TextButton.icon(
+                    onPressed: () => setState(() {
+                      showMap = !showMap;
+                      mapReady = false;
+                    }),
+                    icon: Icon(
+                      showMap ? Icons.view_list_outlined : Icons.map_outlined,
+                    ),
+                    label: Text(showMap ? 'List view' : 'Map view'),
+                  ),
                 ],
               ),
-            ),
+              if (showMap)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: SizedBox(
+                    height: 235,
+                    child: FlutterMap(
+                      mapController: map,
+                      options: MapOptions(
+                        initialCenter: pin ?? _areas.values.first,
+                        initialZoom: 13.5,
+                        minZoom: 5,
+                        maxZoom: 18,
+                        backgroundColor: const Color(0xFFE8EEE2),
+                        interactionOptions: const InteractionOptions(
+                          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                        ),
+                        onTap: busy
+                            ? null
+                            : (_, where) => select(where, move: false),
+                        onMapReady: () => mapReady = true,
+                      ),
+                      children: [
+                        if (useTiles)
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: kIsWeb
+                                ? 'unknown'
+                                : 'com.platewise.platewise',
+                            maxNativeZoom: 19,
+                          ),
+                        if (!useTiles) const _SchematicGrid(),
+                        if (pin != null)
+                          CircleLayer(
+                            circles: [
+                              CircleMarker(
+                                point: pin,
+                                radius: radius * 1000,
+                                useRadiusInMeter: true,
+                                color: PlateColors.forest.withValues(
+                                  alpha: .12,
+                                ),
+                                borderColor: PlateColors.forest.withValues(
+                                  alpha: .55,
+                                ),
+                                borderStrokeWidth: 1,
+                              ),
+                            ],
+                          ),
+                        MarkerLayer(
+                          markers: [
+                            for (final place in visiblePlaces)
+                              Marker(
+                                point: place.point,
+                                width: 46,
+                                height: 46,
+                                child: Tooltip(
+                                  message: place.name,
+                                  child: const IconTile(
+                                    Icons.restaurant,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            if (pin != null)
+                              Marker(
+                                point: pin,
+                                width: 45,
+                                height: 45,
+                                child: const Icon(
+                                  Icons.location_on,
+                                  color: PlateColors.deep,
+                                  size: 42,
+                                  semanticLabel: 'Selected location',
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (useTiles)
+                          RichAttributionWidget(
+                            attributions: [
+                              TextSourceAttribution(
+                                'OpenStreetMap contributors',
+                                onTap: () => launchUrl(
+                                  Uri.parse(
+                                    'https://www.openstreetmap.org/copyright',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          const Align(
+                            alignment: Alignment.bottomRight,
+                            child: Padding(
+                              padding: EdgeInsets.all(5),
+                              child: IndicatorTag(
+                                'Schematic pin map',
+                                background: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+
+              if (showMap) const SizedBox(height: 12),
+              if (!loading &&
+                  restaurants == null &&
+                  searchError == null &&
+                  locationError == null)
+                const EmptyState(
+                  'Choose a search area',
+                  'Use your current location, select an area, or set a pin on the map.',
+                  icon: Icons.place_outlined,
+                ),
+              if (loading) const LoadingState('Finding nearby restaurants…'),
+              if (restaurants != null) ...[
+                const SizedBox(height: 14),
+                SectionTitle(
+                  'Nearby restaurants',
+                  detail: matches.length > visiblePlaces.length
+                      ? 'Showing ${visiblePlaces.length} of ${matches.length} matches'
+                      : null,
+                ),
+                const SizedBox(height: 7),
+                if (restaurants!.isEmpty)
+                  const EmptyState(
+                    'No restaurants found',
+                    'Try a larger radius or a different location.',
+                    icon: Icons.location_off_outlined,
+                  )
+                else if (matches.isEmpty)
+                  const EmptyState(
+                    'No matches',
+                    'Try another restaurant name or cuisine.',
+                    icon: Icons.search_off_outlined,
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => launchUrl(
+                      Uri.parse('https://www.openstreetmap.org/copyright'),
+                    ),
+                    child: const Text('© OpenStreetMap contributors'),
+                  ),
+                ),
+                for (final place in visiblePlaces) ...[
+                  _RestaurantCard(place),
+                  const SizedBox(height: 9),
+                ],
+              ],
+              if (config.demo) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => setState(() => showSamples = !showSamples),
+                  child: Text(
+                    showSamples ? 'Hide sample menus' : 'Sample menus',
+                  ),
+                ),
+                if (showSamples)
+                  _SampleMenus(
+                    point: pin ?? _areas.values.first,
+                    radius: radius,
+                  ),
+              ],
+            ],
           ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Text('Radius ${radius.toStringAsFixed(0)} km'),
-            Expanded(
-              child: Slider(
-                value: radius,
-                min: 1,
-                max: maxNearbyRadiusKm,
-                divisions: maxNearbyRadiusKm.toInt() - 1,
-                label: '${radius.toStringAsFixed(0)} km',
-                onChanged: busy
-                    ? null
-                    : (r) => setState(() {
-                        radius = r;
-                        restaurants = null;
-                        searchError = null;
-                      }),
-              ),
-            ),
-          ],
         ),
-        SecondaryButton(
-          'Search this area',
-          icon: Icons.search,
-          onPressed: busy || pin == null ? null : search,
-        ),
-        if (locationError != null) ...[
-          const SizedBox(height: 8),
-          ErrorState(locationError!, retry: locate),
-        ],
-        if (searchError != null) ...[
-          const SizedBox(height: 8),
-          ErrorState(searchError!, retry: search),
-        ],
-        const SizedBox(height: 16),
-        TextField(
-          decoration: const InputDecoration(
-            labelText: 'Restaurant or cuisine',
-            prefixIcon: Icon(Icons.search),
-          ),
-          textInputAction: TextInputAction.done,
-          onChanged: (value) => setState(() => query = value),
-        ),
-        if (loading) const LoadingState('Finding nearby restaurants…'),
-        if (restaurants != null) ...[
-          const SizedBox(height: 14),
-          SectionTitle(
-            'Nearby restaurants',
-            detail: matches.length > visiblePlaces.length
-                ? 'Showing ${visiblePlaces.length} of ${matches.length} matches'
-                : null,
-          ),
-          const SizedBox(height: 7),
-          if (restaurants!.isEmpty)
-            const EmptyState(
-              'No restaurants found',
-              'Try a larger radius or a different location.',
-              icon: Icons.location_off_outlined,
-            )
-          else if (matches.isEmpty)
-            const EmptyState(
-              'No matches',
-              'Try another restaurant name or cuisine.',
-              icon: Icons.search_off_outlined,
-            ),
-          for (final place in visiblePlaces) ...[
-            _RestaurantCard(place),
-            const SizedBox(height: 7),
-          ],
-          TextButton(
-            onPressed: () =>
-                launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
-            child: const Text('© OpenStreetMap contributors'),
-          ),
-        ],
-        if (config.demo) ...[
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: () => setState(() => showSamples = !showSamples),
-            child: Text(showSamples ? 'Hide sample menus' : 'Sample menus'),
-          ),
-          if (showSamples)
-            _SampleMenus(point: pin ?? _areas.values.first, radius: radius),
-        ],
       ],
     );
   }
