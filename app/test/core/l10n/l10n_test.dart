@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:platewise/core/domain/number_input.dart';
 import 'package:platewise/core/l10n/l10n.dart';
 import 'package:platewise/core/l10n/bn_catalogue.dart';
 import 'package:platewise/core/l10n/digits.dart';
@@ -25,6 +26,10 @@ void main() {
       expect(toBanglaDigits('0123456789'), '০১২৩৪৫৬৭৮৯');
       expect(toBanglaDigits('1,200–5,000 kcal'), '১,২০০–৫,০০০ kcal');
     });
+
+    test('typed Bangla digits can be read back as ASCII', () {
+      expect(toAsciiDigits(' ০১২৩৪৫৬৭৮৯.5 '), ' 0123456789.5 ');
+    });
   });
 
   group('translate', () {
@@ -42,7 +47,7 @@ void main() {
         expect(translate(AppLanguage.bn, 'Today'), 'আজ');
         expect(
           translate(AppLanguage.bn, 'Last {p0} days', {'p0': 30}),
-          'সর্বশেষ ৩০ দিন',
+          'গত ৩০ দিন',
         );
       },
     );
@@ -54,13 +59,14 @@ void main() {
     test('a message built with its values already in is still translated', () {
       expect(
         translate(AppLanguage.bn, 'You logged meals on 4 of 7 days.'),
-        'আপনি ৭ দিনের মধ্যে ৪ দিন খাবার নথিভুক্ত করেছেন।',
+        '৭ দিনের মধ্যে ৪ দিন খাবারের হিসাব রেখেছেন।',
       );
     });
 
     test('numbers carry separators in either language', () {
       expect(formatNumber(AppLanguage.en, 2000), '2,000');
       expect(formatNumber(AppLanguage.bn, 2000), '২,০০০');
+      expect(formatNumber(AppLanguage.bn, 100000), '১,০০,০০০');
     });
   });
 

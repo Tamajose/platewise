@@ -25,7 +25,14 @@ MealDraft draftOf(List<FoodItem> items, {String id = 'd1'}) =>
 
 class FakeSession implements SessionRepository {
   FakeSession({this.demo = false, Capabilities? caps})
-    : caps = caps ?? (liveAi: false, banglaText: false, banglaSpeech: false);
+    : caps =
+          caps ??
+          (
+            liveAi: false,
+            liveSpeech: false,
+            banglaText: false,
+            banglaSpeech: false,
+          );
   final bool demo;
   final Capabilities caps;
   @override

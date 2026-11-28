@@ -129,18 +129,23 @@ class _FoodEstimateEditorState extends State<FoodEstimateEditor> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(labelText: context.tr('Quantity')),
-                validator: (v) =>
-                    parseQuantity(v ?? '') == null ? quantityMessage : null,
+                validator: (v) => parseQuantity(v ?? '') == null
+                    ? context.tr(quantityMessage)
+                    : null,
               ),
               const SizedBox(height: 11),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: unit,
                 decoration: InputDecoration(
                   labelText: context.tr('Portion unit'),
                 ),
                 items: [
                   for (final value in foodUnits)
-                    DropdownMenuItem(value: value, child: Text(value)),
+                    DropdownMenuItem(
+                      value: value,
+                      child: Text(context.tr(value)),
+                    ),
                 ],
                 onChanged: (value) {
                   unit = value!;
@@ -157,8 +162,9 @@ class _FoodEstimateEditorState extends State<FoodEstimateEditor> {
                   onChanged: (_) => customRange = true,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(labelText: context.tr(entry.$2)),
-                  validator: (v) =>
-                      parseCalories(v ?? '') == null ? caloriesMessage : null,
+                  validator: (v) => parseCalories(v ?? '') == null
+                      ? context.tr(caloriesMessage)
+                      : null,
                 ),
                 const SizedBox(height: 11),
               ],

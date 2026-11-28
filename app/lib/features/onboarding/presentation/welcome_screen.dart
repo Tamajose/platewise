@@ -98,9 +98,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         actions: [
           const LanguageSwitchButton(),
           if (demo)
-            Padding(
+            const Padding(
               padding: EdgeInsets.only(right: 16),
-              child: Center(child: IndicatorTag(context.tr('Demo mode'))),
+              child: Center(child: DemoModeTag()),
             ),
         ],
       ),

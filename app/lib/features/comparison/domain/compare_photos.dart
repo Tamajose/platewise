@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../core/domain/domain.dart';
+import '../../../core/domain/number_input.dart';
 import 'comparison_repository.dart';
 import 'decision.dart';
 
@@ -19,7 +20,7 @@ const budgetMessage =
 int? parseMealBudget(String text) {
   final trimmed = text.trim();
   if (trimmed.isEmpty) return null;
-  final value = int.tryParse(trimmed);
+  final value = int.tryParse(toAsciiDigits(trimmed));
   if (value == null || value < 1 || value > maxMealBudget) {
     throw const Failure(budgetMessage);
   }
@@ -34,7 +35,7 @@ int? parseMealBudget(String text) {
   required String kcal,
 }) {
   if (name.trim().isEmpty) return (dish: null, error: 'Enter a dish name.');
-  final printed = kcal.trim().isEmpty ? null : int.tryParse(kcal.trim());
+  final printed = int.tryParse(toAsciiDigits(kcal.trim()));
   if (kcal.trim().isNotEmpty &&
       (printed == null || printed < 15 || printed > 6000)) {
     return (dish: null, error: 'Enter 15–6,000 kcal.');

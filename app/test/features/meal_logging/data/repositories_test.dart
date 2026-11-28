@@ -289,17 +289,21 @@ void main() {
       expect(draft.source, MealSource.voice);
     });
 
-    test('an unknown dish and Bangla are explained', () async {
-      await expectLater(
-        repo.analyzeText('sushi', 'en'),
-        throwsA(isA<Failure>().having((f) => f.code, 'code', 'DEMO_NO_MATCH')),
-      );
-      await expectLater(
-        repo.analyzeText('rice', 'bn'),
-        throwsA(
-          isA<Failure>().having((f) => f.code, 'code', 'LANGUAGE_UNAVAILABLE'),
-        ),
-      );
+    test('matches familiar Bangla food names in the fixture catalog', () async {
+      final draft = await repo.analyzeText('এক কাপ ভাত আর এক বাটি ডাল', 'bn');
+      expect(draft.items.map((i) => i.name), ['Steamed rice', 'Masoor dal']);
+      expect(draft.model, 'demo-fixtures');
+    });
+
+    test('an unknown dish is explained in either input language', () async {
+      for (final (text, language) in [('sushi', 'en'), ('সুশি', 'bn')]) {
+        await expectLater(
+          repo.analyzeText(text, language),
+          throwsA(
+            isA<Failure>().having((f) => f.code, 'code', 'DEMO_NO_MATCH'),
+          ),
+        );
+      }
     });
 
     test('photo estimates need a live backend', () async {

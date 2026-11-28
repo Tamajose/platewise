@@ -19,10 +19,12 @@ class LiveSessionRepository implements SessionRepository {
   @override
   Future<Capabilities> capabilities() async {
     final data = await _api.call('capabilities');
+    final liveSpeech = data['live_speech'] == true;
     return (
       liveAi: data['live_ai'] == true,
-      banglaText: data['bangla_text'] == true,
-      banglaSpeech: data['bangla_speech'] == true,
+      liveSpeech: liveSpeech,
+      banglaText: data['live_text'] == true && data['bangla_text'] == true,
+      banglaSpeech: liveSpeech && data['bangla_speech'] == true,
     );
   }
 }

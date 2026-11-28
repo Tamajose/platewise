@@ -137,7 +137,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   ? context.tr('Height (in)')
                   : context.tr('Height (cm)'),
             ),
-            validator: (v) => heightError(v ?? '', units),
+            validator: (v) => context.trError(heightError(v ?? '', units)),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -149,7 +149,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   ? context.tr('Weight (lb)')
                   : context.tr('Weight (kg)'),
             ),
-            validator: (v) => weightError(v ?? '', units),
+            validator: (v) => context.trError(weightError(v ?? '', units)),
           ),
           if (index != null) ...[
             const SizedBox(height: 12),
@@ -173,7 +173,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               hintText: context.tr('Asia/Dhaka'),
               counterText: '',
             ),
-            validator: (v) => timezoneError(v ?? ''),
+            validator: (v) => context.trError(timezoneError(v ?? '')),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -183,7 +183,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               labelText: context.tr('Daily target (kcal, optional)'),
               errorMaxLines: 5,
             ),
-            validator: (v) => targetFieldError(v ?? ''),
+            validator: (v) => context.trError(targetFieldError(v ?? '')),
           ),
           const SizedBox(height: 8),
           Text(
@@ -210,7 +210,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               decoration: InputDecoration(
                 labelText: context.tr('Water goal (ml)'),
               ),
-              validator: (v) => waterGoalError(v ?? ''),
+              validator: (v) => context.trError(waterGoalError(v ?? '')),
             ),
           ],
           const SizedBox(height: 14),

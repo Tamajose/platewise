@@ -83,7 +83,10 @@ class NearbyScreen extends ConsumerWidget {
                     for (final area in searchAreas)
                       DropdownMenuItem(
                         value: area.name,
-                        child: Text(area.name, overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          context.tr(area.name),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: state.busy

@@ -58,8 +58,15 @@ class CaptureState {
 /// State of the "what did you eat" screen: the chosen input, the photo or
 /// text, and the estimate request.
 class CaptureController extends Notifier<CaptureState> {
+  bool _languageChosen = false;
+
   @override
-  CaptureState build() => CaptureState(language: ref.read(aiLanguageProvider));
+  CaptureState build() {
+    ref.listen(aiLanguageProvider, (_, language) {
+      if (!_languageChosen) state = state.copyWith(language: language);
+    });
+    return CaptureState(language: ref.read(aiLanguageProvider));
+  }
 
   void selectMethod(CaptureMethod method) {
     if (state.busy) return;
@@ -71,12 +78,15 @@ class CaptureController extends Notifier<CaptureState> {
     state = state.copyWith(description: text);
   }
 
-  void setLanguage(String language) =>
-      state = state.copyWith(language: language);
+  void setLanguage(String language) {
+    _languageChosen = true;
+    state = state.copyWith(language: language);
+  }
 
   /// Fills the description from a voice transcript and switches to its
   /// language.
   void useTranscript(String text, String language) {
+    _languageChosen = true;
     state = state.copyWith(
       description: text.length > maxDescriptionLength
           ? text.substring(0, maxDescriptionLength)

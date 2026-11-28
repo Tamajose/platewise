@@ -96,13 +96,15 @@ class MenuReviewScreen extends ConsumerWidget {
                         title: Text(
                           state.options[i].name.isEmpty
                               ? context.tr('Enter dish {p0}', {'p0': i + 1})
+                              : args.sample
+                              ? context.tr(state.options[i].name)
                               : state.options[i].name,
                         ),
                         subtitle: Text(
                           context.tr('{p0} · {p1}', {
-                            'p0':
-                                state.options[i].portion ??
-                                context.tr('Portion unlisted'),
+                            'p0': context.tr(
+                              state.options[i].portion ?? 'Portion unlisted',
+                            ),
                             'p1': state.options[i].kcal == null
                                 ? context.tr('Inference needed')
                                 : context.tr('{p0} kcal entered', {

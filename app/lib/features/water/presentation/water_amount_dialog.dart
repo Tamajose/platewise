@@ -57,8 +57,9 @@ class _WaterAmountDialogState extends State<_WaterAmountDialog> {
         keyboardType: TextInputType.number,
         onFieldSubmitted: (_) => submit(),
         decoration: InputDecoration(labelText: context.tr('Amount (ml)')),
-        validator: (value) =>
-            parseWaterAmount(value ?? '') == null ? waterAmountMessage : null,
+        validator: (value) => parseWaterAmount(value ?? '') == null
+            ? context.tr(waterAmountMessage)
+            : null,
       ),
     ),
     actions: [

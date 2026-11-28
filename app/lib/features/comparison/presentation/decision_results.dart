@@ -47,7 +47,7 @@ class DecisionResults extends StatelessWidget {
         ErrorState(
           context.tr('Option {p0} · {p1}', {
             'p0': (int.tryParse(failure.key) ?? 0) + 1,
-            'p1': failure.message,
+            'p1': context.tr(failure.message),
           }),
         ),
         const SizedBox(height: 7),
@@ -123,7 +123,7 @@ class RankedMealCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            context.tr(draft.title),
+            context.mealTitle(draft),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 7),
@@ -131,7 +131,7 @@ class RankedMealCard extends StatelessWidget {
             context.tr('{p0} kcal', {'p0': draft.range.label}),
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          Text(draft.items.map((item) => item.portion).join(' + ')),
+          Text(draft.items.map(context.foodPortion).join(' + ')),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -142,11 +142,11 @@ class RankedMealCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(meal.reason),
+          Text(context.tr(meal.reason)),
           if (draft.assumptions.isNotEmpty) ...[
             const SizedBox(height: 5),
             Text(
-              draft.assumptions.first,
+              context.tr(draft.assumptions.first),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

@@ -86,7 +86,7 @@ class SampleMenus extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            meal.name,
+                            context.tr(meal.name),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           Text(
@@ -104,7 +104,7 @@ class SampleMenus extends ConsumerWidget {
                 Text(
                   context.tr('{p0} kcal · {p1}', {
                     'p0': meal.range.label,
-                    'p1': meal.portion,
+                    'p1': context.tr(meal.portion),
                   }),
                 ),
                 const SizedBox(height: 6),

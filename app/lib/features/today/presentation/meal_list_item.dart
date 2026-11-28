@@ -46,7 +46,7 @@ class MealListItem extends ConsumerWidget {
             : Icons.restaurant_outlined,
       ),
       title: Text(
-        context.tr(meal.draft.title),
+        context.mealTitle(meal.draft),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.titleMedium,
@@ -59,7 +59,7 @@ class MealListItem extends ConsumerWidget {
       ),
       trailing: PopupMenuButton<String>(
         tooltip: context.tr('Actions for {p0}', {
-          'p0': context.tr(meal.draft.title),
+          'p0': context.mealTitle(meal.draft),
         }),
         onSelected: (value) =>
             value == 'edit' ? edit(context) : delete(context, ref),

@@ -1,4 +1,5 @@
 import '../../../core/domain/calorie_range.dart';
+import '../../../core/domain/number_input.dart';
 import 'energy.dart';
 
 const minEnergyAge = 19, maxEnergyAge = 78;
@@ -8,7 +9,7 @@ const energyInputMessage =
 
 /// The age from typed text, or null when it is not in the supported range.
 int? parseEnergyAge(String text) {
-  final value = int.tryParse(text.trim());
+  final value = int.tryParse(toAsciiDigits(text.trim()));
   return value == null || value < minEnergyAge || value > maxEnergyAge
       ? null
       : value;
@@ -25,9 +26,9 @@ const correctionFoods = ['rice', 'dal', 'egg', 'chana', 'roti', 'khichuri'];
   required String low,
   required String high,
 }) {
-  final portion = int.tryParse(grams.trim());
-  final lowest = int.tryParse(low.trim());
-  final highest = int.tryParse(high.trim());
+  final portion = int.tryParse(toAsciiDigits(grams.trim()));
+  final lowest = int.tryParse(toAsciiDigits(low.trim()));
+  final highest = int.tryParse(toAsciiDigits(high.trim()));
   if (portion == null || portion < 1 || portion > 3000) {
     return (correction: null, error: 'Enter 1–3000.');
   }

@@ -58,6 +58,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     final state = ref.watch(captureControllerProvider);
     final demo = ref.watch(sessionRepositoryProvider).isDemo;
     final capabilities = ref.watch(capabilitiesProvider).value;
+    final banglaEstimateUnavailable =
+        !demo &&
+        !state.isPhoto &&
+        state.language == 'bn' &&
+        capabilities?.banglaText == false;
     return Standalone(
       title: context.tr('Log meal'),
       body: PageScroll(
@@ -178,6 +183,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             if (capabilities?.banglaText ?? false)
               DropdownButtonFormField<String>(
                 key: ValueKey(state.language),
+                isExpanded: true,
                 initialValue: state.language,
                 decoration: InputDecoration(
                   labelText: context.tr('Input language'),
@@ -210,11 +216,19 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             ErrorState(state.error!),
             const SizedBox(height: 9),
           ],
+          if (banglaEstimateUnavailable)
+            DisclaimerNotice(
+              text: context.tr(
+                'Bangla estimates are unavailable here. You can still enter the foods manually.',
+              ),
+            ),
           PrimaryButton(
             context.tr('Estimate meal'),
             icon: Icons.auto_awesome_outlined,
             busy: state.busy,
-            onPressed: state.canEstimate ? estimate : null,
+            onPressed: state.canEstimate && !banglaEstimateUnavailable
+                ? estimate
+                : null,
           ),
           const SizedBox(height: 9),
           SecondaryButton(

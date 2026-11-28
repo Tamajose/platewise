@@ -26,8 +26,7 @@ class DemoMealLogRepository implements MealLogRepository {
     String description,
     String language, {
     MealSource source = MealSource.text,
-  }) async =>
-      analyzeDemoText(description, language, id: _generateId(), source: source);
+  }) async => analyzeDemoText(description, id: _generateId(), source: source);
 
   @override
   Future<SavedMeal> save(MealDraft draft) async {

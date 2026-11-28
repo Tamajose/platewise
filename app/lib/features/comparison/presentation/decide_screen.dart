@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/core_providers.dart';
 import '../../../core/domain/domain.dart';
+import '../../../core/domain/number_input.dart';
 import '../../../core/presentation/photo_source_sheet.dart';
 import '../../../core/presentation/routes.dart';
 import '../../../core/presentation/session_state.dart';
@@ -70,7 +71,7 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
     final remaining = suggestedBudget(ref.watch(overviewProvider).value);
     final budgetNow = state.useRemaining
         ? remaining
-        : int.tryParse(state.budgetText.trim());
+        : int.tryParse(toAsciiDigits(state.budgetText.trim()));
     return PageScroll(
       maxWidth: 1080,
       children: [

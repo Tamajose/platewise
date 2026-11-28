@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show UncontrolledProviderScope;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/plate_theme.dart';
+import 'language_toggle.dart';
 
 class PageScroll extends StatelessWidget {
   const PageScroll({
@@ -106,7 +109,16 @@ class Standalone extends StatelessWidget {
   final List<Widget>? actions;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
+    appBar: AppBar(
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actions: [
+        ...?actions,
+        if (context
+                .findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null)
+          const LanguageSwitchButton(),
+      ],
+    ),
     body: body,
     bottomNavigationBar: bottom == null ? null : BottomAction(child: bottom!),
   );

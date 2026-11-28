@@ -42,6 +42,19 @@ class IndicatorTag extends StatelessWidget {
   );
 }
 
+/// Identifies sample data when the toolbar has room for only a short label.
+class DemoModeTag extends StatelessWidget {
+  const DemoModeTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final compact =
+        MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(14) > 20;
+    return IndicatorTag(context.tr(compact ? 'Demo' : 'Demo mode'));
+  }
+}
+
 class DisclaimerNotice extends StatelessWidget {
   const DisclaimerNotice({
     super.key,

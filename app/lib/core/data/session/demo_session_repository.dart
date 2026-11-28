@@ -13,6 +13,10 @@ class DemoSessionRepository implements SessionRepository {
   Future<void> bootstrap() => _store.read();
 
   @override
-  Future<Capabilities> capabilities() async =>
-      (liveAi: false, banglaText: false, banglaSpeech: false);
+  Future<Capabilities> capabilities() async => (
+    liveAi: false,
+    liveSpeech: false,
+    banglaText: false,
+    banglaSpeech: false,
+  );
 }

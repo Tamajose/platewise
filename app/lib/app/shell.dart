@@ -69,7 +69,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               title: const Wordmark(),
               actions: [
                 const LanguageSwitchButton(),
-                if (demo) Center(child: IndicatorTag(context.tr('Demo mode'))),
+                if (demo) const Center(child: DemoModeTag()),
                 const SizedBox(width: 5),
                 Padding(
                   padding: const EdgeInsets.only(right: 9),
@@ -100,9 +100,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                     builder: (context) {
                       final toggle = IconButton(
                         onPressed: () => setState(() => collapsed = !collapsed),
-                        tooltip: collapsed
-                            ? 'Expand sidebar'
-                            : 'Collapse sidebar',
+                        tooltip: context.tr(
+                          collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+                        ),
                         icon: Icon(
                           collapsed
                               ? Icons.keyboard_double_arrow_right_rounded
@@ -137,9 +137,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                       final open = !collapsed;
                       return Column(
                         children: [
-                          if (demo && open)
-                            IndicatorTag(context.tr('Demo mode')),
-                          if (open) const LanguageSwitchButton(),
+                          if (demo && open) const DemoModeTag(),
+                          const LanguageSwitchButton(),
                           const SizedBox(height: 6),
                           open
                               ? SizedBox(

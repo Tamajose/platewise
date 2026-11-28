@@ -214,7 +214,12 @@ void main() {
       tester,
     ) async {
       final rig = Rig(
-        caps: (liveAi: true, banglaText: true, banglaSpeech: false),
+        caps: (
+          liveAi: true,
+          liveSpeech: false,
+          banglaText: true,
+          banglaSpeech: false,
+        ),
       );
       await open(tester, rig);
       await tapText(tester, 'Text');
@@ -252,7 +257,12 @@ void main() {
       tester,
     ) async {
       final rig = Rig(
-        caps: (liveAi: true, banglaText: false, banglaSpeech: true),
+        caps: (
+          liveAi: true,
+          liveSpeech: true,
+          banglaText: false,
+          banglaSpeech: true,
+        ),
       );
       rig.transcriber.text = 'two eggs';
       await open(tester, rig);
@@ -276,8 +286,19 @@ void main() {
     testWidgets('without live speech outside demo it asks for typing', (
       tester,
     ) async {
-      await open(tester, Rig());
+      await open(
+        tester,
+        Rig(
+          caps: (
+            liveAi: true,
+            liveSpeech: false,
+            banglaText: true,
+            banglaSpeech: false,
+          ),
+        ),
+      );
       await tapText(tester, 'Voice');
+      expect(find.text('Record voice note'), findsNothing);
       expect(
         find.textContaining('Live transcription is unavailable'),
         findsOneWidget,

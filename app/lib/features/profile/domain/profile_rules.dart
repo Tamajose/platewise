@@ -2,6 +2,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/domain/profile.dart';
 import '../../../core/domain/target_policy.dart';
+import '../../../core/domain/number_input.dart';
 
 const _cmPerInch = 2.54;
 const _kgPerPound = .45359237;
@@ -16,7 +17,7 @@ const timezoneMessage = 'Enter an IANA timezone such as Asia/Dhaka.';
 const waterGoalMessage = 'Enter a goal between 500 and 5,000 ml.';
 
 double? _number(String text) {
-  final value = double.tryParse(text.trim());
+  final value = double.tryParse(toAsciiDigits(text.trim()));
   return value != null && value.isFinite ? value : null;
 }
 
@@ -82,12 +83,12 @@ String? timezoneError(String zone) {
 String? targetFieldError(String text) {
   final trimmed = text.trim();
   if (trimmed.isEmpty) return null;
-  final value = int.tryParse(trimmed);
+  final value = int.tryParse(toAsciiDigits(trimmed));
   return value == null ? 'Enter a whole number.' : targetError(value);
 }
 
 String? waterGoalError(String text) {
-  final value = int.tryParse(text.trim());
+  final value = int.tryParse(toAsciiDigits(text.trim()));
   return value == null || value < minWaterGoalMl || value > maxWaterGoalMl
       ? waterGoalMessage
       : null;
@@ -121,7 +122,7 @@ class ProfileInput {
       targetFieldError(input.target) ??
       waterGoalError(input.waterGoal);
   if (error != null) return (profile: null, error: error);
-  final target = int.tryParse(input.target.trim());
+  final target = int.tryParse(toAsciiDigits(input.target.trim()));
   if (target != null && !input.targetConfirmed) {
     return (profile: null, error: targetConfirmationMessage);
   }
@@ -133,7 +134,7 @@ class ProfileInput {
       units: input.units,
       zone: input.zone.trim(),
       language: input.language,
-      waterGoal: int.parse(input.waterGoal.trim()),
+      waterGoal: int.parse(toAsciiDigits(input.waterGoal.trim())),
       correctionConsent: input.correctionConsent,
     ),
     error: null,

@@ -30,25 +30,37 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
   group('capture', () {
-    test(
-      'starts with the language of the app when Bangla is available',
-      () async {
-        final rig = Rig(
-          caps: (liveAi: true, banglaText: true, banglaSpeech: false),
-        );
-        final container = rig.container();
-        addTearDown(container.dispose);
-        await container.read(appLanguageProvider.notifier).set(AppLanguage.bn);
-        await container.read(capabilitiesProvider.future);
-        expect(hold(container, captureControllerProvider).language, 'bn');
-      },
-    );
+    test('follows the app language when capabilities arrive without clearing the draft', () async {
+      final rig = Rig(
+        caps: (
+          liveAi: true,
+          liveSpeech: false,
+          banglaText: true,
+          banglaSpeech: false,
+        ),
+      );
+      final container = rig.container();
+      addTearDown(container.dispose);
+      await container.read(appLanguageProvider.notifier).set(AppLanguage.bn);
+      final initial = hold(container, captureControllerProvider);
+      expect(initial.language, 'en');
+      container.read(captureControllerProvider.notifier).setDescription('ভাত');
+      await container.read(capabilitiesProvider.future);
+      final capture = container.read(captureControllerProvider);
+      expect(capture.language, 'bn');
+      expect(capture.description, 'ভাত');
+    });
 
     test(
       'stays in English when the deployment has no Bangla analysis',
       () async {
         final rig = Rig(
-          caps: (liveAi: true, banglaText: false, banglaSpeech: false),
+          caps: (
+            liveAi: true,
+            liveSpeech: false,
+            banglaText: false,
+            banglaSpeech: false,
+          ),
         );
         final container = rig.container();
         addTearDown(container.dispose);
@@ -424,24 +436,39 @@ void main() {
       return container;
     }
 
-    test('records, transcribes and fills the description', () async {
-      final rig = Rig();
-      final container = open(rig);
-      final voice = container.read(voiceControllerProvider.notifier);
-      voice.setLocale('bn');
-      await voice.start();
-      expect(container.read(voiceControllerProvider).listening, isTrue);
-      await voice.stop();
-      expect(rig.recorder.events, ['start', 'stop']);
-      expect(rig.transcriber.languages, ['bn']);
-      final capture = container.read(captureControllerProvider);
-      expect(capture.description, 'rice and dal');
-      expect(capture.language, 'bn');
-      final state = container.read(voiceControllerProvider);
-      expect(state.listening, isFalse);
-      expect(state.busy, isFalse);
-      expect(state.error, isNull);
-    });
+    test(
+      'records in the app language even if the UI switches mid-recording',
+      () async {
+        final rig = Rig(
+          caps: (
+            liveAi: true,
+            liveSpeech: true,
+            banglaText: true,
+            banglaSpeech: true,
+          ),
+        );
+        rig.transcriber.text = 'ভাত আর ডাল';
+        final container = open(rig);
+        await container.read(appLanguageProvider.notifier).set(AppLanguage.bn);
+        await container.read(capabilitiesProvider.future);
+        final voice = container.read(voiceControllerProvider.notifier);
+        expect(container.read(voiceControllerProvider).locale, 'bn');
+        await voice.start();
+        expect(container.read(voiceControllerProvider).listening, isTrue);
+        await container.read(appLanguageProvider.notifier).set(AppLanguage.en);
+        await voice.stop();
+        expect(rig.recorder.events, ['start', 'stop']);
+        expect(rig.transcriber.languages, ['bn']);
+        final capture = container.read(captureControllerProvider);
+        expect(capture.description, 'ভাত আর ডাল');
+        expect(capture.language, 'bn');
+        final state = container.read(voiceControllerProvider);
+        expect(state.listening, isFalse);
+        expect(state.busy, isFalse);
+        expect(state.error, isNull);
+        expect(state.locale, 'en');
+      },
+    );
 
     test('a denied microphone shows its message', () async {
       final rig = Rig();

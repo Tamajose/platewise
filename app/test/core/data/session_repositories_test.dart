@@ -96,22 +96,44 @@ void main() {
         FakeAuth(),
         apiReturning({
           'live_ai': true,
+          'live_speech': true,
           'bangla_text': false,
           'bangla_speech': true,
         }, actions: actions),
       );
       expect(await repo.capabilities(), (
         liveAi: true,
+        liveSpeech: true,
         banglaText: false,
         banglaSpeech: true,
       ));
       expect(actions, ['capabilities']);
     });
 
+    test('Bangla flags require their own configured services', () async {
+      final repo = LiveSessionRepository(
+        FakeAuth(),
+        apiReturning({
+          'live_ai': true,
+          'live_vision': true,
+          'live_text': false,
+          'live_speech': false,
+          'bangla_text': true,
+          'bangla_speech': true,
+        }),
+      );
+      final caps = await repo.capabilities();
+      expect(caps.liveAi, isTrue);
+      expect(caps.liveSpeech, isFalse);
+      expect(caps.banglaText, isFalse);
+      expect(caps.banglaSpeech, isFalse);
+    });
+
     test('missing flags count as off', () async {
       final repo = LiveSessionRepository(FakeAuth(), apiReturning({}));
       expect(await repo.capabilities(), (
         liveAi: false,
+        liveSpeech: false,
         banglaText: false,
         banglaSpeech: false,
       ));
@@ -125,6 +147,7 @@ void main() {
       await repo.bootstrap();
       expect(await repo.capabilities(), (
         liveAi: false,
+        liveSpeech: false,
         banglaText: false,
         banglaSpeech: false,
       ));

@@ -2,6 +2,7 @@ import '../../../core/domain/calorie_range.dart';
 import '../../../core/domain/food_item.dart';
 import '../../../core/domain/meal.dart';
 import '../../../core/domain/nutrient.dart';
+import '../../../core/domain/number_input.dart';
 
 /// The largest calorie range one meal may add up to.
 const maxMealCalories = 20000;
@@ -30,7 +31,7 @@ bool canLogMeal(MealDraft draft) =>
 /// A quantity from typed text, or null when it is not a usable amount: between
 /// 0.001 and 3,000 with at most three decimal places.
 double? parseQuantity(String text) {
-  final value = double.tryParse(text.trim());
+  final value = double.tryParse(toAsciiDigits(text.trim()));
   if (value == null || !value.isFinite) return null;
   if (value < _minQuantity || value > _maxQuantity) return null;
   if ((value * 1000 - (value * 1000).round()).abs() >= .000001) return null;
@@ -44,7 +45,7 @@ const caloriesMessage = 'Enter 0–6,000 kcal.';
 /// A calorie estimate from typed text, or null when it is not a whole number
 /// from 0 to 6,000.
 int? parseCalories(String text) {
-  final value = int.tryParse(text.trim());
+  final value = int.tryParse(toAsciiDigits(text.trim()));
   return value == null || value < 0 || value > maxFoodCalories ? null : value;
 }
 

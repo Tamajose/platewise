@@ -29,12 +29,14 @@ class VoiceInput extends ConsumerWidget {
     final controller = ref.read(voiceControllerProvider.notifier);
     final demo = ref.watch(sessionRepositoryProvider).isDemo;
     final caps = ref.watch(capabilitiesProvider).value;
-    final allowLive = caps?.liveAi == true;
+    final allowLive = caps?.liveSpeech == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (caps?.banglaSpeech == true) ...[
+        if (allowLive && caps?.banglaSpeech == true) ...[
           DropdownButtonFormField<String>(
+            key: ValueKey(voice.locale),
+            isExpanded: true,
             initialValue: voice.locale,
             decoration: InputDecoration(
               labelText: context.tr('Recording language'),
@@ -48,7 +50,7 @@ class VoiceInput extends ConsumerWidget {
                 : (value) => controller.setLocale(value!),
           ),
           const SizedBox(height: 8),
-        ] else
+        ] else if (allowLive && context.language == AppLanguage.bn)
           Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: Text(
@@ -77,7 +79,10 @@ class VoiceInput extends ConsumerWidget {
             icon: Icons.mic_none_rounded,
             onPressed: () => ref
                 .read(captureControllerProvider.notifier)
-                .useTranscript('One cup of rice and a bowl of dal', 'en'),
+                .useTranscript(
+                  context.tr('One cup of rice and a bowl of dal'),
+                  context.language.code,
+                ),
           )
         else
           Padding(

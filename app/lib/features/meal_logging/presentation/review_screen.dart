@@ -112,7 +112,7 @@ class ReviewScreen extends ConsumerWidget {
                 children: [
                   Text(
                     context.tr('{p0} · estimated total', {
-                      'p0': draft.source.label,
+                      'p0': context.tr(draft.source.label),
                     }),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
@@ -156,7 +156,7 @@ class ReviewScreen extends ConsumerWidget {
                           title: Text(context.tr(draft.items[index].name)),
                           subtitle: Text(
                             context.tr('{p0} · {p1} kcal', {
-                              'p0': draft.items[index].portion,
+                              'p0': context.foodPortion(draft.items[index]),
                               'p1': draft.items[index].range.label,
                             }),
                           ),
@@ -168,7 +168,7 @@ class ReviewScreen extends ConsumerWidget {
                     ),
                     IconButton(
                       tooltip: context.tr('Edit {p0}', {
-                        'p0': draft.items[index].name,
+                        'p0': context.tr(draft.items[index].name),
                       }),
                       onPressed: state.busy
                           ? null
@@ -177,7 +177,7 @@ class ReviewScreen extends ConsumerWidget {
                     ),
                     IconButton(
                       tooltip: context.tr('Remove {p0}', {
-                        'p0': draft.items[index].name,
+                        'p0': context.tr(draft.items[index].name),
                       }),
                       onPressed: state.busy
                           ? null
@@ -210,9 +210,9 @@ class ReviewScreen extends ConsumerWidget {
               for (final entry in draft.assumptions)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('• $entry'),
+                  child: Text('• ${context.tr(entry)}'),
                 ),
-              if (draft.question != null) Text(draft.question!),
+              if (draft.question != null) Text(context.tr(draft.question!)),
             ],
             const SizedBox(height: 12),
             Text(
