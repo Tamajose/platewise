@@ -3,6 +3,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:platewise/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Runs the real app on a device or emulator. Unlike the widget tests, it uses
+/// the real plugins and storage:
+///
+///     flutter test integration_test -d <device-id> --dart-define=PLATEWISE_MODE=demo
+///
+/// The same journey runs without a device in `test/app/demo_journey_test.dart`.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

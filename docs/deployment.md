@@ -29,10 +29,12 @@ Copy app/config/live.example.json to app/config/live.local.json to use flutter r
 | PLATEWISE_OSM_TILES | Flutter define | Optional interactive OSM standard tiles. Default schematic map |
 | SUPABASE_ANON_KEY or SUPABASE_PUBLISHABLE_KEY | Edge runtime | Used with the user's verified JWT to apply RLS |
 | SUPABASE_SERVICE_ROLE_KEY | Edge runtime secret | Supabase-injected key for privileged owner-scoped writes and deletion |
-| OPENAI_API_KEY | Edge runtime secret | Project key for the enabled OpenAI adapter |
-| PLATEWISE_AI_PROVIDER | Edge runtime | openai by default. Alternate vendors need their adapter implementation |
-| PLATEWISE_VISION_MODEL, PLATEWISE_TEXT_MODEL | Edge runtime | gpt-4.1-mini defaults |
-| PLATEWISE_SPEECH_MODEL | Edge runtime | gpt-4o-mini-transcribe default |
+| OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY | Edge runtime secret | Key for each provider that is used. A provider with no key is unavailable |
+| PLATEWISE_AI_PROVIDER | Edge runtime | `openai` (default), `groq` or `gemini`. Another OpenAI-compatible service needs a profile in `supabase/functions/providers/registry.ts` |
+| PLATEWISE_VISION_PROVIDER, PLATEWISE_TEXT_PROVIDER, PLATEWISE_SPEECH_PROVIDER | Edge runtime | Optional. Choose a different provider for one capability, such as Groq for speech and text and OpenAI for photos |
+| PLATEWISE_STRUCTURED_OUTPUT | Edge runtime | `strict`, `schema`, `json` or `prompt`. How the service is asked for a structured reply. Defaults to `strict` for OpenAI, `schema` for Groq and `prompt` for Gemini |
+| PLATEWISE_VISION_MODEL, PLATEWISE_TEXT_MODEL | Edge runtime | Per provider. OpenAI defaults to gpt-4.1-mini, Gemini to gemini-3.5-flash-lite. Groq defaults to `openai/gpt-oss-120b` for text and has no vision default |
+| PLATEWISE_SPEECH_MODEL | Edge runtime | OpenAI defaults to gpt-4o-mini-transcribe. Groq defaults to whisper-large-v3-turbo. Gemini defaults to gemini-3.5-flash-lite and sends the recording to its own API |
 | PLATEWISE_BANGLA_TEXT_ENABLED, PLATEWISE_BANGLA_SPEECH_ENABLED | Edge runtime | Opt-in after language testing with selected models |
 | PLATEWISE_ALLOWED_ORIGINS | Edge runtime | Exact Flutter web origins, comma-separated |
 | PLATEWISE_CLEANUP_SECRET | Edge runtime secret and scheduler secret | Random string of at least 24 characters |
@@ -42,6 +44,7 @@ Copy app/config/live.example.json to app/config/live.local.json to use flutter r
 
 1. Pick the Supabase project and region and enable anonymous sign-in. Set abuse controls suitable for the audience. Configure verified-email linking, custom SMTP, the Auth site URL and approved redirect origins. Verify with a dedicated test account. If the confirmation link opens a browser, return to PlateWise and check verification before setting a password.
 2. Link the CLI to your project and run supabase db push for versioned migrations. Apply supabase/seed.sql to a pilot project when you want fictional venues.
+3. Subscription messages: if you use Banglalink's Subscription service, apply the migration `20261127090000_subscription_events.sql`, set `SUBSCRIPTION_NOTIFY_TOKEN` to a long random value, and deploy with `supabase functions deploy subscription-notify --no-verify-jwt`. Enter `https://<project-ref>.supabase.co/functions/v1/subscription-notify?token=<the value>` as the notification URL in the Applink portal. Without the token the function answers 503.
 3. Set provider values through the dashboard or supabase secrets set --env-file with a private file. Estimate external spend, set the provider limits, and review supported models, retention and competition eligibility. Deploy with supabase functions deploy platewise --no-verify-jwt. This matches the config that leaves JWT validation to the handler's Auth call.
 4. Verify user A/B isolation, invalid JWT, missing model fallback, hosted media deletion, email verification and upgrade in the pilot. Enable the cleanup scheduler using an HTTPS POST to the Edge endpoint and the x-platewise-cleanup secret header. Use a vault-backed secret and check the job's response. An hourly run bounds abandoned-photo retention under normal operation.
 5. Set live publishable defines when building the app. Production clients use HTTPS. Review approved data retention, storage backups and legal notices before inviting users.

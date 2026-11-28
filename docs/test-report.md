@@ -1,62 +1,77 @@
 # PlateWise verification report
 
-22 November 2026, Asia/Dhaka. Flutter 3.50.1 / Dart 3.14.0, Deno 2.9.6, PostgreSQL 17.12, GoTrue v2.187.0, PostgREST v14.18, Chromium and Playwright 1.65.1. Verification used synthetic profiles and demo data.
+24 November 2026, Windows 11. Flutter 3.50.1 / Dart 3.14.0, Deno 2.9.6, Node 24.12.0, Playwright 1.65.1 driving Chrome 157. Verification used synthetic profiles and demo data only.
 
-## Sprint 1 — Foundation and meal logging
+This report covers the migrated repository. It says what was run, what passed, and what was not run. Read it with the [known limitations](known-limitations.md).
 
-Delivered the guest session, profile, pilot safety rules, private photo bucket, photo/text actions, edit and confirm flow, and Today. Relevant files are core migration 20261122080100_core.sql, core contract and provider modules, app/lib/core, app/lib/features/onboarding, meal_logging and dashboard.
+## Summary
 
-- Flutter arithmetic tests covered BMI, inch/pound conversions, boundary values, midpoint sums, negative remaining and nullable nutrients.
-- Deno checked model output bounds, source redaction, private metadata removal, private path ownership, transient retry and missing-token handling.
-- A real PostgreSQL 17 SQL integration script verified two-user row and media-metadata isolation, duplicate confirmation, stale edits, delete outbox scheduling and quota rejection. It used Auth and Storage compatibility schemas for that run.
-- Local Auth and PostgREST additionally backed the real Deno Edge handler. The smoke test confirmed profile isolation, under-floor rejection, actual manual confirmation and deletion, duplicate submission under concurrency, and a visible missing-provider response.
-- Chromium rendered onboarding, populated Today, capture and review. The browser demonstration uses labeled sample data. Live vision and photo-to-result performance still need a configured provider and physically captured meals. Device camera denial remains pending.
-
-## Sprint 2 — Decide, nearby and voice
-
-Delivered photo slots, partial outcomes, deterministic comparison, menu text review, seeded maps and list results, speech upload and editable transcripts, and evaluation fixtures. Relevant files are app/lib/features/comparison, nearby and meal_logging/voice_input.dart, decision.ts, audio.ts, seed.sql and testdata/local-meals.json.
-
-- Deno and Dart tested stable ties, full-range budget overlap, no-budget outcomes, Haversine distance, radius and sort order. Per-option ownership failure left valid entries intact. The menu sanitizer rejected prices as calories and stripped a link. Speech tests checked container signatures.
-- The authenticated local API compared reviewed menu calories and returned ordered seeded nearby results. Chromium rendered comparison input, ranked results, menu review and the schematic map with seeded meal suggestions.
-- The fixture inventory ran without provider requests and returned six composition-backed text cases and eighteen illustrative descriptions. Accuracy and live vision/voice latency were unmeasured. Physical recording, live menu OCR, Bangla provider performance and competition eligibility require external verification.
-
-## Sprint 3 — Progress, privacy and release
-
-Delivered hydration presets, custom water measurements and undo/edit/delete, seven-day charts and summaries, target snapshots, adult energy estimates, linked accounts, data/account controls and cleanup, documentation, CI and packaging. Relevant files are app/lib/features/hydration, weekly, auth and settings, progress_privacy.sql, progress.ts, privacy.ts and the workflow under .github/workflows.
-
-- The aggregate tests exercised Dhaka and New York day boundaries, missing logs, historical targets, overlap, unknown nutrient handling, hydration and the Mifflin–St Jeor formula. The summary candidate facts came from known aggregates.
-- PostgreSQL verified water idempotency and deletion tombstones, correction consent and withdrawal, and erasure refusing to finalize with an owned Storage object still recorded. The Deno failure/retry test verified ordering across simulated Storage and hard Auth deletion. Production Storage object deletion and backup retention still need integration verification.
-- A local GoTrue email test verified guest upgrade with the same ID and profile, conflict handling, a password sign-in and a separate guest after sign-out. Autoconfirm was enabled in the disposable local service. Hosted email delivery and callbacks remain unverified.
-- Flutter widget checks covered loading, an explicit connection error, fallback, and a 320×720 logical viewport at 1.7× text scale. A separate widget test exercised a long food name with keyboard insets. A header overflow discovered during the large-text check was fixed and retested. Chromium covered the device-size demo flows and contributed screenshots. Physical camera, microphone, GPS, TalkBack and VoiceOver remain pending.
-- The final source scan checked common AI provider keys, service-role and JWT tokens, AWS access key patterns and private-key headers. Review the dependency inventory and bundled Flutter notices for attribution. GitHub Actions runs the Flutter and backend checks on pushes and pull requests.
-
-## Commands and results
-
-| Command or check | Observed result |
+| Area | Result |
 |---|---|
-| flutter pub get and Dart format | Resolved the lock; formatted Dart app and test sources |
-| flutter analyze | Passed with no issues |
-| flutter test --no-pub | 11 tests passed |
-| flutter build web --no-pub --no-web-resources-cdn --release | Release web app built with local web resources |
-| deno fmt --check, deno lint, deno check | Passed |
-| deno test --allow-env --config supabase/functions/deno.json supabase/functions/_shared | 15 tests passed |
-| Fresh migrations, generated SQL seed, supabase/tests/core.sql and privacy.sql | Passed in PostgreSQL 17 |
-| tools/auth_smoke.py | Passed against disposable local GoTrue with email autoconfirm |
-| tools/live_smoke.py | Passed against the real Deno handler, GoTrue, PostgreSQL and PostgREST; Storage-dependent cases gated off |
-| Full Supabase CLI startup | Blocked by image unpack space. The separate Storage image also exceeded available space |
-| flutter build apk --release --target-platform android-arm64 | Passed. 23.1 MB PlateWise 1.0.0 release-mode APK with demo signing. APK v2 signature and ARM64 AOT contents verified |
-| Android device and iOS | No physical Android test device or macOS/Xcode build environment was available |
-| Hosted services, live AI and Bangla | Pending production credentials and provider verification |
-| tools/web-smoke.cjs | Passed in Chromium at 402×870 and 320×700. No JavaScript page errors |
-| tools/browser-input-smoke.cjs | Passed. Edited sample transcript reached text estimation. Simulated geolocation denial left the manual selection available |
-| Demo recording and UI evidence | 26.72-second H.264 playback check passed. Seventeen screenshots for all main views and representative states |
+| Flutter format, analysis and tests | Passed. 386 tests, no analysis issues |
+| Flutter web release build | Passed |
+| Backend format, lint, type-check and tests | Passed. 33 tests |
+| Browser checks of the web demo | Passed in Chrome at 402×870 and 320×700, with no JavaScript errors |
+| Accessibility audit | Passed. 37 cases across every screen at normal and doubled text size |
+| SQL isolation tests | Not run for this report. They run in CI against a local Supabase stack |
+| Android, iOS, live mode, real AI providers | Not run |
+
+## Flutter app
+
+Run from `app`.
+
+| Command | Result |
+|---|---|
+| `flutter pub get --enforce-lockfile` | Resolved the lockfile unchanged |
+| `dart format --output=none --set-exit-if-changed lib test integration_test` | 201 files, none changed |
+| `flutter analyze` | No issues |
+| `flutter test` | 386 tests passed |
+| `flutter build web --release --no-web-resources-cdn` | Built in 113 s |
+
+The tests cover, by layer:
+
+- **Domain:** entities, calorie ranges, nutrient totals, budget fit and ranking, the target policy, dates, the energy formula, and the food entry, profile, account and water rules.
+- **Data:** the API client (timeouts, offline, protocol errors, multipart upload), JSON mappers, the demo store, every live and demo repository, and a contract test that reads the SQL migrations and checks the Dart side against them.
+- **Presentation:** the controllers and the screens for every feature, including failure and retry paths.
+- **Architecture:** a test that scans the Flutter source and fails when a layer imports one it must not. Its own tests show it catches each kind of breach.
+- **Accessibility audit** (`test/audit`): every screen, plus the review screen, the food editor and the voice entry, on a 390×844 phone at normal and doubled text size. It checks tap-target size on Android and iOS, labels on tap targets, text contrast and layout overflow. A separate check proves the audit fails on a deliberately tiny button.
+- **Demo journey** (`test/app/demo_journey_test.dart`): the real demo composition, driven from the welcome screen through the sample day, logging, comparing, nearby, water, progress, settings, clearing the demo and creating a new profile.
+
+`integration_test/demo_journey_test.dart` runs the app with the real plugins on a device or emulator. It was not run for this report.
+
+Problems found by the tests and fixed during the migration include a ListTile placed inside a coloured box in several screens (a debug-mode assertion in the prototype too), an overflow in the profile form at doubled text size, a duplicate-key assertion when leaving through the entry gate, and an action snack bar that never timed out.
+
+## Backend
+
+Run from the repository root.
+
+| Command | Result |
+|---|---|
+| `deno fmt --check`, `deno lint`, `deno check` | Passed in CI's configuration. Locally, `fmt --check` also flags three untouched files because of Windows line endings |
+| `deno test --allow-env --allow-read --config supabase/functions/deno.json supabase/functions` | 33 tests passed |
+| `deno run ... tools/evaluate.ts` | `fixtures_ready`: 6 reference cases, 18 illustrative cases, 0 provider requests |
+
+The 33 tests cover the contracts and safety rules (target range, redaction, ownership of private paths, image metadata removal), ranking and menu sanitising, progress and energy, comparison and nearby with injected sources, account deletion ordering when storage fails, the HTTP handler's refusals, and the AI providers: OpenAI and Groq request shapes, mixed providers, a missing vision model, schema modes, and retry and failure mapping. `architecture_test.ts` enforces the five layers.
+
+All provider tests use injected responses. No request was sent to OpenAI or Groq, and the deployed function was not called.
+
+## Browser checks
+
+The built web app was served by `tools/run_platewise.py` and driven with `tools/web-smoke.cjs` and `tools/browser-input-smoke.cjs`.
+
+- `web-smoke.cjs` walked the whole demo: welcome, sample day, logging a sample photo estimate, comparing the sample menu with a budget, editing a portion, nearby sample menus, water, progress, settings, a 320 px reload, clearing the demo and creating a new profile. It passed with no JavaScript errors and wrote 15 screenshots.
+- `browser-input-smoke.cjs` edited a sample transcript and reached the text estimate, then simulated a denied location and confirmed manual area selection remained. It wrote two more screenshots.
 
 ## Performance observed
 
-The browser smoke yielded 205 ms from confirm click through an updated Today with the new meal. It took 6,818 ms from a cold browser navigation to confirmation and the displayed new entry. The run used a local HTTP server, seeded meals, local browser preferences and scripted interactions. These timings do not establish live provider, hosted dashboard or physical-device performance.
+Confirming a meal to an updated Today took 230 ms. A cold navigation to the first new meal on screen took 3,675 ms. The run used a local HTTP server, seeded data, local browser storage and scripted input, so these numbers do not describe live providers, a hosted backend or a real device.
 
-The SRS pilot targets remain under 15 s for photo-to-result, within 1 s for dashboard refresh, and under 2 min for a new user's first meal. The local media fixture and browser timing exclude provider calls. The first-meal timing uses the sample profile shortcut. Fifteen reported Deno tests used injected provider responses or deterministic contracts. The separate authenticated smoke runs reached PostgreSQL through actual GoTrue and PostgREST.
+The product's pilot targets (under 15 s from photo to result, under 1 s to refresh the dashboard, under 2 min for a new person's first meal) are not measured here. They need a configured provider and real devices.
 
-## Android build observations
+## Not run
 
-The first attempts encountered temporary storage and JDK provisioning limits. A direct Gradle invocation and a Flutter invocation with no-pub reused a generated test-plugin registration. The standard Flutter release command regenerated the proper bindings and completed in the configured Linux toolchain. Android uses API 36 for the app and adds API 35 for a plugin, with JDK 21, NDK 28.2.13676358 and CMake 3.22.1. Flutter emitted a transitive Cupertino icon font warning. APK signature, package name, release-mode asset bundle and ARM64 AOT contents were verified. Physical device installation and camera, microphone and permission tests remain open.
+- **SQL tests** (`supabase/tests/core.sql` and `privacy.sql`) need `supabase start`, which needs Docker. CI runs them in its database job.
+- **CI.** The Flutter migration steps F10 to B6 were merged without CI by choice, so this report's local run replaces it for those changes. The first CI run after W1 is the confirmation.
+- **Android and iOS builds, devices, camera, microphone, location permissions, TalkBack and VoiceOver.**
+- **Live mode:** a hosted Supabase project, the deployed function, email verification, real AI providers, and Bangla.
+- **`tools/live_smoke.py` and `tools/auth_smoke.py`,** which need a local or hosted backend.

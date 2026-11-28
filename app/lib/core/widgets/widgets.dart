@@ -1,0 +1,16 @@
+/// Shared design-system widgets. Import this file from feature code.
+library;
+
+export 'brand.dart';
+export 'budget_fit_badge.dart';
+export 'buttons.dart';
+export 'cards.dart';
+export 'confidence_badge.dart';
+export 'dialogs.dart';
+export 'headings.dart';
+export 'indicators.dart';
+export 'language_toggle.dart';
+export 'layout.dart';
+export 'media.dart';
+export 'nutrient_breakdown.dart';
+export 'states.dart';
