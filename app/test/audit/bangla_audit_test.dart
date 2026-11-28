@@ -103,14 +103,14 @@ void main() {
         textScale: 1,
         viewport: const Size(1200, 844),
       );
-      await tester.tap(find.byTooltip('পাশের মেনু ছোট করুন'));
+      await tester.tap(find.byTooltip('সাইডবার গুটিয়ে নিন'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'English'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Expand sidebar'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, 'বাংলা'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('পাশের মেনু বড় করুন'), findsOneWidget);
+      expect(find.byTooltip('সাইডবার খুলুন'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -119,15 +119,15 @@ void main() {
     tester,
   ) async {
     await open(tester, '/log', textScale: 1);
-    await tester.tap(find.text('মুখে বলুন'));
+    await tester.tap(find.text('ভয়েসে বলুন'));
     await tester.pumpAndSettle();
-    final sample = find.text('কথা থেকে তৈরি নমুনা লেখা ব্যবহার করুন');
+    final sample = find.text('নমুনা ভয়েসের লেখা ব্যবহার করুন');
     await tester.ensureVisible(sample);
     await tester.tap(sample);
     await tester.pumpAndSettle();
     expect(find.text('এক কাপ ভাত আর এক বাটি ডাল।'), findsOneWidget);
 
-    final estimate = find.text('আনুমানিক ক্যালরি দেখুন');
+    final estimate = find.text('ক্যালরি হিসাব করুন');
     await tester.ensureVisible(estimate);
     await tester.tap(estimate);
     await tester.pumpAndSettle();

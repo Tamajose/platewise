@@ -45,7 +45,7 @@ To share a built demo, zip the contents of `app/build/web` with `tools/run_plate
 
 Choose **Explore a sample day** for labeled sample history or **Set up my profile** for an empty log. Demo text estimation uses a small, documented lookup. The sample photo, menu and transcript each have their own labeled entry point. Added demo entries live on the device or in the browser profile.
 
-Use **বাংলা** or **English** in the app bar or desktop sidebar to switch languages. PlateWise remembers your choice on this device. In the Bangla demo, try typing **এক কাপ ভাত আর এক বাটি ডাল**, or choose **মুখে বলুন** and use the sample transcript. The demo uses reference portions for a small set of dishes. Live recording requires a configured speech provider.
+Use **বাংলা** or **English** in the app bar or desktop sidebar to switch languages. PlateWise remembers your choice on this device. In the Bangla demo, try typing **এক কাপ ভাত আর এক বাটি ডাল**, or choose **ভয়েসে বলুন** and use the sample transcript. The demo uses reference portions for a small set of dishes. Live recording requires a configured speech provider.
 
 Open **Nearby** and choose **Use my location** to search live OpenStreetMap listings. You can filter by restaurant or cuisine and open directions for any result. On the web, location permission requires HTTPS or localhost. Nearby search needs an internet connection and works in both app modes. Demo mode keeps an optional offline **Sample menus** view.
 
