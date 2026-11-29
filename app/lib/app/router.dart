@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/presentation/review_args.dart';
 import '../core/presentation/routes.dart';
 import '../features/auth/presentation/account_screen.dart';
+import '../features/auth/presentation/account_section.dart';
 import '../features/auth/presentation/me_screen.dart';
 import '../features/comparison/presentation/decide_screen.dart';
 import '../features/comparison/presentation/menu_review_args.dart';
@@ -122,7 +123,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           initialSignIn: state.uri.queryParameters['mode'] == 'signin',
         ),
       ),
-      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: Routes.settings,
+        builder: (_, _) =>
+            SettingsScreen(account: () => const AccountSection()),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

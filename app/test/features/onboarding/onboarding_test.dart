@@ -68,6 +68,13 @@ void main() {
     test('timezone, target and water goal', () {
       expect(timezoneError('Asia/Dhaka'), isNull);
       expect(timezoneError('Mars/Base'), timezoneMessage);
+      // The form offers named zones, and keeps one it does not list.
+      expect(timeZoneChoices('Asia/Dhaka').first, (
+        'Asia/Dhaka',
+        'Bangladesh (Dhaka)',
+      ));
+      expect(timeZoneChoices('Asia/Tokyo').first, ('Asia/Tokyo', 'Asia/Tokyo'));
+      expect(commonTimeZones.every((z) => timezoneError(z.$1) == null), isTrue);
       expect(targetFieldError(''), isNull);
       expect(targetFieldError('abc'), 'Enter a whole number.');
       expect(targetFieldError('900'), targetGuidance);

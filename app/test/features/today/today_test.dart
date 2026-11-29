@@ -114,6 +114,18 @@ void main() {
       return (rig, today);
     }
 
+    testWidgets('logging a meal is the main action, comparing the second', (
+      tester,
+    ) async {
+      await show(tester, overview());
+      expect(find.widgetWithText(FilledButton, 'Log meal'), findsOneWidget);
+      expect(
+        find.widgetWithText(OutlinedButton, 'Compare meals'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Compare meals'), findsNothing);
+    });
+
     testWidgets('opens on Today with the summary and no meals', (tester) async {
       await show(tester, overview());
       expect(find.text('Today'), findsWidgets);

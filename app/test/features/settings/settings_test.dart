@@ -189,13 +189,12 @@ void main() {
       return (store, settings);
     }
 
-    testWidgets('shows the profile summary and live-only controls', (
+    testWidgets('shows the language, privacy and live-only controls', (
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Profile & privacy'), findsOneWidget);
-      expect(find.text('Daily target 2,000 kcal'), findsOneWidget);
-      expect(find.text('Manage account'), findsOneWidget);
+      expect(find.text('Settings and privacy'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
       expect(find.text('Allow correction contributions'), findsOneWidget);
       expect(find.text('Delete account'), findsOneWidget);
     });
@@ -294,6 +293,8 @@ void main() {
       'the energy estimate needs its inputs, then can become the target',
       (tester) async {
         final (store, _) = await open(tester);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Estimate adult energy needs'));
         await tester.pumpAndSettle();
         expect(

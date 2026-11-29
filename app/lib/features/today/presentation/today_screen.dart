@@ -74,14 +74,14 @@ class TodayScreen extends ConsumerWidget {
                     primaryFlex: 1,
                     secondaryFlex: 1,
                     primary: PrimaryButton(
-                      context.tr('Compare meals'),
-                      icon: Icons.compare_arrows_rounded,
-                      onPressed: () => context.go(Routes.decide),
-                    ),
-                    secondary: SecondaryButton(
                       context.tr('Log meal'),
                       icon: Icons.add_rounded,
                       onPressed: () => context.push(Routes.log),
+                    ),
+                    secondary: SecondaryButton(
+                      context.tr('Compare meals'),
+                      icon: Icons.compare_arrows_rounded,
+                      onPressed: () => context.go(Routes.decide),
                     ),
                   ),
                 ],

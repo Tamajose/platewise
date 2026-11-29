@@ -196,17 +196,36 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: zone,
-            maxLength: 80,
-            buildCounter: context.counterBuilder,
-            decoration: InputDecoration(
-              labelText: context.tr('IANA timezone'),
-              hintText: context.tr('Asia/Dhaka'),
-              counterText: '',
+          const SizedBox(height: 4),
+          Material(
+            type: MaterialType.transparency,
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(context.tr('Advanced')),
+              subtitle: Text(
+                context.tr('Your day starts at midnight in this time zone.'),
+              ),
+              children: [
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: zone.text,
+                  decoration: InputDecoration(
+                    labelText: context.tr('Time zone'),
+                  ),
+                  items: [
+                    for (final choice in timeZoneChoices(zone.text))
+                      DropdownMenuItem(
+                        value: choice.$1,
+                        child: Text(context.tr(choice.$2)),
+                      ),
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (value) => setState(() => zone.text = value!),
+                ),
+                const SizedBox(height: 8),
+              ],
             ),
-            validator: (v) => context.trError(timezoneError(v ?? '')),
           ),
           const SizedBox(height: 8),
           Text(

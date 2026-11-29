@@ -51,11 +51,8 @@ final journeys = <String, Future<void> Function(WidgetTester)>{
   'review the sample photo estimate': (tester) async {
     await tap(tester, 'Review sample photo estimate');
   },
-  'voice entry': (tester) async {
-    await tap(tester, 'Voice');
-  },
-  'typed entry': (tester) async {
-    await tap(tester, 'Text');
+  'describe the meal with the microphone': (tester) async {
+    await tap(tester, 'Describe');
   },
 };
 

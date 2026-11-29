@@ -103,7 +103,7 @@ void main() {
       await tap(tester, find.byTooltip('Profile'));
       expect(find.text('Demo on this device'), findsOneWidget);
       await tap(tester, find.text('Settings and privacy'));
-      expect(find.text('Profile & privacy'), findsOneWidget);
+      expect(find.text('Settings and privacy'), findsOneWidget);
 
       // Clearing the demo returns to the welcome screen, and a fresh profile
       // opens an empty Today.

@@ -119,9 +119,9 @@ void main() {
     tester,
   ) async {
     await open(tester, '/log', textScale: 1);
-    await tester.tap(find.text('ভয়েসে বলুন'));
+    await tester.tap(find.text('বর্ণনা'));
     await tester.pumpAndSettle();
-    final sample = find.text('নমুনা ভয়েসের লেখা ব্যবহার করুন');
+    final sample = find.byTooltip('নমুনা ভয়েসের লেখা ব্যবহার করুন');
     await tester.ensureVisible(sample);
     await tester.tap(sample);
     await tester.pumpAndSettle();

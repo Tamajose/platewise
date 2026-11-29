@@ -891,4 +891,26 @@ const Map<String, String> bnCatalogue = {
   'Light activity or occasional exercise':
       'হালকা চলাফেরা বা মাঝে মাঝে ব্যায়াম',
   'Active job or regular exercise': 'কাজে অনেকটা চলাফেরা বা নিয়মিত ব্যায়াম',
+  'Account, language, data and deletion': 'অ্যাকাউন্ট, ভাষা, ডেটা ও মুছে ফেলা',
+  'Advanced': 'উন্নত',
+  'Australia (Sydney)': 'অস্ট্রেলিয়া (সিডনি)',
+  'Bangla analysis is unavailable in this demo. You can still add Bangla item names manually.': 'এই ডেমোতে বাংলা বিশ্লেষণ পাওয়া যায় না। তবে নিজে বাংলায় খাবারের নাম যোগ করতে পারবেন।',
+  'Bangladesh (Dhaka)': 'বাংলাদেশ (ঢাকা)',
+  'Central Europe (Berlin)': 'মধ্য ইউরোপ (বার্লিন)',
+  'Compare options': 'বিকল্প তুলনা করুন',
+  'Describe': 'বর্ণনা',
+  'Dictate with your voice': 'কণ্ঠে বলে লিখুন',
+  'India (Kolkata)': 'ভারত (কলকাতা)',
+  'Malaysia (Kuala Lumpur)': 'মালয়েশিয়া (কুয়ালালামপুর)',
+  'Pakistan (Karachi)': 'পাকিস্তান (করাচি)',
+  'Saudi Arabia (Riyadh)': 'সৌদি আরব (রিয়াদ)',
+  'Singapore': 'সিঙ্গাপুর',
+  'UAE (Dubai)': 'সংযুক্ত আরব আমিরাত (দুবাই)',
+  'US Central (Chicago)': 'মার্কিন মধ্যাঞ্চল (শিকাগো)',
+  'US Eastern (New York)': 'মার্কিন পূর্বাঞ্চল (নিউইয়র্ক)',
+  'US Pacific (Los Angeles)':
+      'মার্কিন প্রশান্ত মহাসাগরীয় অঞ্চল (লস অ্যাঞ্জেলেস)',
+  'United Kingdom (London)': 'যুক্তরাজ্য (লন্ডন)',
+  'Your day starts at midnight in this time zone.':
+      'এই সময় অঞ্চলের মধ্যরাতে আপনার দিন শুরু হয়।',
 };

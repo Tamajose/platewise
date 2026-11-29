@@ -12,9 +12,12 @@ import '../data/export_providers.dart';
 import 'settings_controller.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// Profile summary, account, language, privacy and data deletion.
+/// Account, language, privacy and data deletion. The account card belongs to
+/// another feature, so the app passes it in as [account].
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.account});
+
+  final Widget Function()? account;
 
   void say(BuildContext context, String message) =>
       ScaffoldMessenger.of(context)
@@ -94,7 +97,7 @@ class SettingsScreen extends ConsumerWidget {
               final profile = value.profile;
               return PageScroll(
                 children: [
-                  PageHeading(context.tr('Profile & privacy')),
+                  PageHeading(context.tr('Settings and privacy')),
                   const SizedBox(height: 14),
                   if (state.error != null) ...[
                     ErrorState(state.error!),
@@ -123,80 +126,10 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ] else ...[
-                    if (profile != null) ...[
-                      Surface(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            SectionTitle(context.tr('Profile')),
-                            const SizedBox(height: 8),
-                            Text(
-                              context.tr('BMI {p0} · {p1}', {
-                                'p0': profile.bmi.toStringAsFixed(1),
-                                'p1': profile.zone,
-                              }),
-                            ),
-                            Text(
-                              profile.target == null
-                                  ? context.tr('No calorie target')
-                                  : context.tr('Daily target {p0} kcal', {
-                                      'p0': context.number(profile.target!),
-                                    }),
-                            ),
-                            Text(
-                              context.tr('Water goal {p0} ml · {p1} units', {
-                                'p0': context.number(profile.waterGoal),
-                                'p1': context.tr(
-                                  profile.units == 'us' ? 'US' : 'Metric',
-                                ),
-                              }),
-                            ),
-                            const SizedBox(height: 9),
-                            DisclaimerNotice(
-                              text: context.tr(
-                                'BMI is a screening measure. PlateWise does not give medical advice.',
-                              ),
-                            ),
-                            const SizedBox(height: 9),
-                            SecondaryButton(
-                              context.tr('Edit profile and goals'),
-                              onPressed: () => context.push(Routes.profile),
-                            ),
-                            TextButton(
-                              onPressed: () => context.push(Routes.energy),
-                              child: Text(
-                                context.tr('Estimate adult energy needs'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    if (account != null) ...[
+                      account!(),
                       const SizedBox(height: 10),
                     ],
-                    Surface(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SectionTitle(context.tr('Account')),
-                          const SizedBox(height: 6),
-                          Text(
-                            demo
-                                ? context.tr(
-                                    'Changes stay on this device in demo mode.',
-                                  )
-                                : context.tr(
-                                    'Keep the same guest ID when adding a verified email and password.',
-                                  ),
-                          ),
-                          if (!demo)
-                            TextButton(
-                              onPressed: () => context.push(Routes.account),
-                              child: Text(context.tr('Manage account')),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
                     Surface(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -103,7 +103,7 @@ void main() {
       addTearDown(container.dispose);
       hold(container, captureControllerProvider);
       final controller = container.read(captureControllerProvider.notifier)
-        ..selectMethod(CaptureMethod.voice)
+        ..selectMethod(CaptureMethod.text)
         ..useTranscript('rice', 'bn');
       await controller.estimate();
       expect(rig.meals.calls, ['text:rice:bn:voice']);
@@ -469,6 +469,37 @@ void main() {
         expect(state.locale, 'en');
       },
     );
+
+    test('dictates in English when the service has no Bangla speech', () async {
+      final rig = Rig(
+        caps: (
+          liveAi: true,
+          liveSpeech: true,
+          banglaText: true,
+          banglaSpeech: false,
+        ),
+      );
+      final container = open(rig);
+      await container.read(appLanguageProvider.notifier).set(AppLanguage.bn);
+      await container.read(capabilitiesProvider.future);
+      final voice = container.read(voiceControllerProvider.notifier);
+      await voice.start();
+      await voice.stop();
+      expect(rig.transcriber.languages, ['en']);
+    });
+
+    test('dictated text is marked as voice until it is cleared', () {
+      final container = Rig().container();
+      addTearDown(container.dispose);
+      hold(container, captureControllerProvider);
+      final controller = container.read(captureControllerProvider.notifier)
+        ..useTranscript('rice', 'en');
+      expect(container.read(captureControllerProvider).viaVoice, isTrue);
+      controller.setDescription('rice and dal');
+      expect(container.read(captureControllerProvider).viaVoice, isTrue);
+      controller.setDescription('');
+      expect(container.read(captureControllerProvider).viaVoice, isFalse);
+    });
 
     test('a denied microphone shows its message', () async {
       final rig = Rig();

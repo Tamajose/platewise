@@ -69,6 +69,31 @@ double? bmi(String height, String weight, String units) {
   return kg / ((cm / 100) * (cm / 100));
 }
 
+/// Time zones offered by name. Most people never need to change this, so the
+/// form shows it under Advanced and does not ask for a technical identifier.
+const commonTimeZones = <(String, String)>[
+  ('Asia/Dhaka', 'Bangladesh (Dhaka)'),
+  ('Asia/Kolkata', 'India (Kolkata)'),
+  ('Asia/Karachi', 'Pakistan (Karachi)'),
+  ('Asia/Dubai', 'UAE (Dubai)'),
+  ('Asia/Riyadh', 'Saudi Arabia (Riyadh)'),
+  ('Asia/Kuala_Lumpur', 'Malaysia (Kuala Lumpur)'),
+  ('Asia/Singapore', 'Singapore'),
+  ('Europe/London', 'United Kingdom (London)'),
+  ('Europe/Berlin', 'Central Europe (Berlin)'),
+  ('America/New_York', 'US Eastern (New York)'),
+  ('America/Chicago', 'US Central (Chicago)'),
+  ('America/Los_Angeles', 'US Pacific (Los Angeles)'),
+  ('Australia/Sydney', 'Australia (Sydney)'),
+];
+
+/// The time zones to offer, with [current] kept in the list even when it is
+/// not one of the common ones, so an existing profile never loses its zone.
+List<(String, String)> timeZoneChoices(String current) => [
+  if (!commonTimeZones.any((z) => z.$1 == current)) (current, current),
+  ...commonTimeZones,
+];
+
 String? timezoneError(String zone) {
   try {
     tz.getLocation(zone.trim());

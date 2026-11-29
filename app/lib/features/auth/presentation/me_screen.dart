@@ -11,38 +11,12 @@ import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/account_providers.dart';
 import '../domain/account_info.dart';
-import 'account_controller.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// The person's own page: who they are, their body measures and goals, and the
-/// way to manage the account or sign out.
+/// The person's own page: who they are and their body measures and goals.
+/// Account, language and privacy live under settings.
 class MeScreen extends ConsumerWidget {
   const MeScreen({super.key});
-
-  Future<void> signOut(
-    BuildContext context,
-    WidgetRef ref,
-    AccountInfo account,
-  ) async {
-    final yes = await ConfirmationSheet.ask(
-      context,
-      title: context.tr('Sign out?'),
-      message: account.guest
-          ? context.tr(
-              'This is a guest log. Without a linked email it cannot be reopened after you sign out. Link an email first to keep it.',
-            )
-          : context.tr('You can reopen this account by signing in again.'),
-      action: context.tr('Sign out'),
-      danger: account.guest,
-    );
-    if (!yes || !context.mounted) return;
-    final done = await ref
-        .read(accountControllerProvider(false).notifier)
-        .signOut();
-    // Nothing of the old account is left to show, so go straight to the
-    // welcome screen, which the gate would choose anyway.
-    if (done && context.mounted) context.go(Routes.welcome);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,7 +74,6 @@ class MeScreen extends ConsumerWidget {
     AccountInfo? account,
     String? problem,
   }) {
-    final state = ref.watch(accountControllerProvider(false));
     final imperial = profile?.units == 'us';
     final identity = demo
         ? 'Demo on this device'
@@ -122,13 +95,8 @@ class MeScreen extends ConsumerWidget {
               : 'Signed in',
         ),
         const SizedBox(height: 18),
-        if (state.error != null || problem != null) ...[
-          ErrorState(
-            state.error ?? problem!,
-            retry: problem == null
-                ? null
-                : () => ref.invalidate(accountProvider),
-          ),
+        if (problem != null) ...[
+          ErrorState(problem, retry: () => ref.invalidate(accountProvider)),
           const SizedBox(height: 12),
         ],
         if (profile != null) ...[
@@ -196,6 +164,10 @@ class MeScreen extends ConsumerWidget {
             icon: Icons.tune_rounded,
             onPressed: () => context.push(Routes.profile),
           ),
+          TextButton(
+            onPressed: () => context.push(Routes.energy),
+            child: Text(context.tr('Estimate adult energy needs')),
+          ),
         ] else
           Surface(
             child: Text(
@@ -204,22 +176,6 @@ class MeScreen extends ConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: 14),
-        Surface(
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              Text(
-                context.tr('Language'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const LanguageToggle(),
-            ],
-          ),
-        ),
         const SizedBox(height: 22),
         Surface(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -227,18 +183,6 @@ class MeScreen extends ConsumerWidget {
             type: MaterialType.transparency,
             child: Column(
               children: [
-                if (account != null)
-                  _Link(
-                    icon: Icons.manage_accounts_outlined,
-                    title: account.guest ? 'Keep this log' : 'Account',
-                    detail: account.guest
-                        ? 'Link an email or sign in to another account'
-                        : 'Email and password',
-                    onTap: () async {
-                      await context.push(Routes.account);
-                      ref.invalidate(accountProvider);
-                    },
-                  ),
                 _Link(
                   icon: Icons.file_download_outlined,
                   title: context.tr('Export stats'),
@@ -250,21 +194,13 @@ class MeScreen extends ConsumerWidget {
                 _Link(
                   icon: Icons.shield_outlined,
                   title: context.tr('Settings and privacy'),
-                  detail: context.tr('Language, data and deletion'),
+                  detail: context.tr('Account, language, data and deletion'),
                   onTap: () => context.push(Routes.settings),
                 ),
               ],
             ),
           ),
         ),
-        if (account != null) ...[
-          const SizedBox(height: 18),
-          SecondaryButton(
-            context.tr('Sign out'),
-            icon: Icons.logout_rounded,
-            onPressed: state.busy ? null : () => signOut(context, ref, account),
-          ),
-        ],
         const SizedBox(height: 14),
         DisclaimerNotice(
           text: context.tr(

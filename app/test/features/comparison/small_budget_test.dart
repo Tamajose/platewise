@@ -210,6 +210,8 @@ void main() {
           Rig(overview: day(logged: 1900)),
           const DecideScreen(),
         );
+        await tester.tap(find.text('Plan a dish'));
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.widgetWithText(TextField, 'Dish you plan to cook'),
           'Vegetable khichuri',

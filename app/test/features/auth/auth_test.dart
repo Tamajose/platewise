@@ -220,12 +220,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Profile'));
       await tester.pumpAndSettle();
-      await tester.tap(
-        demo
-            ? find.text('Settings and privacy')
-            : find.byIcon(Icons.manage_accounts_outlined),
-      );
+      await tester.tap(find.text('Settings and privacy'));
       await tester.pumpAndSettle();
+      if (!demo) {
+        await tester.tap(find.byIcon(Icons.manage_accounts_outlined));
+        await tester.pumpAndSettle();
+      }
       return (accounts, users);
     }
 
@@ -332,9 +332,20 @@ void main() {
       expect(find.text('The email or password did not match.'), findsOneWidget);
     });
 
-    testWidgets('the profile page shows the details and signs out', (
-      tester,
-    ) async {
+    testWidgets('the profile page shows the details', (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Profile'), findsWidgets);
+      expect(find.text('2,000 kcal'), findsOneWidget);
+      expect(find.text('170 cm'), findsOneWidget);
+      expect(find.text('70.0 kg'), findsOneWidget);
+      expect(find.text('Sign out'), findsNothing);
+    });
+
+    testWidgets('settings has the account card and signs out', (tester) async {
       final (accounts, _) = await open(tester);
       accounts.info = (
         guest: false,
@@ -344,10 +355,7 @@ void main() {
       );
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Profile'), findsWidgets);
-      expect(find.text('2,000 kcal'), findsOneWidget);
-      expect(find.text('170 cm'), findsOneWidget);
-      expect(find.text('70.0 kg'), findsOneWidget);
+      expect(find.text('Account'), findsWidgets);
       await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
