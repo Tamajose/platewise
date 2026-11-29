@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/domain/maintenance.dart';
+import '../../../core/domain/number_input.dart';
 import '../../../core/domain/profile.dart';
+import '../../../core/domain/target_policy.dart';
 import '../../../core/presentation/session_state.dart';
 import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
@@ -27,9 +30,36 @@ class ProfileForm extends ConsumerStatefulWidget {
 class _ProfileFormState extends ConsumerState<ProfileForm> {
   final formKey = GlobalKey<FormState>();
   late final TextEditingController height, weight, target, zone, water;
+  final age = TextEditingController();
   late String units, language;
   bool applies = false, busy = false;
-  String? error;
+  String? error, movement;
+
+  MaintenanceInput? get maintenanceInput {
+    final years = int.tryParse(toAsciiDigits(age.text.trim()));
+    if (!applies ||
+        years == null ||
+        years < 19 ||
+        years > 78 ||
+        movement == null ||
+        heightError(height.text, units) != null ||
+        weightError(weight.text, units) != null) {
+      return null;
+    }
+    return (
+      height: heightCm(height.text, units)!,
+      weight: weightKg(weight.text, units)!,
+      age: years,
+      movement: movement!,
+    );
+  }
+
+  void useEstimate(MaintenanceRange range) {
+    target.text = ((range.low + range.high) / 2)
+        .round()
+        .clamp(targetMinimum, targetMaximum)
+        .toString();
+  }
 
   @override
   void initState() {
@@ -47,6 +77,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
 
   @override
   void dispose() {
+    age.dispose();
     height.dispose();
     weight.dispose();
     target.dispose();
@@ -96,6 +127,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final index = bmi(height.text, weight.text, units);
+    final input = maintenanceInput;
+    final range = input == null ? null : maintenanceRange(input);
     return Form(
       key: formKey,
       child: PageScroll(
@@ -175,16 +208,6 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             ),
             validator: (v) => context.trError(timezoneError(v ?? '')),
           ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: target,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: context.tr('Daily target (kcal, optional)'),
-              errorMaxLines: 5,
-            ),
-            validator: (v) => context.trError(targetFieldError(v ?? '')),
-          ),
           const SizedBox(height: 8),
           Text(
             context.tr(
@@ -201,6 +224,79 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             title: Text(
               context.tr('Adult target-setting is appropriate for me.'),
             ),
+          ),
+          if (applies && widget.initial == null) ...[
+            const SizedBox(height: 14),
+            SectionTitle(context.tr('Your activity')),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: age,
+              keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: context.tr('Age in years'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: movement,
+              decoration: InputDecoration(
+                labelText: context.tr('Activity level'),
+              ),
+              items: [
+                for (final entry in maintenanceActivity.entries)
+                  DropdownMenuItem(
+                    value: entry.key,
+                    child: Text(context.tr(entry.value.label)),
+                  ),
+              ],
+              onChanged: busy
+                  ? null
+                  : (value) => setState(() => movement = value),
+            ),
+            const SizedBox(height: 12),
+            if (range != null)
+              Surface(
+                color: PlateColors.sage,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr('Estimated maintenance'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      context.tr('{p0}–{p1} kcal per day', {
+                        'p0': context.number(range.low),
+                        'p1': context.number(range.high),
+                      }),
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    Text(
+                      context.tr(
+                        'You can use this estimate or set your own daily target.',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SecondaryButton(
+                      context.tr('Use estimate'),
+                      onPressed: busy ? null : () => useEstimate(range),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: target,
+            enabled: !busy,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: context.tr('Daily target (kcal, optional)'),
+              errorMaxLines: 5,
+            ),
+            validator: (v) => context.trError(targetFieldError(v ?? '')),
           ),
           if (widget.initial != null) ...[
             const SizedBox(height: 10),

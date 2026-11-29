@@ -43,7 +43,7 @@ Release APK signing is covered in the [deployment instructions](docs/deployment.
 
 To share a built demo, zip the contents of `app/build/web` with `tools/run_platewise.py` beside `index.html`. Extract it, open a terminal in that folder and run `python run_platewise.py`.
 
-Choose **Explore a sample day** for labeled sample history or **Set up my profile** for an empty log. Demo text estimation uses a small, documented lookup. The sample photo, menu and transcript each have their own labeled entry point. Added demo entries live on the device or in the browser profile.
+Choose **Explore a sample day** for labeled sample history or **Try it for free** for an empty log. Demo text estimation uses a small, documented lookup. The sample photo, menu and transcript each have their own labeled entry point. Added demo entries live on the device or in the browser profile.
 
 Use **বাংলা** or **English** in the app bar or desktop sidebar to switch languages. PlateWise remembers your choice on this device. In the Bangla demo, try typing **এক কাপ ভাত আর এক বাটি ডাল**, or choose **ভয়েসে বলুন** and use the sample transcript. The demo uses reference portions for a small set of dishes. Live recording requires a configured speech provider.
 

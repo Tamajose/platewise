@@ -7,6 +7,7 @@ import '../../../core/presentation/failure_message.dart';
 import '../../../core/presentation/routes.dart';
 import '../../../core/presentation/session_state.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../../core/theme/plate_theme.dart';
 import '../data/onboarding_providers.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -70,7 +71,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           const SizedBox(height: 8),
         ],
         PrimaryButton(
-          context.tr('Set up my profile'),
+          context.tr('Try it for free'),
           icon: Icons.arrow_forward_rounded,
           onPressed: busy ? null : () => setState(() => form = true),
         ),
@@ -149,15 +150,127 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       children: [
                         heading,
                         const SizedBox(height: 18),
-                        const FoodPicture(editorial: true, height: 203),
-                        const SizedBox(height: 16),
                         actions,
+                        const SizedBox(height: 16),
+                        const FoodPicture(editorial: true, height: 203),
                       ],
                     );
                   },
                 ),
+                const SizedBox(height: 38),
+                SectionTitle(context.tr('Compare plans')),
+                const SizedBox(height: 12),
+                const _PlanCards(),
               ],
             ),
+    );
+  }
+}
+
+class _PlanCards extends StatelessWidget {
+  const _PlanCards();
+
+  static const plans = [
+    (
+      'Free',
+      0,
+      [
+        '2 food photo scans',
+        'Manual food and calorie logging',
+        'Daily calorie estimate',
+      ],
+    ),
+    (
+      'Plus',
+      100,
+      [
+        '4 food photo scans',
+        'Food and water logging',
+        'Weekly progress charts',
+      ],
+    ),
+    (
+      'Premium',
+      500,
+      [
+        'Unlimited food photo scans',
+        'Unlimited menu scans',
+        'Compare menu dishes',
+        'Weekly progress and CSV export',
+      ],
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, size) {
+        final cards = [
+          for (final (name, price, features) in plans)
+            Surface(
+              color: name == 'Plus' ? PlateColors.sage : PlateColors.surface,
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.tr(name),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 5,
+                    children: [
+                      Text(
+                        '৳${context.number(price)}',
+                        style: Theme.of(context).textTheme.headlineLarge,
+                      ),
+                      Text(
+                        context.tr('per month'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1),
+                  const SizedBox(height: 14),
+                  for (final feature in features)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: PlateColors.forest,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(context.tr(feature))),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ];
+        if (size.maxWidth < 750 ||
+            MediaQuery.textScalerOf(context).scale(14) > 20) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: cards,
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [for (final card in cards) Expanded(child: card)],
+          ),
+        );
+      },
     );
   }
 }

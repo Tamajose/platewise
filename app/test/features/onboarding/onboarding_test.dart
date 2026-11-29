@@ -227,7 +227,7 @@ void main() {
       tester,
     ) async {
       final store = await open(tester);
-      await tester.tap(find.text('Set up my profile'));
+      await tester.tap(find.text('Try it for free'));
       await tester.pumpAndSettle();
       expect(find.text('Set up your profile'), findsOneWidget);
       await tester.enterText(
@@ -246,11 +246,70 @@ void main() {
       expect(find.text('Meals today'), findsOneWidget);
     });
 
+    testWidgets(
+      'activity estimates can be used and a below-floor target cannot be saved',
+      (tester) async {
+        final store = await open(tester);
+        await tester.tap(find.text('Try it for free'));
+        await tester.pumpAndSettle();
+
+        Future<void> enter(String label, String value) async {
+          await tester.enterText(
+            find.widgetWithText(TextFormField, label),
+            value,
+          );
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> select<T>(String label, String value) async {
+          await tester.tap(
+            find.widgetWithText(DropdownButtonFormField<T>, label),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(value).last);
+          await tester.pumpAndSettle();
+        }
+
+        await enter('Height (cm)', '172');
+        await enter('Weight (kg)', '68');
+        await tester.tap(
+          find.text('Adult target-setting is appropriate for me.'),
+        );
+        await tester.pumpAndSettle();
+        await enter('Age in years', '30');
+        await select<String>(
+          'Activity level',
+          'Light activity or occasional exercise',
+        );
+        expect(find.text('1,800–2,500 kcal per day'), findsOneWidget);
+        await select<String>(
+          'Activity level',
+          'Active job or regular exercise',
+        );
+        expect(find.text('2,050–2,850 kcal per day'), findsOneWidget);
+        await tester.tap(find.text('Use estimate'));
+        await tester.pumpAndSettle();
+        final target = find.widgetWithText(
+          TextFormField,
+          'Daily target (kcal, optional)',
+        );
+        expect(tester.widget<TextFormField>(target).controller!.text, '2450');
+        await enter('Daily target (kcal, optional)', '1100');
+        await tester.tap(find.text('Continue to Today'));
+        await tester.pumpAndSettle();
+        expect((await store.read()).profile, isNull);
+        await enter('Daily target (kcal, optional)', '2200');
+        await tester.tap(find.text('Continue to Today'));
+        await tester.pumpAndSettle();
+        expect((await store.read()).profile!.target, 2200);
+      },
+    );
+
     testWidgets('invalid values are explained and nothing is saved', (
       tester,
     ) async {
       final store = await open(tester);
-      await tester.tap(find.text('Set up my profile'));
+      await tester.tap(find.text('Try it for free'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Height (cm)'),
@@ -268,7 +327,7 @@ void main() {
 
     testWidgets('a target needs the confirmation checkbox', (tester) async {
       await open(tester);
-      await tester.tap(find.text('Set up my profile'));
+      await tester.tap(find.text('Try it for free'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Height (cm)'),

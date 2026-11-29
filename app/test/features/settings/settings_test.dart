@@ -310,22 +310,18 @@ void main() {
           find.widgetWithText(TextField, 'Age in years'),
           '30',
         );
-        await tester.tap(find.byType(DropdownButtonFormField<String>).first);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Male study group (+5)').last);
-        await tester.pumpAndSettle();
         await tester.tap(find.byType(DropdownButtonFormField<String>).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Mostly seated').last);
+        await tester.tap(find.text('Mostly seated, little exercise').last);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Calculate estimate'));
         await tester.pumpAndSettle();
-        expect(find.text('1,941 kcal'), findsOneWidget);
+        expect(find.text('1,550–2,150 kcal per day'), findsOneWidget);
         await tester.tap(find.text('Review as a daily target'));
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Confirm target'));
         await tester.pumpAndSettle();
-        expect((await store.read()).profile!.target, 1941);
+        expect((await store.read()).profile!.target, 1850);
         expect(find.text('Daily target updated'), findsOneWidget);
       },
     );

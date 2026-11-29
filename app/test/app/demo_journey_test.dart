@@ -110,7 +110,7 @@ void main() {
       await tapText(tester, 'Clear demo data');
       await tap(tester, find.widgetWithText(FilledButton, 'Delete data'));
       expect(find.text('Decide before you eat'), findsOneWidget);
-      await tapText(tester, 'Set up my profile');
+      await tapText(tester, 'Try it for free');
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Height (cm)'),
         '170',
