@@ -38,12 +38,15 @@ class WeekChart extends StatelessWidget {
         children: [
           SectionTitle(context.tr('Intake and target')),
           const SizedBox(height: 6),
-          const Wrap(
+          Wrap(
             spacing: 12,
             runSpacing: 4,
             children: [
-              _Legend(PlateColors.forest, 'Logged estimate'),
-              _Legend(Color(0xFF9BAE98), 'Historical target'),
+              _Legend(context.palette.forest, 'Logged estimate'),
+              _Legend(
+                context.palette.muted.withValues(alpha: .6),
+                'Historical target',
+              ),
             ],
           ),
           if (report.logged.isEmpty) ...[
@@ -67,10 +70,8 @@ class WeekChart extends StatelessWidget {
                       gridData: FlGridData(
                         drawVerticalLine: false,
                         horizontalInterval: 500,
-                        getDrawingHorizontalLine: (_) => const FlLine(
-                          color: PlateColors.line,
-                          strokeWidth: 1,
-                        ),
+                        getDrawingHorizontalLine: (_) =>
+                            FlLine(color: context.palette.line, strokeWidth: 1),
                       ),
                       titlesData: FlTitlesData(
                         topTitles: const AxisTitles(),
@@ -121,7 +122,7 @@ class WeekChart extends StatelessWidget {
                                 toY: days[i].logged
                                     ? days[i].representative.toDouble()
                                     : 0,
-                                color: PlateColors.forest,
+                                color: context.palette.forest,
                                 width: 9,
                                 borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(4),
@@ -129,7 +130,9 @@ class WeekChart extends StatelessWidget {
                               ),
                               BarChartRodData(
                                 toY: days[i].target?.toDouble() ?? 0,
-                                color: const Color(0xFF9BAE98),
+                                color: context.palette.muted.withValues(
+                                  alpha: .6,
+                                ),
                                 width: 5,
                                 borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(3),
@@ -139,7 +142,10 @@ class WeekChart extends StatelessWidget {
                           ),
                       ],
                     ),
-                    duration: Duration.zero,
+                    duration: reducedMotion(context)
+                        ? Duration.zero
+                        : motionMedium,
+                    curve: motionCurve,
                   ),
                 ),
               ),

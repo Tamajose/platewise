@@ -19,12 +19,12 @@ class FoodPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(
-      color: PlateColors.sage,
+      color: context.palette.sage,
       child: Center(
         child: Icon(
           Icons.ramen_dining_outlined,
           size: 42,
-          color: PlateColors.forest.withValues(alpha: .72),
+          color: context.palette.forest.withValues(alpha: .72),
         ),
       ),
     );

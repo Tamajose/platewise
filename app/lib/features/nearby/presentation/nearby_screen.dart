@@ -239,8 +239,8 @@ class NearbyScreen extends ConsumerWidget {
                     child: Text(context.tr('© OpenStreetMap contributors')),
                   ),
                 ),
-                for (final place in visible) ...[
-                  _RestaurantCard(place),
+                for (final (index, place) in visible.indexed) ...[
+                  FadeSlideIn(index: index, child: _RestaurantCard(place)),
                   const SizedBox(height: 9),
                 ],
               ],

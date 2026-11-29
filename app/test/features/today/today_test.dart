@@ -6,6 +6,7 @@ import 'package:platewise/app/entry_route.dart';
 import 'package:platewise/core/data/demo/demo_store.dart';
 import 'package:platewise/core/domain/domain.dart';
 import 'package:platewise/core/presentation/routes.dart';
+import 'package:platewise/core/widgets/widgets.dart';
 import 'package:platewise/features/onboarding/data/onboarding_providers.dart';
 import 'package:platewise/features/onboarding/data/onboarding_repositories.dart';
 import 'package:platewise/features/today/data/today_providers.dart';
@@ -224,7 +225,73 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(profile: false));
-      expect(find.text('Decide before you eat'), findsOneWidget);
+      expect(
+        find.text("Know what's on your plate before you eat it."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the bottom bar has a round Log button between the tabs', (
+      tester,
+    ) async {
+      await show(tester, overview());
+      final bar = find.byType(NavigationBar);
+      expect(tester.widget<NavigationBar>(bar).destinations, hasLength(5));
+      // Today stays selected, because Log opens a screen rather than a tab.
+      expect(tester.widget<NavigationBar>(bar).selectedIndex, 0);
+      await tester.tap(find.descendant(of: bar, matching: find.text('Log')));
+      await tester.pumpAndSettle();
+      expect(find.text('What did you eat?'), findsOneWidget);
+    });
+
+    testWidgets('tabs after the Log button still go to their screens', (
+      tester,
+    ) async {
+      await show(tester, overview());
+      final bar = find.byType(NavigationBar);
+      await tester.tap(find.descendant(of: bar, matching: find.text('Nearby')));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a search area'), findsOneWidget);
+      expect(tester.widget<NavigationBar>(bar).selectedIndex, 3);
+    });
+
+    testWidgets('a folded sidebar keeps the mark and drops the name', (
+      tester,
+    ) async {
+      await show(tester, overview(), width: 1300);
+      final rail = find.byType(NavigationRail);
+      expect(
+        find.descendant(of: rail, matching: find.text('PlateWise')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Collapse sidebar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: rail, matching: find.text('PlateWise')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: rail, matching: find.byType(PlateMark)),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Expand sidebar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: rail, matching: find.text('PlateWise')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a wide window offers Log meal in the side rail', (
+      tester,
+    ) async {
+      await show(tester, overview(), width: 1300);
+      final rail = find.byType(NavigationRail);
+      await tester.tap(
+        find.descendant(of: rail, matching: find.text('Log meal')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('What did you eat?'), findsOneWidget);
     });
 
     testWidgets('a wide window uses the side rail', (tester) async {
@@ -277,7 +344,10 @@ void main() {
       rig.overviews.error = null;
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('Decide before you eat'), findsOneWidget);
+      expect(
+        find.text("Know what's on your plate before you eat it."),
+        findsOneWidget,
+      );
     });
   });
 }

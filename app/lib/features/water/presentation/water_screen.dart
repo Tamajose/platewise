@@ -51,7 +51,7 @@ class WaterScreen extends ConsumerWidget {
     title: context.tr('Water'),
     body: ref
         .watch(overviewProvider)
-        .when(
+        .whenAnimated(
           loading: () => PageScroll(
             children: [LoadingState(context.tr('Loading your water log…'))],
           ),
@@ -95,10 +95,10 @@ class WaterScreen extends ConsumerWidget {
                     type: MaterialType.transparency,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const IconTile(
+                      leading: IconTile(
                         Icons.water_drop_outlined,
-                        color: PlateColors.water,
-                        ink: PlateColors.blue,
+                        color: context.palette.water,
+                        ink: context.palette.blue,
                       ),
                       title: Text(
                         context.tr('{p0} ml', {

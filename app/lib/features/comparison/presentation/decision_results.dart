@@ -14,12 +14,16 @@ class DecisionResults extends StatelessWidget {
     required this.budget,
     required this.choose,
     this.onRetry,
+    this.bmi,
   });
 
   final DecisionResult result;
   final int? budget;
   final void Function(RankedMeal) choose;
   final VoidCallback? onRetry;
+
+  /// The person's BMI, shown beside the budget because the ranking is for them.
+  final double? bmi;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -32,6 +36,11 @@ class DecisionResults extends StatelessWidget {
             : context.tr('{p0} kcal meal budget', {
                 'p0': context.number(budget!),
               }),
+        trailing: bmi == null
+            ? null
+            : IndicatorTag(
+                context.tr('BMI {p0}', {'p0': bmi!.toStringAsFixed(1)}),
+              ),
       ),
       const SizedBox(height: 8),
       if (result.meals.length == 1)
@@ -71,13 +80,16 @@ class DecisionResults extends StatelessWidget {
               for (final candidate in result.meals)
                 SizedBox(
                   width: width,
-                  child: RankedMealCard(
-                    candidate,
-                    best:
-                        candidate.rank == 1 &&
-                        candidate.fit == BudgetFit.fits &&
-                        count >= 2,
-                    onChoose: () => choose(candidate),
+                  child: FadeSlideIn(
+                    index: candidate.rank - 1,
+                    child: RankedMealCard(
+                      candidate,
+                      best:
+                          candidate.rank == 1 &&
+                          candidate.fit == BudgetFit.fits &&
+                          count >= 2,
+                      onChoose: () => choose(candidate),
+                    ),
                   ),
                 ),
             ],
@@ -108,18 +120,30 @@ class RankedMealCard extends StatelessWidget {
     final nutrients = nutrientTotals(draft.items);
     final protein = nutrients[Nutrient.protein]!.value;
     return Surface(
-      color: best ? PlateColors.sage : PlateColors.surface,
-      border: best ? const Color(0xFF9FB88F) : PlateColors.line,
+      color: best ? context.palette.sage : context.palette.surface,
+      border: best
+          ? context.palette.forest.withValues(alpha: .6)
+          : context.palette.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            context.tr('Rank {p0}{p1}', {
-              'p0': meal.rank,
-              'p1': best ? context.tr(' · Best fit for your budget') : '',
-            }),
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(color: PlateColors.forest),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.tr('Rank {p0}{p1}', {'p0': meal.rank, 'p1': ''}),
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: context.palette.forest),
+                ),
+              ),
+              if (best)
+                IndicatorTag(
+                  context.tr('Best fit'),
+                  icon: Icons.check_circle_outline_rounded,
+                  foreground: Colors.white,
+                  background: context.palette.forest,
+                ),
+            ],
           ),
           const SizedBox(height: 4),
           Text(

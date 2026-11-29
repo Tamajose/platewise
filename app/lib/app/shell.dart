@@ -69,8 +69,11 @@ class _AppShellState extends ConsumerState<AppShell> {
               title: const Wordmark(),
               actions: [
                 const LanguageSwitchButton(),
+                // At very large text there is no room; Settings still has it.
+                if (MediaQuery.textScalerOf(context).scale(14) <= 20)
+                  const ThemeSwitchButton(),
                 if (demo) const Center(child: DemoModeTag()),
-                const SizedBox(width: 5),
+
                 Padding(
                   padding: const EdgeInsets.only(right: 9),
                   child: IconButton(
@@ -91,8 +94,8 @@ class _AppShellState extends ConsumerState<AppShell> {
                 minExtendedWidth: 224,
                 minWidth: 76,
                 scrollable: true,
-                backgroundColor: PlateColors.surface,
-                indicatorColor: PlateColors.sage,
+                backgroundColor: context.palette.surface,
+                indicatorColor: context.palette.sage,
                 indicatorShape: const StadiumBorder(),
                 leading: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 14, 12, 18),
@@ -112,18 +115,39 @@ class _AppShellState extends ConsumerState<AppShell> {
                       return !collapsed
                           ? SizedBox(
                               width: 200,
-                              child: Row(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const Expanded(child: Wordmark()),
-                                  toggle,
+                                  Row(
+                                    children: [
+                                      const Expanded(child: Wordmark()),
+                                      toggle,
+                                    ],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  FilledButton.icon(
+                                    onPressed: () => context.push(Routes.log),
+                                    icon: const Icon(Icons.add_rounded),
+                                    label: Text(context.tr('Log meal')),
+                                  ),
                                 ],
                               ),
                             )
                           : Column(
                               children: [
-                                const Wordmark(),
+                                // Folded away, the sidebar keeps only the mark.
+                                Semantics(
+                                  label: context.tr('PlateWise'),
+                                  child: const PlateMark(size: 36),
+                                ),
                                 const SizedBox(height: 10),
                                 toggle,
+                                const SizedBox(height: 8),
+                                IconButton.filled(
+                                  onPressed: () => context.push(Routes.log),
+                                  tooltip: context.tr('Log meal'),
+                                  icon: const Icon(Icons.add_rounded),
+                                ),
                               ],
                             );
                     },
@@ -139,6 +163,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                         children: [
                           if (demo && open) const DemoModeTag(),
                           const LanguageSwitchButton(),
+                          const ThemeSwitchButton(),
                           const SizedBox(height: 6),
                           open
                               ? SizedBox(
@@ -183,17 +208,61 @@ class _AppShellState extends ConsumerState<AppShell> {
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
-              selectedIndex: selected,
-              onDestinationSelected: go,
+              // The round Log button sits in the middle, between two tabs on
+              // each side. It opens a screen and is never the selected tab.
+              selectedIndex: selected < 2 ? selected : selected + 1,
+              onDestinationSelected: (index) {
+                if (index == 2) {
+                  context.push(Routes.log);
+                } else {
+                  go(index > 2 ? index - 1 : index);
+                }
+              },
               destinations: [
-                for (final item in _destinations)
-                  NavigationDestination(
-                    icon: Icon(item.icon),
-                    selectedIcon: Icon(item.selected),
-                    label: context.tr(item.label),
-                  ),
+                for (var i = 0; i < _destinations.length + 1; i++)
+                  if (i == 2)
+                    NavigationDestination(
+                      icon: const _LogButton(),
+                      label: context.tr('Log'),
+                      tooltip: context.tr('Log meal'),
+                    )
+                  else
+                    NavigationDestination(
+                      icon: Icon(_destinations[i > 2 ? i - 1 : i].icon),
+                      selectedIcon: Icon(
+                        _destinations[i > 2 ? i - 1 : i].selected,
+                      ),
+                      label: context.tr(_destinations[i > 2 ? i - 1 : i].label),
+                    ),
               ],
             ),
     );
   }
+}
+
+/// The round button in the middle of the bottom bar that starts logging a meal.
+class _LogButton extends StatelessWidget {
+  const _LogButton();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 52,
+    height: 52,
+    decoration: BoxDecoration(
+      color: context.palette.forest,
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x331B5F48),
+          blurRadius: 12,
+          offset: Offset(0, 4),
+        ),
+      ],
+    ),
+    child: const Icon(
+      Icons.photo_camera_rounded,
+      color: Colors.white,
+      size: 24,
+    ),
+  );
 }

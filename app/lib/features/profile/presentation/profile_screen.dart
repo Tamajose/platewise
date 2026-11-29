@@ -17,7 +17,7 @@ class ProfileScreen extends ConsumerWidget {
     title: context.tr('Profile'),
     body: ref
         .watch(overviewProvider)
-        .when(
+        .whenAnimated(
           loading: () => PageScroll(
             children: [LoadingState(context.tr('Loading your profile…'))],
           ),

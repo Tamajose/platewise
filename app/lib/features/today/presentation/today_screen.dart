@@ -34,7 +34,7 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(overviewProvider);
-    return state.when(
+    return state.whenAnimated(
       loading: () =>
           PageScroll(children: [LoadingState(context.tr('Opening your log…'))]),
       error: (e, _) => PageScroll(
@@ -106,7 +106,10 @@ class TodayScreen extends ConsumerWidget {
                   children: [
                     for (var i = 0; i < today.meals.length; i++) ...[
                       if (i != 0) const Divider(indent: 50),
-                      MealListItem(today.meals[i], data.zone),
+                      FadeSlideIn(
+                        index: i,
+                        child: MealListItem(today.meals[i], data.zone),
+                      ),
                     ],
                   ],
                 ),

@@ -17,8 +17,8 @@ class BudgetFitBadge extends StatelessWidget {
       icon: fit == BudgetFit.fits
           ? Icons.check_circle_outline
           : Icons.info_outline,
-      foreground: calm ? PlateColors.forest : PlateColors.amberInk,
-      background: calm ? PlateColors.sage : PlateColors.amber,
+      foreground: calm ? context.palette.forest : context.palette.amberInk,
+      background: calm ? context.palette.sage : context.palette.amber,
     );
   }
 }

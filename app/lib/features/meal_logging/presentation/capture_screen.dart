@@ -97,119 +97,129 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          if (state.isPhoto) ...[
-            if (state.photo != null)
-              FoodPicture(bytes: state.photo)
-            else
-              Surface(
-                color: PlateColors.sage,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 22),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.add_a_photo_outlined,
-                        color: PlateColors.forest,
-                        size: 30,
+          StateSwitcher(
+            stateKey: state.isPhoto,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: state.isPhoto
+                  ? [
+                      if (state.photo != null)
+                        FoodPicture(bytes: state.photo)
+                      else
+                        Surface(
+                          color: context.palette.sage,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 22),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.add_a_photo_outlined,
+                                  color: context.palette.forest,
+                                  size: 30,
+                                ),
+                                SizedBox(height: 8),
+                                Text(context.tr('Add a photo of your meal')),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 11),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          SecondaryButton(
+                            state.photo == null
+                                ? context.tr('Camera')
+                                : context.tr('Retake'),
+                            icon: Icons.photo_camera_outlined,
+                            onPressed: state.busy
+                                ? null
+                                : () =>
+                                      controller.pickPhoto(PhotoSource.camera),
+                          ),
+                          SecondaryButton(
+                            state.photo == null
+                                ? context.tr('Gallery')
+                                : context.tr('Replace'),
+                            icon: Icons.photo_library_outlined,
+                            onPressed: state.busy
+                                ? null
+                                : () =>
+                                      controller.pickPhoto(PhotoSource.gallery),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 8),
-                      Text(context.tr('Add a photo of your meal')),
+                      const SizedBox(height: 10),
+                      Text(
+                        context.tr(
+                          'Keep people and personal information out of the photo.',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: context.palette.muted),
+                      ),
+                      if (demo) ...[
+                        const SizedBox(height: 12),
+                        SecondaryButton(
+                          context.tr('Review sample photo estimate'),
+                          onPressed: state.busy
+                              ? null
+                              : () => openReview(controller.sampleReview()!),
+                        ),
+                      ],
+                    ]
+                  : [
+                      TextField(
+                        controller: description,
+                        enabled: !state.busy,
+                        // Read-only, not disabled, so the microphone stays tappable.
+                        readOnly: voice.listening || voice.busy,
+                        onChanged: controller.setDescription,
+                        minLines: 3,
+                        maxLines: 6,
+                        maxLength: maxDescriptionLength,
+                        buildCounter: context.counterBuilder,
+                        decoration: InputDecoration(
+                          labelText: context.tr('Describe the meal'),
+                          alignLabelWithHint: true,
+                          hintText: context.tr(
+                            'Example: 1 cup of rice and 1 bowl of dal',
+                          ),
+                          suffixIcon: const DictationButton(),
+                        ),
+                      ),
+                      const DictationStatus(),
+                      if (capabilities?.banglaText ?? false)
+                        DropdownButtonFormField<String>(
+                          key: ValueKey(state.language),
+                          isExpanded: true,
+                          initialValue: state.language,
+                          decoration: InputDecoration(
+                            labelText: context.tr('Input language'),
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: 'en',
+                              child: Text(context.tr('English')),
+                            ),
+                            DropdownMenuItem(
+                              value: 'bn',
+                              child: Text(context.tr('Bangla')),
+                            ),
+                          ],
+                          onChanged: state.busy
+                              ? null
+                              : (value) => controller.setLanguage(value!),
+                        ),
+                      if (demo)
+                        DisclaimerNotice(
+                          text: context.tr(
+                            'Demo lookup supports a few sample dishes including rice, dal, khichuri and chicken tikka.',
+                          ),
+                        ),
                     ],
-                  ),
-                ),
-              ),
-            const SizedBox(height: 11),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                SecondaryButton(
-                  state.photo == null
-                      ? context.tr('Camera')
-                      : context.tr('Retake'),
-                  icon: Icons.photo_camera_outlined,
-                  onPressed: state.busy
-                      ? null
-                      : () => controller.pickPhoto(PhotoSource.camera),
-                ),
-                SecondaryButton(
-                  state.photo == null
-                      ? context.tr('Gallery')
-                      : context.tr('Replace'),
-                  icon: Icons.photo_library_outlined,
-                  onPressed: state.busy
-                      ? null
-                      : () => controller.pickPhoto(PhotoSource.gallery),
-                ),
-              ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              context.tr(
-                'Keep people and personal information out of the photo.',
-              ),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: PlateColors.muted),
-            ),
-            if (demo) ...[
-              const SizedBox(height: 12),
-              SecondaryButton(
-                context.tr('Review sample photo estimate'),
-                onPressed: state.busy
-                    ? null
-                    : () => openReview(controller.sampleReview()!),
-              ),
-            ],
-          ] else ...[
-            TextField(
-              controller: description,
-              enabled: !state.busy,
-              // Read-only, not disabled, so the microphone stays tappable.
-              readOnly: voice.listening || voice.busy,
-              onChanged: controller.setDescription,
-              minLines: 3,
-              maxLines: 6,
-              maxLength: maxDescriptionLength,
-              buildCounter: context.counterBuilder,
-              decoration: InputDecoration(
-                labelText: context.tr('Describe the meal'),
-                alignLabelWithHint: true,
-                hintText: context.tr(
-                  'Example: 1 cup of rice and 1 bowl of dal',
-                ),
-                suffixIcon: const DictationButton(),
-              ),
-            ),
-            const DictationStatus(),
-            if (capabilities?.banglaText ?? false)
-              DropdownButtonFormField<String>(
-                key: ValueKey(state.language),
-                isExpanded: true,
-                initialValue: state.language,
-                decoration: InputDecoration(
-                  labelText: context.tr('Input language'),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'en',
-                    child: Text(context.tr('English')),
-                  ),
-                  DropdownMenuItem(
-                    value: 'bn',
-                    child: Text(context.tr('Bangla')),
-                  ),
-                ],
-                onChanged: state.busy
-                    ? null
-                    : (value) => controller.setLanguage(value!),
-              ),
-            if (demo)
-              DisclaimerNotice(
-                text: context.tr(
-                  'Demo lookup supports a few sample dishes including rice, dal, khichuri and chicken tikka.',
-                ),
-              ),
-          ],
+          ),
           const SizedBox(height: 16),
           if (state.busy)
             LoadingState(context.tr('Preparing your meal estimate…')),

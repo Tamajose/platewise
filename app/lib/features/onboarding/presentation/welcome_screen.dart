@@ -57,7 +57,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         .watch(onboardingRepositoryProvider)
         .offersSampleDay;
     final heading = PageHeading(
-      context.tr('Decide before you eat'),
+      context.tr("Know what's on your plate before you eat it."),
       detail: context.tr(
         'Compare portions and calorie ranges. Review each estimate before saving it to your daily log.',
       ),
@@ -98,6 +98,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         title: const Wordmark(),
         actions: [
           const LanguageSwitchButton(),
+          const ThemeSwitchButton(),
           if (demo)
             const Padding(
               padding: EdgeInsets.only(right: 16),
@@ -158,7 +159,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   },
                 ),
                 const SizedBox(height: 38),
-                SectionTitle(context.tr('Compare plans')),
+                SectionTitle(
+                  context.tr('Plans'),
+                  detail: context.tr(
+                    'Planned for a later release. Nothing is charged today.',
+                  ),
+                ),
                 const SizedBox(height: 12),
                 const _PlanCards(),
               ],
@@ -208,7 +214,9 @@ class _PlanCards extends StatelessWidget {
         final cards = [
           for (final (name, price, features) in plans)
             Surface(
-              color: name == 'Plus' ? PlateColors.sage : PlateColors.surface,
+              color: name == 'Plus'
+                  ? context.palette.sage
+                  : context.palette.surface,
               padding: const EdgeInsets.all(22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,10 +249,10 @@ class _PlanCards extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.check_rounded,
                             size: 18,
-                            color: PlateColors.forest,
+                            color: context.palette.forest,
                           ),
                           const SizedBox(width: 8),
                           Expanded(child: Text(context.tr(feature))),

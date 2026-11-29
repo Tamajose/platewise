@@ -19,10 +19,10 @@ class ConfidenceBadge extends StatelessWidget {
     }),
     icon: Icons.signal_cellular_alt_2_bar_rounded,
     foreground: confidence == Confidence.low
-        ? PlateColors.amberInk
-        : PlateColors.forest,
+        ? context.palette.amberInk
+        : context.palette.forest,
     background: confidence == Confidence.low
-        ? PlateColors.amber
-        : PlateColors.sage,
+        ? context.palette.amber
+        : context.palette.sage,
   );
 }

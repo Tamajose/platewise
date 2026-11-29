@@ -106,7 +106,7 @@ class ReviewScreen extends ConsumerWidget {
               const SizedBox(height: 12),
             ],
             Surface(
-              color: PlateColors.sage,
+              color: context.palette.sage,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

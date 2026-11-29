@@ -59,7 +59,7 @@ class EnergyScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Surface(
-            color: PlateColors.sage,
+            color: context.palette.sage,
             child: Text(
               context.tr(
                 'This pilot supports ages 19 to 78. Skip this estimate during pregnancy or breastfeeding, with eating-disorder concerns, or when you need an individualized nutrition plan. You can keep logging meals and speak with a qualified professional.',

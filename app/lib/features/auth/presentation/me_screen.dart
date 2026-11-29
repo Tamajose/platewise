@@ -25,7 +25,7 @@ class MeScreen extends ConsumerWidget {
       title: context.tr('Profile'),
       body: ref
           .watch(overviewProvider)
-          .when(
+          .whenAnimated(
             loading: () => PageScroll(
               children: [LoadingState(context.tr('Loading profile…'))],
             ),
@@ -41,7 +41,7 @@ class MeScreen extends ConsumerWidget {
                 ? _body(context, ref, overview.profile, demo: true)
                 : ref
                       .watch(accountProvider)
-                      .when(
+                      .whenAnimated(
                         loading: () => PageScroll(
                           children: [
                             LoadingState(context.tr('Loading profile…')),
@@ -224,13 +224,13 @@ class _Identity extends StatelessWidget {
         Container(
           width: 64,
           height: 64,
-          decoration: const BoxDecoration(
-            color: PlateColors.deep,
+          decoration: BoxDecoration(
+            color: context.palette.deep,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.person_rounded,
-            color: PlateColors.lime,
+            color: context.palette.lime,
             size: 32,
           ),
         ),
@@ -250,7 +250,7 @@ class _Identity extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 context.tr(detail),
-                style: t.bodyMedium?.copyWith(color: PlateColors.muted),
+                style: t.bodyMedium?.copyWith(color: context.palette.muted),
               ),
             ],
           ),
@@ -272,7 +272,7 @@ class _Stat extends StatelessWidget {
         Text(
           context.tr(label),
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: PlateColors.muted),
+              ?.copyWith(color: context.palette.muted),
         ),
         const SizedBox(height: 4),
         Text(context.tr(value), style: Theme.of(context).textTheme.titleLarge),
@@ -295,7 +295,7 @@ class _Row extends StatelessWidget {
           child: Text(
             context.tr(label),
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: PlateColors.muted),
+                ?.copyWith(color: context.palette.muted),
           ),
         ),
         Flexible(
@@ -323,7 +323,7 @@ class _Link extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon, color: PlateColors.forest),
+    leading: Icon(icon, color: context.palette.forest),
     title: Text(context.tr(title)),
     subtitle: Text(context.tr(detail)),
     trailing: const Icon(Icons.chevron_right_rounded),
