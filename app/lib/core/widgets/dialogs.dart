@@ -46,7 +46,7 @@ class ConfirmationSheet extends StatelessWidget {
           const SizedBox(height: 18),
           FilledButton(
             style: danger
-                ? FilledButton.styleFrom(backgroundColor: PlateColors.red)
+                ? FilledButton.styleFrom(backgroundColor: context.palette.red)
                 : null,
             onPressed: () => Navigator.pop(context, true),
             child: Text(action),

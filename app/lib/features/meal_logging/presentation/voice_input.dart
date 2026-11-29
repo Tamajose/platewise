@@ -47,7 +47,7 @@ class DictationButton extends ConsumerWidget {
             : context.tr('Dictate with your voice'),
         icon: Icon(
           voice.listening ? Icons.stop_circle_rounded : Icons.mic_none_rounded,
-          color: voice.listening ? PlateColors.red : PlateColors.forest,
+          color: voice.listening ? context.palette.red : context.palette.forest,
         ),
       );
     }
@@ -62,7 +62,7 @@ class DictationButton extends ConsumerWidget {
                     context.language.code,
                   ),
         tooltip: context.tr('Use sample transcript'),
-        icon: const Icon(Icons.mic_none_rounded, color: PlateColors.forest),
+        icon: Icon(Icons.mic_none_rounded, color: context.palette.forest),
       );
     }
     return IconButton(
@@ -83,41 +83,43 @@ class DictationStatus extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final voice = ref.watch(voiceControllerProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (voice.listening)
-          Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.fiber_manual_record,
-                    size: 12,
-                    color: PlateColors.red,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.tr(
-                        'Recording · stops after {p0} seconds. Say only the foods and portions.',
-                        {'p0': maxVoiceSeconds},
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
+    return SmoothSize(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (voice.listening)
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.fiber_manual_record,
+                      size: 12,
+                      color: context.palette.red,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        context.tr(
+                          'Recording · stops after {p0} seconds. Say only the foods and portions.',
+                          {'p0': maxVoiceSeconds},
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        if (voice.busy) LoadingState(context.tr('Preparing voice entry…')),
-        if (voice.error != null) ...[
-          const SizedBox(height: 8),
-          ErrorState(voice.error!),
+          if (voice.busy) LoadingState(context.tr('Preparing voice entry…')),
+          if (voice.error != null) ...[
+            const SizedBox(height: 8),
+            ErrorState(voice.error!),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

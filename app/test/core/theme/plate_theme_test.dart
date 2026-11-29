@@ -1,4 +1,7 @@
 import 'package:flutter/painting.dart';
+
+import 'dart:ui' show Brightness;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platewise/core/theme/plate_theme.dart';
 
@@ -13,6 +16,8 @@ void main() {
     const white = Color(0xFFFFFFFF);
     final pairs = <String, (Color, Color)>{
       'ink on canvas': (PlateColors.ink, PlateColors.canvas),
+      'terracotta on canvas': (PlateColors.terracotta, PlateColors.canvas),
+      'terracotta on surface': (PlateColors.terracotta, PlateColors.surface),
       'ink on surface': (PlateColors.ink, PlateColors.surface),
       'muted on canvas': (PlateColors.muted, PlateColors.canvas),
       'muted on surface': (PlateColors.muted, PlateColors.surface),
@@ -34,10 +39,52 @@ void main() {
     });
   });
 
-  test('theme uses the calm canvas and one sans family', () {
-    final theme = plateTheme();
-    expect(theme.scaffoldBackgroundColor, PlateColors.canvas);
-    expect(theme.textTheme.headlineMedium?.fontFamily, isNot('DM Serif Text'));
-    expect(theme.textTheme.bodyMedium?.fontFamilyFallback, ['NotoSansBengali']);
+  test(
+    'theme uses the cream canvas, a serif for headlines and sans for text',
+    () {
+      final theme = plateTheme();
+      expect(theme.scaffoldBackgroundColor, PlateColors.canvas);
+      expect(theme.textTheme.headlineMedium?.fontFamily, 'DM Serif Text');
+      expect(
+        plateTheme(bangla: true).textTheme.headlineMedium?.fontFamily,
+        isNull,
+      );
+      expect(theme.textTheme.bodyMedium?.fontFamilyFallback, [
+        'NotoSansBengali',
+      ]);
+    },
+  );
+
+  test('the dark palette meets WCAG AA (4.5:1) for its text pairs', () {
+    const d = PlatePalette.dark;
+    final pairs = <String, (Color, Color)>{
+      'ink on canvas': (d.ink, d.canvas),
+      'ink on surface': (d.ink, d.surface),
+      'muted on canvas': (d.muted, d.canvas),
+      'muted on surface': (d.muted, d.surface),
+      'forest on surface': (d.forest, d.surface),
+      'forest on sage': (d.forest, d.sage),
+      'onForest on forest': (d.onForest, d.forest),
+      'blue on water': (d.blue, d.water),
+      'amber ink on amber': (d.amberInk, d.amber),
+      'red on surface': (d.red, d.surface),
+      'terracotta on canvas': (d.terracotta, d.canvas),
+      'terracotta on surface': (d.terracotta, d.surface),
+      'ink on deep': (d.ink, d.deep),
+    };
+    pairs.forEach((name, pair) {
+      expect(
+        _contrast(pair.$1, pair.$2),
+        greaterThanOrEqualTo(4.5),
+        reason: name,
+      );
+    });
+  });
+
+  test('dark theme uses the dark canvas and carries the palette', () {
+    final theme = plateTheme(dark: true);
+    expect(theme.brightness, Brightness.dark);
+    expect(theme.scaffoldBackgroundColor, PlatePalette.dark.canvas);
+    expect(theme.extension<PlatePalette>(), PlatePalette.dark);
   });
 }

@@ -20,7 +20,7 @@ class MetricCard extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: PlateColors.muted),
+              ?.copyWith(color: context.palette.muted),
         ),
         const SizedBox(height: 5),
         Text(value, style: Theme.of(context).textTheme.headlineSmall),

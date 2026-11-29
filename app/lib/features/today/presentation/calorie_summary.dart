@@ -17,9 +17,11 @@ class CalorieSummary extends StatelessWidget {
     final remaining = target == null ? null : target - consumed;
     final aboveTarget = remaining != null && remaining < 0;
     final progress = target != null && target > 0 ? consumed / target : null;
-    final accent = aboveTarget ? PlateColors.amberInk : PlateColors.forest;
+    final accent = aboveTarget
+        ? context.palette.terracotta
+        : context.palette.forest;
     final style = Theme.of(context).textTheme;
-    final muted = style.bodySmall?.copyWith(color: PlateColors.muted);
+    final muted = style.bodySmall?.copyWith(color: context.palette.muted);
     return Surface(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -27,7 +29,7 @@ class CalorieSummary extends StatelessWidget {
         children: [
           Text(
             context.tr('Daily calorie estimate'),
-            style: style.bodyMedium?.copyWith(color: PlateColors.muted),
+            style: style.bodyMedium?.copyWith(color: context.palette.muted),
           ),
           const SizedBox(height: 10),
           Row(
@@ -35,9 +37,12 @@ class CalorieSummary extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Flexible(
-                child: Text(
-                  context.number(remaining?.abs() ?? consumed),
-                  style: style.displaySmall?.copyWith(color: accent),
+                child: AnimatedCount(
+                  value: remaining?.abs() ?? consumed,
+                  builder: (context, shown) => Text(
+                    context.number(shown),
+                    style: style.displaySmall?.copyWith(color: accent),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -70,7 +75,7 @@ class CalorieSummary extends StatelessWidget {
                     value: value,
                     minHeight: 6,
                     color: accent,
-                    backgroundColor: PlateColors.line,
+                    backgroundColor: context.palette.line,
                   ),
                 ),
               ),

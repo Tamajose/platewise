@@ -207,7 +207,10 @@ void main() {
 
     testWidgets('a new person sees the welcome screen', (tester) async {
       await open(tester);
-      expect(find.text('Decide before you eat'), findsOneWidget);
+      expect(
+        find.text("Know what's on your plate before you eat it."),
+        findsOneWidget,
+      );
       expect(find.text('Explore a sample day'), findsOneWidget);
       expect(find.text('Demo mode'), findsOneWidget);
     });

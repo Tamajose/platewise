@@ -56,7 +56,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // A new person meets the welcome screen and opens the sample day.
-      expect(find.text('Decide before you eat'), findsOneWidget);
+      expect(
+        find.text("Know what's on your plate before you eat it."),
+        findsOneWidget,
+      );
       await tapText(tester, 'Explore a sample day');
       expect(find.text('Daily calorie estimate'), findsOneWidget);
       expect(find.text('Demo mode'), findsOneWidget);
@@ -109,7 +112,10 @@ void main() {
       // opens an empty Today.
       await tapText(tester, 'Clear demo data');
       await tap(tester, find.widgetWithText(FilledButton, 'Delete data'));
-      expect(find.text('Decide before you eat'), findsOneWidget);
+      expect(
+        find.text("Know what's on your plate before you eat it."),
+        findsOneWidget,
+      );
       await tapText(tester, 'Try it for free');
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Height (cm)'),

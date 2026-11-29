@@ -115,8 +115,7 @@ class Standalone extends StatelessWidget {
         ...?actions,
         if (context
                 .findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
-            null)
-          const LanguageSwitchButton(),
+            null) ...const [LanguageSwitchButton(), ThemeSwitchButton()],
       ],
     ),
     body: body,
@@ -129,7 +128,7 @@ class BottomAction extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Material(
-    color: PlateColors.canvas,
+    color: context.palette.canvas,
     child: SafeArea(
       top: false,
       child: Padding(
@@ -150,12 +149,14 @@ class Surface extends StatelessWidget {
   const Surface({
     super.key,
     required this.child,
-    this.color = PlateColors.surface,
+    this.color,
     this.padding = const EdgeInsets.all(18),
-    this.border = PlateColors.line,
+    this.border,
   });
   final Widget child;
-  final Color color, border;
+
+  /// Fill and outline. They default to the palette's surface and line colours.
+  final Color? color, border;
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => AnimatedContainer(
@@ -163,9 +164,9 @@ class Surface extends StatelessWidget {
     curve: Curves.easeOutCubic,
     padding: padding,
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? context.palette.surface,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: border),
+      border: Border.all(color: border ?? context.palette.line),
     ),
     child: child,
   );

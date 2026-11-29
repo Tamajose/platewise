@@ -18,7 +18,7 @@ class ProgressScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ref
       .watch(overviewProvider)
-      .when(
+      .whenAnimated(
         loading: () => PageScroll(
           children: [LoadingState(context.tr('Loading weekly progress…'))],
         ),
@@ -163,7 +163,7 @@ class _WeeklySummary extends ConsumerWidget {
         ? report.facts
         : state.summary?.sentences ?? const [];
     return Surface(
-      color: PlateColors.sage,
+      color: context.palette.sage,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

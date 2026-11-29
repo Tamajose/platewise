@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton(
     this.label, {
@@ -41,19 +43,24 @@ class _ButtonContent extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      if (busy)
-        const Padding(
-          padding: EdgeInsets.only(right: 8),
-          child: SizedBox.square(
-            dimension: 17,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        )
-      else if (icon != null)
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Icon(icon, size: 19),
-        ),
+      AnimatedSize(
+        duration: reducedMotion(context) ? Duration.zero : motionFast,
+        curve: motionCurve,
+        child: busy
+            ? const Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: SizedBox.square(
+                  dimension: 17,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            : icon != null
+            ? Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Icon(icon, size: 19),
+              )
+            : const SizedBox.shrink(),
+      ),
       Flexible(child: Text(label, textAlign: TextAlign.center)),
     ],
   );

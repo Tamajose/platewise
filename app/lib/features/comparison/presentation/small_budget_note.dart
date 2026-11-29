@@ -17,10 +17,10 @@ class SmallBudgetNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline_rounded,
             size: 17,
-            color: PlateColors.muted,
+            color: context.palette.muted,
           ),
           const SizedBox(width: 8),
           Expanded(

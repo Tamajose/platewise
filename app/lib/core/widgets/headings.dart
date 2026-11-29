@@ -28,7 +28,7 @@ class SectionTitle extends StatelessWidget {
           child: Text(
             detail!,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: PlateColors.muted),
+                ?.copyWith(color: context.palette.muted),
           ),
         ),
     ],
@@ -56,7 +56,7 @@ class PageHeading extends StatelessWidget {
           Text(
             eyebrow!,
             style: t.bodySmall?.copyWith(
-              color: PlateColors.muted,
+              color: context.palette.muted,
               fontWeight: FontWeight.w600,
               letterSpacing: 1,
             ),
@@ -76,7 +76,7 @@ class PageHeading extends StatelessWidget {
           Text(
             detail!,
             style: (prominent ? t.bodyLarge : t.bodyMedium)?.copyWith(
-              color: PlateColors.muted,
+              color: context.palette.muted,
             ),
           ),
         ],

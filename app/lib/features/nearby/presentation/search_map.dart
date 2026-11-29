@@ -72,7 +72,7 @@ class _SearchMapState extends State<SearchMap> {
             initialZoom: 13.5,
             minZoom: 5,
             maxZoom: 18,
-            backgroundColor: const Color(0xFFE8EEE2),
+            backgroundColor: context.palette.sage,
             interactionOptions: const InteractionOptions(
               flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
             ),
@@ -102,8 +102,8 @@ class _SearchMapState extends State<SearchMap> {
                     point: _latLng(pin),
                     radius: widget.radius * 1000,
                     useRadiusInMeter: true,
-                    color: PlateColors.forest.withValues(alpha: .12),
-                    borderColor: PlateColors.forest.withValues(alpha: .55),
+                    color: context.palette.forest.withValues(alpha: .12),
+                    borderColor: context.palette.forest.withValues(alpha: .55),
                     borderStrokeWidth: 1,
                   ),
                 ],
@@ -130,7 +130,7 @@ class _SearchMapState extends State<SearchMap> {
                     height: 45,
                     child: Icon(
                       Icons.location_on,
-                      color: PlateColors.deep,
+                      color: context.palette.deep,
                       size: 42,
                       semanticLabel: context.tr('Selected location'),
                     ),
@@ -170,18 +170,22 @@ class _SchematicGrid extends StatelessWidget {
   const _SchematicGrid();
 
   @override
-  Widget build(BuildContext context) => const IgnorePointer(
-    child: CustomPaint(painter: _GridPainter(), size: Size.infinite),
+  Widget build(BuildContext context) => IgnorePointer(
+    child: CustomPaint(
+      painter: _GridPainter(context.palette.line),
+      size: Size.infinite,
+    ),
   );
 }
 
 class _GridPainter extends CustomPainter {
-  const _GridPainter();
+  const _GridPainter(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final lines = Paint()
-      ..color = const Color(0xFFC9D8C8)
+      ..color = color
       ..strokeWidth = 1;
     for (double x = 0; x < size.width; x += 29) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), lines);
@@ -192,5 +196,5 @@ class _GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GridPainter oldDelegate) => false;
+  bool shouldRepaint(_GridPainter oldDelegate) => oldDelegate.color != color;
 }

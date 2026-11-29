@@ -81,7 +81,7 @@ class SettingsScreen extends ConsumerWidget {
       title: context.tr('Settings'),
       body: ref
           .watch(overviewProvider)
-          .when(
+          .whenAnimated(
             loading: () => PageScroll(
               children: [LoadingState(context.tr('Loading settings…'))],
             ),
@@ -130,6 +130,21 @@ class SettingsScreen extends ConsumerWidget {
                       account!(),
                       const SizedBox(height: 10),
                     ],
+                    Surface(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SectionTitle(context.tr('Appearance')),
+                          const SizedBox(height: 6),
+                          Text(
+                            context.tr('Light, dark, or follow your device.'),
+                          ),
+                          const SizedBox(height: 10),
+                          const ThemeToggle(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Surface(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,7 +283,7 @@ class SettingsScreen extends ConsumerWidget {
                                     pending: false,
                                   ),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: PlateColors.red,
+                              foregroundColor: context.palette.red,
                             ),
                             child: Text(
                               demo
@@ -288,7 +303,7 @@ class SettingsScreen extends ConsumerWidget {
                                       pending: false,
                                     ),
                               style: TextButton.styleFrom(
-                                foregroundColor: PlateColors.red,
+                                foregroundColor: context.palette.red,
                               ),
                               child: Text(context.tr('Delete account')),
                             ),

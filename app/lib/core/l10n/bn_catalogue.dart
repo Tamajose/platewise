@@ -321,6 +321,13 @@ const Map<String, String> bnCatalogue = {
   'Keep this log': 'এই হিসাব সেভ রাখুন',
   'Keep your guest log': 'গেস্ট হিসাব সেভ রাখুন',
   'Language': 'ভাষা',
+  'Appearance': 'প্রদর্শন',
+  'Switch to light mode': 'হালকা মোডে যান',
+  'Switch to dark mode': 'গাঢ় মোডে যান',
+  'Light, dark, or follow your device.': 'হালকা, গাঢ়, বা ডিভাইস অনুযায়ী।',
+  'Device': 'ডিভাইস',
+  'Light': 'হালকা',
+  'Dark': 'গাঢ়',
   'Language of the app and of the AI\'s answers.':
       'অ্যাপে এবং এআইয়ের উত্তরে যে ভাষা ব্যবহার হবে।',
   'Language, data and deletion': 'ভাষা, ডেটা ও ডেটা মোছা',
@@ -913,4 +920,13 @@ const Map<String, String> bnCatalogue = {
   'United Kingdom (London)': 'যুক্তরাজ্য (লন্ডন)',
   'Your day starts at midnight in this time zone.':
       'এই সময় অঞ্চলের মধ্যরাতে আপনার দিন শুরু হয়।',
+  'Log': 'যোগ করুন',
+  'Know what\'s on your plate before you eat it.':
+      'আপনার প্লেটে কী আছে, খাওয়ার আগেই জানুন।',
+  'Plans': 'প্ল্যান',
+  'Planned for a later release. Nothing is charged today.':
+      'পরবর্তী সংস্করণের জন্য পরিকল্পিত। আজ কোনো অর্থ কাটা হয় না।',
+  'Best fit': 'সেরা মিল',
+  'BMI {p0}': 'বিএমআই {p0}',
+  '{p0} of {p1} glasses': '{p1}টির মধ্যে {p0}টি গ্লাস',
 };

@@ -9,6 +9,7 @@ import '../../../core/widgets/widgets.dart';
 import 'water_amount_dialog.dart';
 import 'water_controller.dart';
 import '../../../core/l10n/l10n.dart';
+import 'water_glasses.dart';
 
 /// Today's water against the goal, with buttons to add some. [compact] hides
 /// the custom amount and links to the full water log instead.
@@ -35,7 +36,7 @@ class WaterQuickAdd extends ConsumerWidget {
           duration: const Duration(seconds: 6),
           action: SnackBarAction(
             label: context.tr('Undo'),
-            textColor: PlateColors.lime,
+            textColor: context.palette.lime,
             onPressed: () async {
               final error = await controller.remove(id);
               if (error != null && context.mounted) {
@@ -59,10 +60,10 @@ class WaterQuickAdd extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const IconTile(
+              IconTile(
                 Icons.water_drop_outlined,
-                color: PlateColors.water,
-                ink: PlateColors.blue,
+                color: context.palette.water,
+                ink: context.palette.blue,
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -72,7 +73,7 @@ class WaterQuickAdd extends ConsumerWidget {
                     Text(
                       context.tr('Hydration'),
                       style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(color: PlateColors.blue),
+                          ?.copyWith(color: context.palette.blue),
                     ),
                     Text(
                       context.tr('{p0} / {p1} ml', {
@@ -80,7 +81,7 @@ class WaterQuickAdd extends ConsumerWidget {
                         'p1': context.number(goal),
                       }),
                       style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(color: PlateColors.blue),
+                          ?.copyWith(color: context.palette.blue),
                     ),
                   ],
                 ),
@@ -89,27 +90,15 @@ class WaterQuickAdd extends ConsumerWidget {
                 IconButton(
                   onPressed: () => context.push(Routes.water),
                   tooltip: context.tr('Open water log'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_forward_rounded,
-                    color: PlateColors.blue,
+                    color: context.palette.blue,
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: (amount / goal).clamp(0, 1).toDouble(),
-              minHeight: 7,
-              semanticsLabel: context.tr('{p0} of {p1} milliliters logged', {
-                'p0': amount,
-                'p1': goal,
-              }),
-              color: PlateColors.blue,
-              backgroundColor: PlateColors.line,
-            ),
-          ),
+          WaterGlasses(amount, goal),
           const SizedBox(height: 10),
           Wrap(
             spacing: 7,

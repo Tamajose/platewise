@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 import '../l10n/language_providers.dart';
+import '../theme/theme_providers.dart';
 
 /// Switches the whole app between English and Bangla. Each language is named
 /// in its own script, so it can be found even when the app is in the other one.
@@ -44,6 +45,25 @@ class LanguageSwitchButton extends ConsumerWidget {
         ),
         child: _nativeLabel(other),
       ),
+    );
+  }
+}
+
+/// An app bar shortcut that flips between light and dark.
+class ThemeSwitchButton extends ConsumerWidget {
+  const ThemeSwitchButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = Theme.brightnessOf(context) == Brightness.dark;
+    return IconButton(
+      tooltip: context.tr(
+        dark ? 'Switch to light mode' : 'Switch to dark mode',
+      ),
+      icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+      onPressed: () => ref
+          .read(themeModeProvider.notifier)
+          .set(dark ? ThemeMode.light : ThemeMode.dark),
     );
   }
 }

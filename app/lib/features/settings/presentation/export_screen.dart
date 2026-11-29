@@ -101,7 +101,9 @@ class ExportScreen extends ConsumerWidget {
                     context.tr(
                       'From one week to one year. Days before your first record are left out.',
                     ),
-                    style: style.bodySmall?.copyWith(color: PlateColors.muted),
+                    style: style.bodySmall?.copyWith(
+                      color: context.palette.muted,
+                    ),
                   ),
                 ],
               ),
@@ -185,7 +187,7 @@ class _Summary extends StatelessWidget {
                   'p2': result.days,
                 },
               ),
-              style: style.bodySmall?.copyWith(color: PlateColors.muted),
+              style: style.bodySmall?.copyWith(color: context.palette.muted),
             ),
           ],
         ],
