@@ -23,7 +23,8 @@ class Wordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      if (constraints.maxWidth < 80) {
+      final textScale = MediaQuery.textScalerOf(context).scale(20) / 20;
+      if (constraints.maxWidth < 80 * textScale.clamp(1.0, double.infinity)) {
         final size = constraints.maxWidth.clamp(0.0, 34.0);
         return Semantics(
           label: context.tr('PlateWise'),

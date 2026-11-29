@@ -69,10 +69,8 @@ String translate(
 }
 
 /// Formats [value] with thousands separators, in Bangla digits when needed.
-String formatNumber(AppLanguage language, num value) {
-  final text = NumberFormat.decimalPattern('en').format(value);
-  return language == AppLanguage.bn ? toBanglaDigits(text) : text;
-}
+String formatNumber(AppLanguage language, num value) =>
+    NumberFormat.decimalPattern(language.code).format(value);
 
 /// Turns the digits in [text] into Bangla digits when [language] is Bangla.
 String localizeDigits(AppLanguage language, String text) =>

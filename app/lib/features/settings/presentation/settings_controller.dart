@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/core_providers.dart';
 import '../../../core/domain/domain.dart';
+import '../../../core/domain/maintenance.dart';
 import '../../../core/presentation/failure_message.dart';
 import '../../../core/presentation/session_state.dart';
 import '../data/export_providers.dart';
@@ -60,7 +61,6 @@ class EnergyState {
   const EnergyState({
     this.eligible = false,
     this.age = '',
-    this.coefficient,
     this.activity,
     this.result,
     this.busy = false,
@@ -69,15 +69,14 @@ class EnergyState {
 
   final bool eligible, busy;
   final String age;
-  final String? coefficient, activity, error;
-  final EnergyEstimate? result;
+  final String? activity, error;
+  final MaintenanceRange? result;
 
   EnergyState copyWith({
     bool? eligible,
     String? age,
-    String? coefficient,
     String? activity,
-    EnergyEstimate? result,
+    MaintenanceRange? result,
     bool? busy,
     String? error,
     bool clearResult = false,
@@ -85,7 +84,6 @@ class EnergyState {
   }) => EnergyState(
     eligible: eligible ?? this.eligible,
     age: age ?? this.age,
-    coefficient: coefficient ?? this.coefficient,
     activity: activity ?? this.activity,
     result: clearResult ? null : result ?? this.result,
     busy: busy ?? this.busy,
@@ -103,31 +101,25 @@ class EnergyController extends Notifier<EnergyState> {
       state = state.copyWith(eligible: value, clearResult: true);
   void setAge(String value) =>
       state = state.copyWith(age: value, clearResult: true);
-  void setCoefficient(String? value) =>
-      state = state.copyWith(coefficient: value, clearResult: true);
   void setActivity(String? value) =>
       state = state.copyWith(activity: value, clearResult: true);
 
-  Future<void> calculate(Profile profile) async {
+  void calculate(Profile profile) {
     final age = parseEnergyAge(state.age);
-    if (!state.eligible ||
-        age == null ||
-        state.coefficient == null ||
-        state.activity == null) {
-      state = state.copyWith(error: energyInputMessage);
+    final activity = state.activity;
+    if (!state.eligible || age == null || activity == null) {
+      state = state.copyWith(
+        error: 'Confirm eligibility, enter an age from 19 to 78, and choose your activity.',
+      );
       return;
     }
-    state = state.copyWith(busy: true, clearError: true);
-    try {
-      final result = await ref
-          .read(settingsRepositoryProvider)
-          .estimateEnergy(profile, age, state.coefficient!, state.activity!);
-      if (ref.mounted) state = state.copyWith(busy: false, result: result);
-    } on Object catch (e) {
-      if (ref.mounted) {
-        state = state.copyWith(busy: false, error: failureMessage(e));
-      }
-    }
+    final result = maintenanceRange((
+      height: profile.height,
+      weight: profile.weight,
+      age: age,
+      movement: activity,
+    ));
+    state = state.copyWith(result: result, clearError: true);
   }
 
   /// Saves [total] as the daily target from today. Returns whether it was

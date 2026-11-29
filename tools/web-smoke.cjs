@@ -139,7 +139,7 @@ async function main() {
     await tap('Clear demo data');
     await tap('Delete data');
     await heading('Decide before you eat').waitFor();
-    await tap('Set up my profile');
+    await tap('Try it for free');
     await heading('Set up your profile').waitFor();
     await shot('13-onboarding');
     await field('Height (cm)', '170');

@@ -249,6 +249,20 @@ export class ChatClient {
     form.set("file", audio, audio.name);
     form.set("model", model);
     form.set("language", language);
+    // These models accept a prompt as context for the recording.
+    if (
+      language === "bn" &&
+      [
+        "gpt-4o-mini-transcribe",
+        "gpt-4o-transcribe",
+        "whisper-1",
+        "whisper-large-v3",
+        "whisper-large-v3-turbo",
+      ]
+        .includes(model)
+    ) {
+      form.set("prompt", "বাংলাদেশি বাংলায় খাবারের নাম ও পরিমাণের বর্ণনা।");
+    }
     form.set("response_format", "json");
     const response = await this.request("audio/transcriptions", form, true);
     return response?.text;

@@ -9,7 +9,7 @@ import '../../../core/presentation/review_args.dart';
 import '../../../core/presentation/ai_language.dart';
 import '../data/meal_log_providers.dart';
 
-enum CaptureMethod { photo, text, voice }
+enum CaptureMethod { photo, text }
 
 const minDescriptionLength = 2;
 const maxDescriptionLength = 600;
@@ -20,6 +20,7 @@ class CaptureState {
     this.photo,
     this.description = '',
     this.language = 'en',
+    this.viaVoice = false,
     this.busy = false,
     this.error,
   });
@@ -28,6 +29,9 @@ class CaptureState {
   final Uint8List? photo;
   final String description, language;
   final bool busy;
+
+  /// Whether the text was dictated, so the meal says it came from a voice note.
+  final bool viaVoice;
   final String? error;
 
   bool get isPhoto => method == CaptureMethod.photo;
@@ -42,6 +46,7 @@ class CaptureState {
     Uint8List? photo,
     String? description,
     String? language,
+    bool? viaVoice,
     bool? busy,
     String? error,
     bool clearError = false,
@@ -50,6 +55,7 @@ class CaptureState {
     photo: photo ?? this.photo,
     description: description ?? this.description,
     language: language ?? this.language,
+    viaVoice: viaVoice ?? this.viaVoice,
     busy: busy ?? this.busy,
     error: clearError ? null : error ?? this.error,
   );
@@ -58,8 +64,15 @@ class CaptureState {
 /// State of the "what did you eat" screen: the chosen input, the photo or
 /// text, and the estimate request.
 class CaptureController extends Notifier<CaptureState> {
+  bool _languageChosen = false;
+
   @override
-  CaptureState build() => CaptureState(language: ref.read(aiLanguageProvider));
+  CaptureState build() {
+    ref.listen(aiLanguageProvider, (_, language) {
+      if (!_languageChosen) state = state.copyWith(language: language);
+    });
+    return CaptureState(language: ref.read(aiLanguageProvider));
+  }
 
   void selectMethod(CaptureMethod method) {
     if (state.busy) return;
@@ -68,20 +81,27 @@ class CaptureController extends Notifier<CaptureState> {
 
   void setDescription(String text) {
     if (text == state.description) return;
-    state = state.copyWith(description: text);
+    state = state.copyWith(
+      description: text,
+      viaVoice: text.trim().isEmpty ? false : null,
+    );
   }
 
-  void setLanguage(String language) =>
-      state = state.copyWith(language: language);
+  void setLanguage(String language) {
+    _languageChosen = true;
+    state = state.copyWith(language: language);
+  }
 
   /// Fills the description from a voice transcript and switches to its
   /// language.
   void useTranscript(String text, String language) {
+    _languageChosen = true;
     state = state.copyWith(
       description: text.length > maxDescriptionLength
           ? text.substring(0, maxDescriptionLength)
           : text,
       language: language,
+      viaVoice: true,
     );
   }
 
@@ -119,9 +139,7 @@ class CaptureController extends Notifier<CaptureState> {
         draft = await repository.analyzeText(
           snapshot.description.trim(),
           snapshot.language,
-          source: snapshot.method == CaptureMethod.voice
-              ? MealSource.voice
-              : MealSource.text,
+          source: snapshot.viaVoice ? MealSource.voice : MealSource.text,
         );
       }
       if (!ref.mounted) {

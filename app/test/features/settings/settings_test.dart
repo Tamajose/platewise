@@ -189,13 +189,12 @@ void main() {
       return (store, settings);
     }
 
-    testWidgets('shows the profile summary and live-only controls', (
+    testWidgets('shows the language, privacy and live-only controls', (
       tester,
     ) async {
       await open(tester);
-      expect(find.text('Profile & privacy'), findsOneWidget);
-      expect(find.text('Daily target 2,000 kcal'), findsOneWidget);
-      expect(find.text('Manage account'), findsOneWidget);
+      expect(find.text('Settings and privacy'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
       expect(find.text('Allow correction contributions'), findsOneWidget);
       expect(find.text('Delete account'), findsOneWidget);
     });
@@ -294,6 +293,8 @@ void main() {
       'the energy estimate needs its inputs, then can become the target',
       (tester) async {
         final (store, _) = await open(tester);
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Estimate adult energy needs'));
         await tester.pumpAndSettle();
         expect(
@@ -310,22 +311,18 @@ void main() {
           find.widgetWithText(TextField, 'Age in years'),
           '30',
         );
-        await tester.tap(find.byType(DropdownButtonFormField<String>).first);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Male study group (+5)').last);
-        await tester.pumpAndSettle();
         await tester.tap(find.byType(DropdownButtonFormField<String>).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Mostly seated').last);
+        await tester.tap(find.text('Mostly seated, little exercise').last);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Calculate estimate'));
         await tester.pumpAndSettle();
-        expect(find.text('1,941 kcal'), findsOneWidget);
+        expect(find.text('1,550–2,150 kcal per day'), findsOneWidget);
         await tester.tap(find.text('Review as a daily target'));
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Confirm target'));
         await tester.pumpAndSettle();
-        expect((await store.read()).profile!.target, 1941);
+        expect((await store.read()).profile!.target, 1850);
         expect(find.text('Daily target updated'), findsOneWidget);
       },
     );

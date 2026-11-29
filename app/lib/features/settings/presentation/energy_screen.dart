@@ -6,7 +6,7 @@ import '../../../core/domain/domain.dart';
 import '../../../core/presentation/session_state.dart';
 import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
-import '../domain/energy.dart';
+import '../../../core/domain/maintenance.dart';
 import 'settings_controller.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -54,7 +54,7 @@ class EnergyScreen extends ConsumerWidget {
           PageHeading(
             context.tr('Estimate adult energy needs'),
             detail: context.tr(
-              'Use your profile height and weight with the Mifflin–St Jeor equation. You decide whether to use the result.',
+              'Use your profile measurements and daily activity to estimate a maintenance range.',
             ),
           ),
           const SizedBox(height: 12),
@@ -84,49 +84,17 @@ class EnergyScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            initialValue: state.coefficient,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: context.tr('Calculation group'),
-            ),
-            items: [
-              DropdownMenuItem(
-                value: 'plus_5',
-                child: Text(context.tr('Male study group (+5)')),
-              ),
-              DropdownMenuItem(
-                value: 'minus_161',
-                child: Text(context.tr('Female study group (−161)')),
-              ),
-            ],
-            onChanged: inputsOn ? controller.setCoefficient : null,
-          ),
-          const SizedBox(height: 5),
-          Text(
-            context.tr(
-              'The original study used two group constants. Choose the relevant one or skip the estimate.',
-            ),
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
             initialValue: state.activity,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: context.tr('Typical activity'),
+              labelText: context.tr('Activity level'),
             ),
             items: [
-              DropdownMenuItem(
-                value: 'low',
-                child: Text(context.tr('Mostly seated')),
-              ),
-              DropdownMenuItem(
-                value: 'some',
-                child: Text(context.tr('Some daily movement')),
-              ),
-              DropdownMenuItem(
-                value: 'regular',
-                child: Text(context.tr('Regular moderate activity')),
-              ),
+              for (final entry in maintenanceActivity.entries)
+                DropdownMenuItem(
+                  value: entry.key,
+                  child: Text(context.tr(entry.value.label)),
+                ),
             ],
             onChanged: inputsOn ? controller.setActivity : null,
           ),
@@ -138,28 +106,29 @@ class EnergyScreen extends ConsumerWidget {
                 : null,
             busy: state.busy,
           ),
-          if (state.result case final EnergyEstimate estimated) ...[
+          if (state.result case final MaintenanceRange estimated) ...[
             const SizedBox(height: 13),
             MetricCard(
-              label: context.tr('Estimated daily energy use'),
-              value: context.tr('{p0} kcal', {
-                'p0': context.number(estimated.total),
+              label: context.tr('Estimated maintenance'),
+              value: context.tr('{p0}–{p1} kcal per day', {
+                'p0': context.number(estimated.low),
+                'p1': context.number(estimated.high),
               }),
-              detail: context.tr(
-                'Estimated resting energy {p0} kcal × activity {p1}. Activity multipliers are approximations.',
-                {
-                  'p0': context.number(estimated.resting),
-                  'p1': estimated.multiplier,
-                },
-              ),
             ),
             const SizedBox(height: 8),
-            if (estimated.canApply && profile != null)
+            if (targetError(((estimated.low + estimated.high) / 2).round()) ==
+                    null &&
+                profile != null)
               SecondaryButton(
                 context.tr('Review as a daily target'),
                 onPressed: state.busy
                     ? null
-                    : () => apply(context, ref, profile, estimated.total),
+                    : () => apply(
+                        context,
+                        ref,
+                        profile,
+                        ((estimated.low + estimated.high) / 2).round(),
+                      ),
               )
             else
               const ErrorState(targetGuidance),

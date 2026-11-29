@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/failure.dart';
+import '../../../core/l10n/language_providers.dart';
 import '../../../core/presentation/failure_message.dart';
+import '../../../core/presentation/session_state.dart';
 import '../data/meal_log_providers.dart';
 import '../domain/voice.dart';
 import 'capture_controller.dart';
@@ -38,6 +40,7 @@ class VoiceState {
 /// screen's description.
 class VoiceController extends Notifier<VoiceState> {
   Timer? _timer;
+  String? _selectedLocale;
 
   ProviderSubscription<VoiceRecorder>? _held;
 
@@ -55,10 +58,27 @@ class VoiceController extends Notifier<VoiceState> {
       _timer?.cancel();
       _held?.close();
     });
-    return const VoiceState();
+    ref.listen(appLanguageProvider, (_, _) => _updateLocale());
+    ref.listen(capabilitiesProvider, (_, _) => _updateLocale());
+    return VoiceState(locale: _preferredLocale);
   }
 
-  void setLocale(String locale) => state = state.copyWith(locale: locale);
+  String get _preferredLocale =>
+      ref.read(capabilitiesProvider).value?.banglaSpeech == true
+      ? _selectedLocale ?? ref.read(appLanguageProvider).code
+      : 'en';
+
+  void _updateLocale() {
+    if (state.busy || state.listening) return;
+    final locale = _preferredLocale;
+    if (state.locale != locale) state = state.copyWith(locale: locale);
+  }
+
+  void setLocale(String locale) {
+    if (state.busy || state.listening) return;
+    _selectedLocale = locale;
+    _updateLocale();
+  }
 
   Future<void> start() async {
     if (state.busy || state.listening) return;
@@ -75,6 +95,7 @@ class VoiceController extends Notifier<VoiceState> {
       if (!ref.mounted) return;
       state = state.copyWith(
         busy: false,
+        locale: _preferredLocale,
         error: e is Failure
             ? e.message
             : 'Recording is unavailable here. Type your meal to continue.',
@@ -97,10 +118,14 @@ class VoiceController extends Notifier<VoiceState> {
           .transcribe(recording, locale);
       if (!ref.mounted) return;
       ref.read(captureControllerProvider.notifier).useTranscript(text, locale);
-      state = state.copyWith(busy: false);
+      state = state.copyWith(busy: false, locale: _preferredLocale);
     } on Object catch (e) {
       if (ref.mounted) {
-        state = state.copyWith(busy: false, error: failureMessage(e));
+        state = state.copyWith(
+          busy: false,
+          locale: _preferredLocale,
+          error: failureMessage(e),
+        );
       }
     }
   }

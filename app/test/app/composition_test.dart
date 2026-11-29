@@ -47,6 +47,7 @@ void main() {
       expect(overview.meals, isEmpty);
       expect(await container.read(capabilitiesProvider.future), (
         liveAi: false,
+        liveSpeech: false,
         banglaText: false,
         banglaSpeech: false,
       ));

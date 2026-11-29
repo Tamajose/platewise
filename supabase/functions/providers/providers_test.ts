@@ -186,6 +186,12 @@ Deno.test("Groq speech goes to the transcription endpoint with the language", as
   const form = call.body as FormData;
   assert.equal(form.get("model"), "whisper-large-v3-turbo");
   assert.equal(form.get("language"), "en");
+  assert.equal(form.get("prompt"), null);
+
+  await ai.transcribe(new File([new Uint8Array(30)], "meal.wav", { type: "audio/wav" }), "bn");
+  const bangla = calls[1].body as FormData;
+  assert.equal(bangla.get("language"), "bn");
+  assert.match(String(bangla.get("prompt")), /বাংলাদেশি বাংলা/);
 });
 
 Deno.test("each capability can use a different provider", async () => {
@@ -392,7 +398,7 @@ Deno.test("Gemini speech names the language and maps the recording types the app
   const ai = createAiProviders(environment(gemini), network);
   await ai.transcribe(new File([new Uint8Array(30)], "meal.m4a", { type: "audio/mp4" }), "bn");
   await ai.transcribe(new File([new Uint8Array(30)], "meal.webm", { type: "audio/webm" }), "en");
-  assert.match(calls[0].body.contents[0].parts[0].text, /Bangla/);
+  assert.match(calls[0].body.contents[0].parts[0].text, /Bangladeshi Bangla in Bengali script/);
   assert.equal(calls[0].body.contents[0].parts[1].inline_data.mime_type, "audio/m4a");
   assert.equal(calls[1].body.contents[0].parts[1].inline_data.mime_type, "audio/webm");
 });
@@ -462,7 +468,7 @@ Deno.test("the instructions ask for the requested language and keep the schema v
   const ai = createAiProviders(environment({ OPENAI_API_KEY: "local-test-value" }), network);
   await ai.analyzeText("ভাত আর ডাল", "bn");
   const body = calls[0].body as Record<string, any>;
-  assert.match(body.messages[0].content, /standard written Bangla/);
+  assert.match(body.messages[0].content, /everyday Bangladeshi Bangla/);
   assert.match(body.messages[0].content, /enum values such as units/);
   assert.match(body.messages[1].content, /"language":"bn"/);
 });

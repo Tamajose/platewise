@@ -13,7 +13,7 @@ enum AppLanguage {
   /// The language's name, written in that language.
   final String nativeName;
 
-  Locale get locale => Locale(code);
+  Locale get locale => this == bn ? const Locale('bn', 'BD') : Locale(code);
 
   static AppLanguage fromCode(String? code) =>
       values.firstWhere((l) => l.code == code, orElse: () => en);

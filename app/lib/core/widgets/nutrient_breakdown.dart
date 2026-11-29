@@ -35,7 +35,7 @@ class NutrientBreakdown extends StatelessWidget {
                                   data[nutrient]!.value!.toStringAsFixed(1),
                                 ),
                               ),
-                              'p1': nutrient.unit,
+                              'p1': context.tr(nutrient.unit),
                               'p2': data[nutrient]!.known,
                               'p3': data[nutrient]!.total,
                             }),

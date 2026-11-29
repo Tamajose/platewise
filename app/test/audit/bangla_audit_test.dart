@@ -46,6 +46,7 @@ Future<void> open(
   WidgetTester tester,
   String path, {
   required double textScale,
+  Size viewport = const Size(390, 844),
 }) async {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -54,7 +55,7 @@ Future<void> open(
   if (path != '/welcome') {
     await DemoOnboardingRepository(DemoStore(preferences)).startSampleDay();
   }
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = viewport;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
@@ -91,6 +92,53 @@ void main() {
   setUpAll(() async {
     timezone.initializeTimeZones();
     await initializeDateFormatting('bn');
+  });
+
+  testWidgets(
+    'the collapsed desktop rail switches languages in both directions',
+    (tester) async {
+      await open(
+        tester,
+        '/today',
+        textScale: 1,
+        viewport: const Size(1200, 844),
+      );
+      await tester.tap(find.byTooltip('সাইডবার গুটিয়ে নিন'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'English'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Expand sidebar'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'বাংলা'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('সাইডবার খুলুন'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a Bangla sample transcript opens a localized meal review', (
+    tester,
+  ) async {
+    await open(tester, '/log', textScale: 1);
+    await tester.tap(find.text('বর্ণনা'));
+    await tester.pumpAndSettle();
+    final sample = find.byTooltip('নমুনা ভয়েসের লেখা ব্যবহার করুন');
+    await tester.ensureVisible(sample);
+    await tester.tap(sample);
+    await tester.pumpAndSettle();
+    expect(find.text('এক কাপ ভাত আর এক বাটি ডাল।'), findsOneWidget);
+
+    final estimate = find.text('ক্যালরি হিসাব করুন');
+    await tester.ensureVisible(estimate);
+    await tester.tap(estimate);
+    await tester.pumpAndSettle();
+    expect(find.text('সাদা ভাত'), findsOneWidget);
+    expect(find.textContaining('১ কাপ'), findsWidgets);
+
+    await tester.tap(find.widgetWithText(TextButton, 'English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review meal'), findsOneWidget);
+    expect(find.text('Steamed rice'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   for (final scale in [1.0, 2.0]) {

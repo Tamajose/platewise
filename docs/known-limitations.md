@@ -8,7 +8,7 @@
 
 ## The application
 
-The demo uses fictional data, illustrative estimates, a small matching catalog and local storage. It accepts manually entered Bangla food names, while the interface is English only. Demo editing and confirmation use the same screens and arithmetic as live data. Drafts stay in memory, so unsubmitted edits can be lost on restart. During a network outage live drafts can be edited on the current screen and need a connection to save.
+The demo uses fictional data, illustrative estimates, a small matching catalog and local storage. The interface also supports Bangladeshi Bangla. The demo can match common Bangla dish names and offers a sample transcript in each language. Demo editing and confirmation use the same screens and arithmetic as live data. Drafts stay in memory, so unsubmitted edits can be lost on restart. During a network outage live drafts can be edited on the current screen and need a connection to save.
 
 The calorie floor and upper bound are a development and pilot policy. Clinical and product review, local guidance and a device pilot are required before public release. A partly logged day gives limited coverage. Estimates and confidence labels cannot establish nutritional adequacy. No pilot or population impact has been measured.
 
@@ -23,18 +23,17 @@ AI features need an authorized provider key and current model availability. Two 
 - **Gemini defaults are unverified.** The default model (`gemini-3.5-flash-lite`) and the request shape follow Google's documentation and have not been called with a real key. Replies are requested in the prompt, not through a response schema, because support for schemas on the compatible endpoint is unclear, and every reply is validated afterwards. Gemini 2.5 models are being retired or rerouted from 1 December 2026, so keep model names current.
 - **Groq has no default vision model.** The one it offered, Llama 4 Scout, was retired from the free and developer plans in July 2026, and the suggested replacements were reported not to accept images. Photo and menu analysis stay unavailable on Groq until a vision model is set with `PLATEWISE_VISION_MODEL`, or another provider is chosen for vision.
 - **Groq defaults are unverified.** The default text model (`openai/gpt-oss-120b`) and speech model (`whisper-large-v3-turbo`) were taken from Groq's documentation and have not been called with a real key. Groq enforces response schemas less strictly than OpenAI by default. The backend validates every reply again, and `PLATEWISE_STRUCTURED_OUTPUT` can change the mode.
-- **Bangla is untested.** The flags stay off by default. Llama and Whisper models do not officially list Bengali, and no Bengali accuracy has been measured for either provider.
-- **The app does not yet read the finer capability flags.** The backend reports `live_vision`, `live_text` and `live_speech`, but the app still shows the photo option when only text and speech are configured. The photo estimate then fails with a clear message.
+- **Live Bangla accuracy is unmeasured.** The Bangla feature flags are off by default. Transcription and analysis quality depend on the selected models.
+- **Photo analysis stays visible when its provider is unconfigured.** The capture screen checks speech availability separately. It shows a clear error if a photo estimate is requested without a vision provider.
 - **The 150 kcal minimum for planned dishes is a pilot value.** Below it "Plan a dish" returns `BUDGET_TOO_SMALL` and the app shows a neutral note. The number has had no clinical or product review. Comparing and logging still work at any budget.
 - Text redaction covers common email, link, name-prefix and phone patterns and cannot identify every personal name. Photos and raw audio sent to a provider follow that provider's privacy controls. Users are asked to say only foods and portions.
 
 ## Bangla mode
 
-- **The translations have not been reviewed by a native speaker.** About 700 strings were translated in standard written Bangla, including health, safety and privacy wording. They need review before real people use the app. The English text is the key, so a missing translation shows English instead of failing.
-- **Only the interface follows the language switch.** Text typed by the person, AI replies from a deployment without Bangla analysis, restaurant and venue names, and the demo's English sample menus stay as they are. Weekly summary sentences from the server are translated by pattern, so a new sentence needs a new entry.
-- **The AI answers in Bangla only where the deployment turns Bangla analysis on.** Its Bangla quality, voice input in Bangla and Bangla menu photos have not been measured.
-- **The `unit` and `confidence` values stay in English in the data.** The app shows them translated.
-- A check opens every screen in Bangla at normal and doubled text size, and fails on English words, Latin digits or overflow. It does not check how the text reads or looks on a real device.
+- The language switch changes app labels and demo content. User-written text and live restaurant names retain their original wording. New server messages need catalogue entries to display in Bangla.
+- Live Bangla text and speech require their respective feature flags and a configured provider. Bangla recording is selected by default in Bangla mode when available. Live transcription accuracy still needs testing with local speakers and the selected model.
+- Text fields for quantities accept Bangla and Latin digits. The API continues to use numerical values and stable unit and confidence codes.
+- Widget checks cover the language switch, the Bangla demo transcript, and screen layout at normal and doubled text size.
 
 ## Accounts, data and cleanup
 

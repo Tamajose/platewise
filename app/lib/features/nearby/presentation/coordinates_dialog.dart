@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/widgets.dart';
 import '../domain/restaurant.dart';
+import '../../../core/domain/number_input.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// A dialog for typing a latitude and longitude. Pops with the [GeoPoint].
@@ -56,7 +57,7 @@ class _CoordinatesDialogState extends State<CoordinatesDialog> {
               ),
               decoration: InputDecoration(labelText: context.tr(field.$2)),
               validator: (value) {
-                final n = double.tryParse(value!.trim());
+                final n = double.tryParse(toAsciiDigits(value!.trim()));
                 return n == null || !n.isFinite || n.abs() > field.$3
                     ? context.tr('Enter –{p0} to {p1}.', {
                         'p0': field.$3,
@@ -82,8 +83,8 @@ class _CoordinatesDialogState extends State<CoordinatesDialog> {
           Navigator.pop(
             context,
             GeoPoint(
-              double.parse(latitude.text.trim()),
-              double.parse(longitude.text.trim()),
+              double.parse(toAsciiDigits(latitude.text.trim())),
+              double.parse(toAsciiDigits(longitude.text.trim())),
             ),
           );
         },

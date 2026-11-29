@@ -652,6 +652,45 @@ void main() {
   });
 
   group('decide screen planned-dish flow', () {
+    testWidgets('comparing is the starting job and planning is one tap away', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final rig = Rig(
+        overview: Overview(
+          profile: const Profile(height: 170, weight: 70, target: 2000),
+          targets: const [TargetSnapshot('2026-01-01', 2000)],
+          localDay: DateTime.utc(2026, 6, 1),
+        ),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...rig.overrides,
+            overviewProvider.overrideWith((ref) async => rig.overviews.value),
+            comparisonRepositoryProvider.overrideWithValue(FakeComparison()),
+          ],
+          child: MaterialApp(
+            theme: plateTheme(),
+            home: const Scaffold(body: DecideScreen()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Compare from a menu'), findsOneWidget);
+      expect(find.text('Compare meal photos'), findsOneWidget);
+      expect(find.text('Dish you plan to cook'), findsNothing);
+      await tester.tap(find.text('Plan a dish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dish you plan to cook'), findsOneWidget);
+      expect(find.text('Compare from a menu'), findsNothing);
+      await tester.tap(find.text('Compare options'));
+      await tester.pumpAndSettle();
+      expect(find.text('Compare from a menu'), findsOneWidget);
+    });
+
     testWidgets('shows a budgeted recommendation without a logging action', (
       tester,
     ) async {
@@ -679,6 +718,8 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plan a dish'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Dish you plan to cook'),

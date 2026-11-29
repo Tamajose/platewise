@@ -76,7 +76,8 @@ class _MenuDishDialogState extends State<MenuDishDialog> {
             decoration: InputDecoration(
               labelText: context.tr('Printed kcal (optional)'),
             ),
-            validator: (v) => v!.trim().isEmpty ? null : _check(v),
+            validator: (v) =>
+                v!.trim().isEmpty ? null : context.trError(_check(v)),
           ),
         ],
       ),

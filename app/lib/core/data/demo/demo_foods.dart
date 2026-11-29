@@ -63,11 +63,14 @@ abstract final class DemoFoods {
   /// Words in a description that select a food. The first matching entries win
   /// in list order, and a description can match several foods.
   static const catalog = [
-    (keys: ['biryani', 'biriyani'], food: biryani),
-    (keys: ['khichuri', 'khichdi'], food: khichuri),
-    (keys: ['tikka'], food: chicken),
-    (keys: ['egg', 'toast'], food: eggs),
-    (keys: ['rice'], food: rice),
-    (keys: ['dal', 'lentil'], food: dal),
+    (
+      keys: ['biryani', 'biriyani', 'বিরিয়ানি', 'বিরিয়ানি', 'বিরিয়ানী'],
+      food: biryani,
+    ),
+    (keys: ['khichuri', 'khichdi', 'খিচুড়ি', 'খিচুড়ি'], food: khichuri),
+    (keys: ['tikka', 'চিকেন টিক্কা', 'মুরগির টিক্কা'], food: chicken),
+    (keys: ['egg', 'toast', 'সেদ্ধ ডিম ও টোস্ট'], food: eggs),
+    (keys: ['rice', 'ভাত'], food: rice),
+    (keys: ['dal', 'lentil', 'ডাল'], food: dal),
   ];
 }

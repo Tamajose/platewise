@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/food_item.dart';
+import '../domain/meal.dart';
 import 'app_language.dart';
 import 'translate.dart';
 
@@ -16,8 +18,24 @@ extension L10nContext on BuildContext {
   String tr(String key, [Map<String, Object?> args = const {}]) =>
       translate(language, key, args);
 
+  /// Translates an optional validation message, keeping a successful result null.
+  String? trError(String? message) => message == null ? null : tr(message);
+
   /// A number with separators, in Bangla digits in Bangla mode.
   String number(num value) => formatNumber(language, value);
+
+  /// A display portion, leaving the stored quantity and unit code untouched.
+  String foodPortion(FoodItem item) {
+    if (language == AppLanguage.en) return item.portion;
+    final quantity = number(item.quantity);
+    if (item.unit == 'piece') return '$quantity${tr(item.unit)}';
+    return '$quantity ${tr(item.unit)}';
+  }
+
+  /// A display title with each food name translated separately when known.
+  String mealTitle(MealDraft draft) => draft.items.isEmpty
+      ? tr('Meal draft')
+      : draft.items.map((item) => tr(item.name)).join(' · ');
 
   /// A date format in the current language. Bangla month and day names need
   /// the locale data loaded at start-up, so English is used where it is not.

@@ -62,11 +62,7 @@ class DemoComparisonRepository implements ComparisonRepository {
             'Live photo estimation is unavailable in demo mode.',
           );
         }
-        successes.add((
-          key: option.key,
-          draft: _estimate(dish, option.language),
-          index: index,
-        ));
+        successes.add((key: option.key, draft: _estimate(dish), index: index));
       } on Object catch (error) {
         failures.add((
           key: option.key,
@@ -97,7 +93,7 @@ class DemoComparisonRepository implements ComparisonRepository {
     ], failures);
   }
 
-  MealDraft _estimate(MenuOption dish, String language) {
+  MealDraft _estimate(MenuOption dish) {
     if (dish.kcal case final int kcal) {
       return MealDraft(
         id: _generateId(),
@@ -121,7 +117,6 @@ class DemoComparisonRepository implements ComparisonRepository {
     }
     final result = analyzeDemoText(
       dish.name,
-      language,
       id: _generateId(),
       source: MealSource.menu,
     );

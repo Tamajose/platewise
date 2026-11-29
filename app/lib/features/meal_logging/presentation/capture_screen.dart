@@ -10,10 +10,12 @@ import '../../../core/presentation/session_state.dart';
 import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import 'capture_controller.dart';
+import 'voice_controller.dart';
 import 'voice_input.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// Where a meal starts: a photo, a typed description or a voice note.
+/// Where a meal starts: a photo, or a description that can be typed or
+/// dictated with the microphone at the end of the field.
 class CaptureScreen extends ConsumerStatefulWidget {
   const CaptureScreen({super.key});
 
@@ -56,8 +58,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       if (description.text != next) description.text = next;
     });
     final state = ref.watch(captureControllerProvider);
+    final voice = ref.watch(voiceControllerProvider);
     final demo = ref.watch(sessionRepositoryProvider).isDemo;
     final capabilities = ref.watch(capabilitiesProvider).value;
+    final banglaEstimateUnavailable =
+        !demo &&
+        !state.isPhoto &&
+        state.language == 'bn' &&
+        capabilities?.banglaText == false;
     return Standalone(
       title: context.tr('Log meal'),
       body: PageScroll(
@@ -75,8 +83,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             children: [
               for (final option in [
                 (CaptureMethod.photo, 'Photo', Icons.photo_camera_outlined),
-                (CaptureMethod.text, 'Text', Icons.edit_outlined),
-                (CaptureMethod.voice, 'Voice', Icons.mic_none_rounded),
+                (CaptureMethod.text, 'Describe', Icons.edit_outlined),
               ])
                 ChoiceChip(
                   label: Text(context.tr(option.$2)),
@@ -153,15 +160,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                     : () => openReview(controller.sampleReview()!),
               ),
             ],
-          ] else if (state.method == CaptureMethod.voice)
-            VoiceInput(
-              transcript: description,
-              useTyped: () => controller.selectMethod(CaptureMethod.text),
-            )
-          else ...[
+          ] else ...[
             TextField(
               controller: description,
               enabled: !state.busy,
+              // Read-only, not disabled, so the microphone stays tappable.
+              readOnly: voice.listening || voice.busy,
               onChanged: controller.setDescription,
               minLines: 3,
               maxLines: 6,
@@ -173,11 +177,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                 hintText: context.tr(
                   'Example: 1 cup of rice and 1 bowl of dal',
                 ),
+                suffixIcon: const DictationButton(),
               ),
             ),
+            const DictationStatus(),
             if (capabilities?.banglaText ?? false)
               DropdownButtonFormField<String>(
                 key: ValueKey(state.language),
+                isExpanded: true,
                 initialValue: state.language,
                 decoration: InputDecoration(
                   labelText: context.tr('Input language'),
@@ -210,11 +217,19 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             ErrorState(state.error!),
             const SizedBox(height: 9),
           ],
+          if (banglaEstimateUnavailable)
+            DisclaimerNotice(
+              text: context.tr(
+                'Bangla estimates are unavailable here. You can still enter the foods manually.',
+              ),
+            ),
           PrimaryButton(
             context.tr('Estimate meal'),
             icon: Icons.auto_awesome_outlined,
             busy: state.busy,
-            onPressed: state.canEstimate ? estimate : null,
+            onPressed: state.canEstimate && !banglaEstimateUnavailable
+                ? estimate
+                : null,
           ),
           const SizedBox(height: 9),
           SecondaryButton(

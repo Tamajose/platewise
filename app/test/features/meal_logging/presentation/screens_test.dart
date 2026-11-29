@@ -91,7 +91,7 @@ void main() {
       );
       expect(estimateButton().onPressed, isNull);
 
-      await tapText(tester, 'Text');
+      await tapText(tester, 'Describe');
       await tester.enterText(field('Describe the meal'), 'rice');
       await tester.pump();
       expect(estimateButton().onPressed, isNotNull);
@@ -108,7 +108,7 @@ void main() {
     ) async {
       final rig = Rig();
       await open(tester, rig);
-      await tapText(tester, 'Text');
+      await tapText(tester, 'Describe');
       await tester.enterText(field('Describe the meal'), 'rice');
       await tester.pump();
       await tapText(tester, 'Estimate meal');
@@ -124,7 +124,7 @@ void main() {
       final rig = Rig();
       rig.meals.analyzeError = const Failure('The AI is busy.');
       await open(tester, rig);
-      await tapText(tester, 'Text');
+      await tapText(tester, 'Describe');
       await tester.enterText(field('Describe the meal'), 'rice');
       await tester.pump();
       await tapText(tester, 'Estimate meal');
@@ -214,10 +214,15 @@ void main() {
       tester,
     ) async {
       final rig = Rig(
-        caps: (liveAi: true, banglaText: true, banglaSpeech: false),
+        caps: (
+          liveAi: true,
+          liveSpeech: false,
+          banglaText: true,
+          banglaSpeech: false,
+        ),
       );
       await open(tester, rig);
-      await tapText(tester, 'Text');
+      await tapText(tester, 'Describe');
       expect(find.text('Input language'), findsOneWidget);
     });
 
@@ -225,7 +230,7 @@ void main() {
       tester,
     ) async {
       await open(tester, Rig());
-      await tapText(tester, 'Text');
+      await tapText(tester, 'Describe');
       expect(find.text('Input language'), findsNothing);
     });
 
@@ -240,62 +245,96 @@ void main() {
     });
   });
 
-  group('voice tab', () {
+  group('dictation', () {
     testWidgets('demo mode fills a sample transcript', (tester) async {
       await open(tester, Rig(demo: true));
-      await tapText(tester, 'Voice');
-      await tapText(tester, 'Use sample transcript');
-      expect(find.text('One cup of rice and a bowl of dal'), findsOneWidget);
+      await tapText(tester, 'Describe');
+      await tester.tap(find.byTooltip('Use sample transcript'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(field('Describe the meal')).controller!.text,
+        'One cup of rice and a bowl of dal',
+      );
     });
 
     testWidgets('records and transcribes when live speech is available', (
       tester,
     ) async {
       final rig = Rig(
-        caps: (liveAi: true, banglaText: false, banglaSpeech: true),
+        caps: (
+          liveAi: true,
+          liveSpeech: true,
+          banglaText: false,
+          banglaSpeech: true,
+        ),
       );
       rig.transcriber.text = 'two eggs';
       await open(tester, rig);
-      await tapText(tester, 'Voice');
+      await tapText(tester, 'Describe');
       // A real microphone takes many frames to start, so draw frames while
       // it does. A recorder released between frames would be disposed here.
-      await tester.tap(find.text('Record voice note'));
+      await tester.tap(find.byTooltip('Dictate with your voice'));
       await tester.pumpAndSettle(const Duration(milliseconds: 10));
       expect(rig.recorder.disposed, isFalse);
-      expect(find.text('Stop and transcribe'), findsOneWidget);
+      expect(find.byTooltip('Stop and transcribe'), findsOneWidget);
       expect(find.textContaining('Recording ·'), findsOneWidget);
-      await tester.tap(find.text('Stop and transcribe'));
+      await tester.tap(find.byTooltip('Stop and transcribe'));
       await tester.pumpAndSettle(const Duration(milliseconds: 10));
       expect(rig.recorder.disposed, isFalse);
-      expect(find.text('two eggs'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(field('Describe the meal')).controller!.text,
+        'two eggs',
+      );
       expect(rig.recorder.events, ['start', 'stop']);
       // One recorder served the whole recording.
       expect(rig.recorderCreations, 1);
     });
 
-    testWidgets('without live speech outside demo it asks for typing', (
+    testWidgets('without live speech outside demo the microphone is off', (
       tester,
     ) async {
-      await open(tester, Rig());
-      await tapText(tester, 'Voice');
+      await open(
+        tester,
+        Rig(
+          caps: (
+            liveAi: true,
+            liveSpeech: false,
+            banglaText: true,
+            banglaSpeech: false,
+          ),
+        ),
+      );
+      await tapText(tester, 'Describe');
       expect(
-        find.textContaining('Live transcription is unavailable'),
+        find.byTooltip(
+          'Live transcription is unavailable. Type the description to continue.',
+        ),
         findsOneWidget,
       );
+      final mic = find.widgetWithIcon(IconButton, Icons.mic_off_outlined);
+      expect(tester.widget<IconButton>(mic).onPressed, isNull);
     });
 
-    testWidgets('switching to typed entry keeps the transcript', (
+    testWidgets('dictated words can be corrected like typed ones', (
       tester,
     ) async {
       await open(tester, Rig(demo: true));
-      await tapText(tester, 'Voice');
-      await tapText(tester, 'Use sample transcript');
-      await tapText(tester, 'Switch to typed entry');
-      expect(field('Describe the meal'), findsOneWidget);
+      await tapText(tester, 'Describe');
+      await tester.tap(find.byTooltip('Use sample transcript'));
+      await tester.pumpAndSettle();
+      await tester.enterText(field('Describe the meal'), 'Two eggs');
+      await tester.pump();
       expect(
         tester.widget<TextField>(field('Describe the meal')).controller!.text,
-        'One cup of rice and a bowl of dal',
+        'Two eggs',
       );
+      expect(find.text('Estimate meal'), findsOneWidget);
+    });
+
+    testWidgets('there is no separate voice option any more', (tester) async {
+      await open(tester, Rig(demo: true));
+      expect(find.text('Voice'), findsNothing);
+      expect(find.text('Describe'), findsOneWidget);
     });
   });
 

@@ -16,7 +16,7 @@ class LanguageToggle extends ConsumerWidget {
       showSelectedIcon: false,
       segments: [
         for (final language in AppLanguage.values)
-          ButtonSegment(value: language, label: Text(language.nativeName)),
+          ButtonSegment(value: language, label: _nativeLabel(language)),
       ],
       selected: {current},
       onSelectionChanged: (choice) =>
@@ -25,8 +25,7 @@ class LanguageToggle extends ConsumerWidget {
   }
 }
 
-/// An icon button for app bars that switches to the other language. Its
-/// tooltip names that language.
+/// An app bar shortcut labelled in the language it switches to.
 class LanguageSwitchButton extends ConsumerWidget {
   const LanguageSwitchButton({super.key});
 
@@ -34,12 +33,24 @@ class LanguageSwitchButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(appLanguageProvider);
     final other = current == AppLanguage.en ? AppLanguage.bn : AppLanguage.en;
-    return IconButton(
-      onPressed: () => ref.read(appLanguageProvider.notifier).set(other),
-      tooltip: context.tr(
+    return Tooltip(
+      message: context.tr(
         other == AppLanguage.bn ? 'Switch to Bangla' : 'Switch to English',
       ),
-      icon: const Icon(Icons.translate_rounded),
+      child: TextButton(
+        onPressed: () => ref.read(appLanguageProvider.notifier).set(other),
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        child: _nativeLabel(other),
+      ),
     );
   }
 }
+
+Text _nativeLabel(AppLanguage language) => Text(
+  language.nativeName,
+  style: language == AppLanguage.bn
+      ? const TextStyle(fontFamily: 'NotoSansBengali')
+      : null,
+);

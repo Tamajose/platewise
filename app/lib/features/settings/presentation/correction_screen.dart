@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/settings_rules.dart';
 import 'settings_controller.dart';
+import '../../../core/domain/number_input.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// Submit a known portion and calorie range for review.
@@ -92,7 +93,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                 decoration: InputDecoration(labelText: context.tr(field.$2)),
                 keyboardType: TextInputType.number,
                 validator: (v) {
-                  final n = int.tryParse((v ?? '').trim());
+                  final n = int.tryParse(toAsciiDigits((v ?? '').trim()));
                   return n == null || n < field.$3 || n > field.$4
                       ? context.tr('Enter {p0}–{p1}.', {
                           'p0': field.$3,

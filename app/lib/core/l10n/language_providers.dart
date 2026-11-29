@@ -9,6 +9,9 @@ const _key = 'platewise.language';
 /// the choice is remembered on this device. It also decides which language the
 /// AI is asked to answer in.
 class AppLanguageController extends Notifier<AppLanguage> {
+  bool _hasUserChoice = false;
+  Future<void> _pendingSave = Future<void>.value();
+
   @override
   AppLanguage build() {
     _load();
@@ -18,19 +21,25 @@ class AppLanguageController extends Notifier<AppLanguage> {
   Future<void> _load() async {
     try {
       final saved = await SharedPreferencesAsync().getString(_key);
-      if (saved != null && ref.mounted) state = AppLanguage.fromCode(saved);
+      if (saved != null && ref.mounted && !_hasUserChoice) {
+        state = AppLanguage.fromCode(saved);
+      }
     } on Object {
       /* English stays. */
     }
   }
 
-  Future<void> set(AppLanguage language) async {
+  Future<void> set(AppLanguage language) {
+    _hasUserChoice = true;
     state = language;
-    try {
-      await SharedPreferencesAsync().setString(_key, language.code);
-    } on Object {
-      /* The choice still holds until the app closes. */
-    }
+    _pendingSave = _pendingSave.then((_) async {
+      try {
+        await SharedPreferencesAsync().setString(_key, language.code);
+      } on Object {
+        /* The choice still holds until the app closes. */
+      }
+    });
+    return _pendingSave;
   }
 }
 

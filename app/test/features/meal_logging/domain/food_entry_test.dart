@@ -63,6 +63,21 @@ void main() {
       expect(food.provenance, 'manual');
     });
 
+    test('reads Bangla digits in a portion and calorie range', () {
+      final food = build(
+        name: 'ডাল',
+        quantity: '১.৫',
+        low: '১৪০',
+        high: '২২০',
+      ).item!;
+      expect(food.name, 'ডাল');
+      expect(food.quantity, 1.5);
+      expect(food.range.low, 140);
+      expect(food.range.high, 220);
+      expect(parseQuantity('০.০০০৪'), isNull);
+      expect(parseCalories('৬০০১'), isNull);
+    });
+
     test('a food measured in grams records the grams', () {
       final food = build(unit: 'g', quantity: '150').item!;
       expect(food.grams, 150);
