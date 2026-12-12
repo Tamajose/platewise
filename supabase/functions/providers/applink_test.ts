@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { ApiError } from "../domain/contracts.ts";
-import { createPhoneProvider, createSubscriptionProvider } from "./applink.ts";
+import { createPhoneProvider, createSmsProvider, createSubscriptionProvider } from "./applink.ts";
 
 const environment = (values: Record<string, string | undefined>) => (name: string) => values[name];
 
@@ -127,5 +127,57 @@ Deno.test("an unconfigured subscription provider refuses locally", async () => {
     () => subscriptions.unregister("tel:8801416177301"),
     (error: unknown) =>
       error instanceof ApiError && error.code === "SUBSCRIPTION_UNAVAILABLE" && error.status === 503,
+  );
+});
+
+Deno.test("an SMS goes out from the provisioned shortcode and needs every destination to succeed", async () => {
+  const { calls, network } = recorder({
+    statusCode: "S1000",
+    requestId: "req-9",
+    destinationResponses: [{ address: "tel:8801416177301", statusCode: "S1000" }],
+  });
+  const sms = createSmsProvider(environment({ ...config, APPLINK_SMS_SOURCE: "77000" }), network);
+  assert.equal(sms.available(), true);
+  assert.deepEqual(await sms.send("8801416177301", "Hello"), { requestId: "req-9" });
+  assert.equal(calls[0].url, "https://api.applink.com.bd/sms/send");
+  assert.deepEqual(calls[0].body, {
+    applicationId: "APP_000001",
+    password: "local-test-value",
+    version: "1.0",
+    message: "Hello",
+    destinationAddresses: ["tel:8801416177301"],
+    sourceAddress: "77000",
+    deliveryStatusRequest: "0",
+  });
+});
+
+Deno.test("an SMS without a sender alias uses the application's default sender", async () => {
+  const { calls, network } = recorder({
+    statusCode: "S1000",
+    requestId: "req-1",
+    destinationResponses: [{ address: "tel:8801416177301", statusCode: "S1000" }],
+  });
+  const sms = createSmsProvider(environment(config), network);
+  assert.equal(sms.available(), true);
+  await sms.send("8801416177301", "Hello");
+  assert.equal("sourceAddress" in calls[0].body, false);
+});
+
+Deno.test("an SMS is unavailable without Applink credentials", async () => {
+  const sms = createSmsProvider(environment({}));
+  assert.equal(sms.available(), false);
+  await assert.rejects(() => sms.send("8801416177301", "Hello"), { code: "SMS_UNAVAILABLE" });
+});
+
+Deno.test("an SMS refused for its destination is an error even when the request succeeded", async () => {
+  const { network } = recorder({
+    statusCode: "S1000",
+    requestId: "req-9",
+    destinationResponses: [{ address: "tel:8801416177301", statusCode: "E1343" }],
+  });
+  const sms = createSmsProvider(environment({ ...config, APPLINK_SMS_SOURCE: "77000" }), network);
+  await assert.rejects(
+    () => sms.send("8801416177301", "Hello"),
+    (error: unknown) => error instanceof ApiError && error.code === "E1343",
   );
 });

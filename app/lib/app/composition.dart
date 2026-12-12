@@ -31,6 +31,8 @@ import '../features/onboarding/data/onboarding_providers.dart';
 import '../features/onboarding/data/onboarding_repositories.dart';
 import '../features/settings/data/settings_providers.dart';
 import '../features/settings/data/settings_repositories.dart';
+import '../features/sms/data/sms_providers.dart';
+import '../features/sms/data/sms_repositories.dart';
 import '../features/today/data/today_providers.dart';
 import '../features/water/data/water_providers.dart';
 import '../features/weekly/data/weekly_providers.dart';
@@ -109,6 +111,7 @@ Future<List<Override>> composeOverrides(
       settingsRepositoryProvider.overrideWithValue(
         DemoSettingsRepository(store),
       ),
+      smsRepositoryProvider.overrideWithValue(const DemoSmsRepository()),
       onboardingRepositoryProvider.overrideWithValue(
         DemoOnboardingRepository(store),
       ),
@@ -182,6 +185,7 @@ Future<List<Override>> composeOverrides(
         signOutLocally: () => client.auth.signOut(scope: SignOutScope.local),
       ),
     ),
+    smsRepositoryProvider.overrideWithValue(LiveSmsRepository(api)),
     onboardingRepositoryProvider.overrideWithValue(
       const LiveOnboardingRepository(),
     ),

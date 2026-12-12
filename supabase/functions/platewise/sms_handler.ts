@@ -11,6 +11,8 @@ export type SmsServices = {
   appId?: () => string | undefined;
   /** Opts a subscriber out. Runs after the acknowledgement, never before it. */
   unregister?: (subscriberId: string) => Promise<{ subscriptionStatus: string }>;
+  /** Switches the person's text messages off here. Runs with the opt-out, after the acknowledgement. */
+  switchOff?: (subscriberId: string) => Promise<void>;
   /** Runs work after the response. Defaults to EdgeRuntime.waitUntil when present. */
   schedule?: (work: Promise<unknown>) => void;
 };
@@ -63,6 +65,12 @@ export function createSmsHandler(services: SmsServices) {
       if (!message) return acknowledged();
       const expectedApp = services.appId?.();
       if (expectedApp && message.applicationId !== expectedApp) return acknowledged();
+      if (isOptOut(message.message) && services.switchOff) {
+        const off = services.switchOff(message.sourceAddress).catch(() => {
+          console.error("sms_switch_off_failed", id);
+        });
+        (services.schedule ?? background)(off);
+      }
       if (isOptOut(message.message) && services.unregister) {
         const work = services.unregister(message.sourceAddress).then(
           (result) => {

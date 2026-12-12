@@ -7,7 +7,7 @@ import { compare } from "./compare.ts";
 import { nearby } from "./nearby.ts";
 import { erase } from "./privacy.ts";
 import { run } from "./actions.ts";
-import { createPhoneProvider } from "../providers/applink.ts";
+import { createPhoneProvider, createSmsProvider, createSubscriptionProvider } from "../providers/applink.ts";
 import { createAiProviders } from "../providers/registry.ts";
 
 /** Services with no AI configured, which printed-calorie options never need. */
@@ -15,6 +15,8 @@ const services: Services = {
   ai: createAiProviders(() => undefined),
   flags: { banglaText: false, banglaSpeech: false },
   phone: createPhoneProvider(() => undefined),
+  sms: createSmsProvider(() => undefined),
+  subscriptions: createSubscriptionProvider(() => undefined),
 };
 const range = (calorie_low: number, calorie_high: number) => ({ calorie_low, calorie_high });
 

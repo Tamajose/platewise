@@ -26,6 +26,17 @@ class SupabaseAuthSession implements AuthSession {
   @override
   Future<void> ensureSession() async {
     try {
+      if (client.auth.currentSession != null) {
+        // A saved token can outlive its account (deleted user, reset
+        // project), so ask the server before trusting it.
+        try {
+          await client.auth.getUser().timeout(const Duration(seconds: 8));
+        } on AuthException {
+          await client.auth.signOut(scope: SignOutScope.local);
+        } on Object {
+          // Offline or slow: keep the saved session and let calls retry.
+        }
+      }
       if (client.auth.currentSession == null) {
         await client.auth.signInAnonymously().timeout(
           const Duration(seconds: 12),
