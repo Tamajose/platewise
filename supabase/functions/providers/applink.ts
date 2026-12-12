@@ -1,5 +1,5 @@
 import { ApiError } from "../domain/contracts.ts";
-import type { PhoneProvider, SubscriptionProvider } from "../domain/ports.ts";
+import type { PhoneProvider, SmsProvider, SubscriptionProvider } from "../domain/ports.ts";
 
 type Get = (name: string) => string | undefined;
 
@@ -60,13 +60,19 @@ async function post(
       body: JSON.stringify({ applicationId: config.appId, password: config.password, ...body }),
       signal: AbortSignal.timeout(timeout),
     });
-  } catch {
+  } catch (error) {
+    // Only the error's name is logged: no address, body or credential.
+    console.error("applink_unreachable", path, error instanceof Error ? error.name : "unknown");
     throw new ApiError("APPLINK_UNAVAILABLE", "Applink could not be reached. Try again.", 502, true);
   }
   let reply: Reply;
+  let text = "";
   try {
-    reply = JSON.parse(await response.text()) as Reply;
+    text = await response.text();
+    reply = JSON.parse(text) as Reply;
   } catch {
+    // The start of the carrier's own reply says what went wrong. Our request is never logged.
+    console.error("applink_unreadable", path, response.status, text.slice(0, 120).replace(/\s+/g, " "));
     if (response.status === 403) {
       throw new ApiError(
         "APPLINK_UNAVAILABLE",
@@ -78,6 +84,7 @@ async function post(
   }
   const code = typeof reply.statusCode === "string" ? reply.statusCode : "";
   if (code !== "S1000") {
+    console.error("applink_refused", path, code, stringField(reply, "statusDetail").slice(0, 120));
     const detail = stringField(reply, "statusDetail").slice(0, 200) ||
       "Applink request failed. Try again.";
     throw new ApiError(code || "APPLINK_UNAVAILABLE", detail, statusFor(code), transient(code));
@@ -158,6 +165,57 @@ export function createSubscriptionProvider(
         timeout,
       );
       return { subscriptionStatus: stringField(reply, "subscriptionStatus") };
+    },
+  };
+}
+
+/**
+ * Text messages through Applink's SMS service. `APPLINK_SMS_SOURCE` is the
+ * provisioned sender alias the messages come from. It is optional: left out,
+ * the platform uses the application's default sender. A send is accepted only
+ * when the whole request and the one destination both answer S1000.
+ */
+export function createSmsProvider(
+  get: Get,
+  network: typeof fetch = fetch,
+  timeout = timeoutMs,
+): SmsProvider {
+  const config = readConfig(get);
+  const source = get("APPLINK_SMS_SOURCE")?.trim();
+  const unavailable = () =>
+    Promise.reject(new ApiError("SMS_UNAVAILABLE", "Text messages are unavailable here.", 503));
+  return {
+    available: () => config !== null,
+    async send(subscriberId, message) {
+      if (!config) return unavailable();
+      const reply = await post(
+        config,
+        "/sms/send",
+        {
+          version: "1.0",
+          message,
+          destinationAddresses: [subscriberAddress(subscriberId)],
+          ...(source ? { sourceAddress: source } : {}),
+          deliveryStatusRequest: "0",
+        },
+        network,
+        timeout,
+      );
+      const destinations = Array.isArray(reply.destinationResponses) ? reply.destinationResponses : [];
+      const failed = destinations.find((entry) =>
+        typeof entry !== "object" || entry === null ||
+        (entry as Record<string, unknown>).statusCode !== "S1000"
+      ) as Record<string, unknown> | undefined;
+      if (destinations.length === 0 || failed) {
+        const code = typeof failed?.statusCode === "string" ? failed.statusCode : "APPLINK_UNAVAILABLE";
+        throw new ApiError(
+          code,
+          "The message was not accepted for delivery.",
+          statusFor(code),
+          transient(code),
+        );
+      }
+      return { requestId: stringField(reply, "requestId") };
     },
   };
 }

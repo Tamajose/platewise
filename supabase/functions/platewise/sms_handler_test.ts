@@ -107,3 +107,26 @@ Deno.test("a different application never unregisters", async () => {
   await handler(post({ ...inbound("STOP"), applicationId: "APP_999999" }));
   assert.deepEqual(calls, []);
 });
+
+Deno.test("an opt-out also switches the text messages off here", async () => {
+  const off: string[] = [];
+  const work: Promise<unknown>[] = [];
+  const response = await createSmsHandler({
+    ...services,
+    switchOff: (id) => {
+      off.push(id);
+      return Promise.resolve();
+    },
+    schedule: (promise) => work.push(promise),
+  })(
+    post({
+      applicationId: "APP_000001",
+      requestId: "r9",
+      sourceAddress: "tel:8801712345678",
+      message: "STOP",
+    }),
+  );
+  assert.equal(response.status, 200);
+  await Promise.all(work);
+  assert.deepEqual(off, ["tel:8801712345678"]);
+});
