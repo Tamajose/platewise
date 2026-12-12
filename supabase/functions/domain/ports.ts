@@ -83,11 +83,21 @@ export interface SubscriptionProvider {
   unregister(subscriberId: string): Promise<{ subscriptionStatus: string }>;
 }
 
+/** Sends one text message to a subscriber through the carrier's SMS service. */
+export interface SmsProvider {
+  /** Whether the application credentials and the sender address are configured. */
+  available(): boolean;
+  /** Sends [message] and returns the carrier's request id, which delivery reports carry. */
+  send(subscriberId: string, message: string): Promise<{ requestId: string }>;
+}
+
 /** What the application receives from the composition root. */
 export interface Services {
   readonly ai: AiProviders;
   readonly flags: Flags;
   readonly phone: PhoneProvider;
+  readonly sms: SmsProvider;
+  readonly subscriptions: SubscriptionProvider;
 }
 
 /** Menu rows from a seeded dataset of fictional venues. */

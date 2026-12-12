@@ -45,6 +45,19 @@ Copy app/config/live.example.json to app/config/live.local.json to use flutter r
 1. Pick the Supabase project and region and enable anonymous sign-in. Set abuse controls suitable for the audience. Configure verified-email linking, custom SMTP, the Auth site URL and approved redirect origins. Verify with a dedicated test account. If the confirmation link opens a browser, return to PlateWise and check verification before setting a password.
 2. Link the CLI to your project and run supabase db push for versioned migrations. Apply supabase/seed.sql to a pilot project when you want fictional venues.
 3. Subscription messages: if you use Banglalink's Subscription service, apply the migration `20261127090000_subscription_events.sql`, set `SUBSCRIPTION_NOTIFY_TOKEN` to a long random value, and deploy with `supabase functions deploy subscription-notify --no-verify-jwt`. Enter `https://<project-ref>.supabase.co/functions/v1/subscription-notify?token=<the value>` as the notification URL in the Applink portal. Without the token the function answers 503.
+3. Text messages: apply `20261201090000_sms_notifications.sql`. Set `APPLINK_APP_ID`, `APPLINK_PASSWORD`, `APPLINK_SMS_SOURCE` (optional: a sender alias provisioned for sending; leave it out to use the application's default sender) and, if you use a relay, `APPLINK_BASE_URL` and `APPLINK_RELAY_TOKEN`. Deploy `supabase functions deploy sms-dispatch --no-verify-jwt`, and redeploy `platewise` and `sms-receive`. Schedule `sms-dispatch` every 5 minutes with the same secret header as the cleanup job. In the SQL editor, with `pg_cron` and `pg_net` enabled and your cleanup secret stored in Vault:
+
+   ```sql
+   select cron.schedule('platewise-sms-dispatch', '*/5 * * * *', $$
+     select net.http_post(
+       url := 'https://<project-ref>.supabase.co/functions/v1/sms-dispatch',
+       headers := jsonb_build_object('Content-Type', 'application/json',
+         'x-platewise-cleanup', (select decrypted_secret from vault.decrypted_secrets where name = 'platewise_cleanup_secret')),
+       body := '{}'::jsonb);
+   $$);
+   ```
+
+   Summary time, water time, window and daily cap come from `SMS_SUMMARY_TIME` (default 23:30), `SMS_WATER_TIME` (default 18:30), `SMS_WINDOW_MINUTES` (default 30) and `SMS_DAILY_LIMIT` (default 500). For testing, set the times a few minutes ahead, or send one person's message now with a POST to the function and the cleanup secret header: `{"kind":"summary","user":"<user id>","force":true}`. A forced send ignores the clock, the water level and earlier sends, and needs one user.
 3. Set provider values through the dashboard or supabase secrets set --env-file with a private file. Estimate external spend, set the provider limits, and review supported models, retention and competition eligibility. Deploy with supabase functions deploy platewise --no-verify-jwt. This matches the config that leaves JWT validation to the handler's Auth call.
 4. Verify user A/B isolation, invalid JWT, missing model fallback, hosted media deletion, email verification and upgrade in the pilot. Enable the cleanup scheduler using an HTTPS POST to the Edge endpoint and the x-platewise-cleanup secret header. Use a vault-backed secret and check the job's response. An hourly run bounds abandoned-photo retention under normal operation.
 5. Set live publishable defines when building the app. Production clients use HTTPS. Review approved data retention, storage backups and legal notices before inviting users.

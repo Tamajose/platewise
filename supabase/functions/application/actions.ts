@@ -34,6 +34,7 @@ import {
 import { audioRequest } from "./audio.ts";
 import { compare } from "./compare.ts";
 import { nearby } from "./nearby.ts";
+import { changeSettings, removePhone, requestCode, smsActions, smsStatus, verifyCode } from "./sms.ts";
 import { assertAvailable, cleanup, erase } from "./privacy.ts";
 
 export { audioRequest, cleanup };
@@ -55,6 +56,7 @@ export const actions = {
   delete_account: z.strictObject({}),
   nearby: nearbyInput,
   extract_menu: z.strictObject({ image_storage_path: photoPath }),
+  ...smsActions,
 };
 export type ActionName = keyof typeof actions;
 
@@ -179,6 +181,16 @@ export async function run<A extends ActionName>(
       const image = await privateImage(session, p.image_storage_path);
       return await cached(session, ai, "vision", action, image.bytes, () => ai.extractMenu(image));
     }
+    case "sms_status":
+      return await smsStatus(session, services);
+    case "phone_request_code":
+      return await requestCode(session, services, input as z.infer<typeof actions.phone_request_code>);
+    case "phone_verify_code":
+      return await verifyCode(session, services, input as z.infer<typeof actions.phone_verify_code>);
+    case "sms_settings":
+      return await changeSettings(session, services, input as z.infer<typeof actions.sms_settings>);
+    case "phone_remove":
+      return await removePhone(session, services);
     case "confirm_meal":
     case "edit_meal": {
       const p = input as z.infer<typeof actions.confirm_meal>;

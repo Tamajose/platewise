@@ -31,6 +31,11 @@ Photos are private owner-scoped objects. The object key is <user UUID>/<random U
 | weekly | Empty object | Seven dated rows, coverage, target overlap, averages and nullable nutrients |
 | weekly_summary | Empty object | insufficient or generated, with server-approved sentences |
 | export_stats | days (whole number, 7–365) | The dashboard shape over the chosen days, plus requested_days, days and available_days. The window never starts before the first meal or water record and is never under 7 days |
+| sms_status | none | Whether phone verification and sending are available, whether a phone is verified, its last three digits, the two opt-ins and whether a code is waiting. Never the full number |
+| phone_request_code | phone (Banglalink mobile number), consent (must be true) | Sends a verification code and returns `expires_in_seconds`. At most 5 requests a day and one a minute. The carrier's reference stays on the server |
+| phone_verify_code | code (4–8 digits) | Verifies the code and stores the phone with both opt-ins off, then returns the status. Five wrong codes end the attempt. Errors: CODE_INVALID, CODE_EXPIRED, CODE_ATTEMPTS, PHONE_IN_USE |
+| sms_settings | daily_summary and/or water_reminder (booleans) | Switches each text message on or off, then returns the status. Needs a verified phone (PHONE_REQUIRED) |
+| phone_remove | none | Opts the phone out of the carrier's subscription, forgets it and turns both messages off |
 | estimate_energy | age (19–78), eligible=true, plus_5 or minus_161, low/some/regular activity | Resting energy, activity factor, total and eligibility to apply under pilot bounds |
 | correction_consent | enabled | Consent status. Withdrawal clears pending contributions |
 | share_correction | id, curated food_key, grams, calorie_low, calorie_high | Queued submission confirmation |
