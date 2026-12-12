@@ -192,6 +192,12 @@ class MeScreen extends ConsumerWidget {
                   onTap: () => context.push(Routes.export),
                 ),
                 _Link(
+                  icon: Icons.sms_outlined,
+                  title: context.tr('Text messages'),
+                  detail: context.tr('Daily summary and water reminders'),
+                  onTap: () => context.push(Routes.sms),
+                ),
+                _Link(
                   icon: Icons.shield_outlined,
                   title: context.tr('Settings and privacy'),
                   detail: context.tr('Account, language, data and deletion'),

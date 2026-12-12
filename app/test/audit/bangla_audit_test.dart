@@ -30,6 +30,7 @@ const screens = {
   'settings': '/settings',
   'export': '/export',
   'energy estimate': '/energy',
+  'text messages': '/sms',
   'credits': '/credits',
   'correction': '/correction',
   'account': '/account',
