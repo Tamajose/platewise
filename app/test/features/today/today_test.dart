@@ -115,16 +115,15 @@ void main() {
       return (rig, today);
     }
 
-    testWidgets('logging a meal is the main action, comparing the second', (
+    testWidgets('Today leaves logging to the bar and comparing to Decide', (
       tester,
     ) async {
       await show(tester, overview());
-      expect(find.widgetWithText(FilledButton, 'Log meal'), findsOneWidget);
-      expect(
-        find.widgetWithText(OutlinedButton, 'Compare meals'),
-        findsOneWidget,
-      );
-      expect(find.widgetWithText(FilledButton, 'Compare meals'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Log meal'), findsNothing);
+      expect(find.text('Compare meals'), findsNothing);
+      final bar = find.byType(NavigationBar);
+      expect(find.descendant(of: bar, matching: find.text('Log')), findsOne);
+      expect(find.descendant(of: bar, matching: find.text('Decide')), findsOne);
     });
 
     testWidgets('opens on Today with the summary and no meals', (tester) async {
@@ -132,7 +131,8 @@ void main() {
       expect(find.text('Today'), findsWidgets);
       expect(find.text('Monday, June 1'), findsOneWidget);
       expect(find.text('No meals logged yet'), findsOneWidget);
-      expect(find.text('2,000'), findsOneWidget);
+      // Remaining and target are both 2,000 when nothing is logged.
+      expect(find.text('2,000'), findsNWidgets(2));
       expect(find.text('kcal remaining'), findsOneWidget);
     });
 
@@ -140,7 +140,9 @@ void main() {
       await show(tester, overview(meals: [meal('a'), meal('b', hour: 9)]));
       expect(find.text('Steamed rice'), findsNWidgets(2));
       expect(find.text('1,600'), findsOneWidget);
-      expect(find.text('400 logged · 2,000 target'), findsOneWidget);
+      expect(find.text('Eaten'), findsOneWidget);
+      expect(find.text('400'), findsOneWidget);
+      expect(find.text('Target'), findsOneWidget);
     });
 
     testWidgets('a profile without a target asks for one', (tester) async {
@@ -204,19 +206,26 @@ void main() {
       expect(rig.overviews.reads, greaterThan(before));
     });
 
-    testWidgets('Log meal opens capture and the bar moves between screens', (
-      tester,
-    ) async {
+    testWidgets('Log opens capture, the bar moves between tabs, Progress opens '
+        'from Today', (tester) async {
       await show(tester, overview());
-      await tester.tap(find.text('Log meal'));
+      final bar = find.byType(NavigationBar);
+      Finder tab(String label) =>
+          find.descendant(of: bar, matching: find.text(label));
+      await tester.tap(tab('Log'));
       await tester.pumpAndSettle();
       expect(find.text('What did you eat?'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Nearby'));
+      await tester.tap(tab('Nearby'));
       await tester.pumpAndSettle();
       expect(find.text('Choose a search area'), findsOneWidget);
-      await tester.tap(find.text('Progress'));
+      await tester.tap(tab('You'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit profile and goals'), findsOneWidget);
+      await tester.tap(tab('Today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('This week'));
       await tester.pumpAndSettle();
       expect(find.text('Intake and target'), findsOneWidget);
     });
@@ -292,6 +301,23 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('What did you eat?'), findsOneWidget);
+    });
+
+    testWidgets('the side rail keeps the phone structure: Today, Decide, '
+        'Nearby, You, with Log and no Progress tab', (tester) async {
+      await show(tester, overview(), width: 1300);
+      final rail = find.byType(NavigationRail);
+      Finder inRail(String text) =>
+          find.descendant(of: rail, matching: find.text(text));
+      for (final label in ['Today', 'Decide', 'Nearby', 'You', 'Log meal']) {
+        expect(inRail(label), findsOneWidget, reason: label);
+      }
+      expect(inRail('Progress'), findsNothing);
+      expect(tester.widget<NavigationRail>(rail).destinations, hasLength(4));
+      await tester.tap(inRail('You'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit profile and goals'), findsOneWidget);
+      expect(tester.widget<NavigationRail>(rail).selectedIndex, 3);
     });
 
     testWidgets('a wide window uses the side rail', (tester) async {

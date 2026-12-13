@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config_provider.dart';
 import '../../../core/data/core_providers.dart';
+import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/restaurant.dart';
 import 'coordinates_dialog.dart';
@@ -240,8 +241,8 @@ class NearbyScreen extends ConsumerWidget {
                   ),
                 ),
                 for (final (index, place) in visible.indexed) ...[
+                  if (index != 0) const Divider(),
                   FadeSlideIn(index: index, child: _RestaurantCard(place)),
-                  const SizedBox(height: 9),
                 ],
               ],
               if (config.demo) ...[
@@ -278,11 +279,16 @@ class _RestaurantCard extends ConsumerWidget {
         ? context.tr('{p0} m', {'p0': (place.distanceKm * 1000).round()})
         : context.tr('{p0} km', {'p0': place.distanceKm.toStringAsFixed(1)});
     final description = place.cuisine.isEmpty ? place.category : place.cuisine;
-    return Surface(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const IconTile(Icons.restaurant_outlined),
+          IconTile(
+            Icons.restaurant_outlined,
+            color: context.palette.card,
+            ink: context.palette.muted,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

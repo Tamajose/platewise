@@ -120,10 +120,8 @@ class RankedMealCard extends StatelessWidget {
     final nutrients = nutrientTotals(draft.items);
     final protein = nutrients[Nutrient.protein]!.value;
     return Surface(
-      color: best ? context.palette.sage : context.palette.surface,
-      border: best
-          ? context.palette.forest.withValues(alpha: .6)
-          : context.palette.line,
+      color: best ? context.palette.sage : null,
+      border: best ? context.palette.forest.withValues(alpha: .6) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

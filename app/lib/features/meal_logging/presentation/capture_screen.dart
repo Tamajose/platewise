@@ -66,8 +66,23 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         !state.isPhoto &&
         state.language == 'bn' &&
         capabilities?.banglaText == false;
+    final theme = Theme.of(context).textTheme;
+    final muted = theme.bodySmall?.copyWith(color: context.palette.muted);
+    final showEstimate = !state.isPhoto || state.photo != null || state.busy;
     return Standalone(
       title: context.tr('Log meal'),
+      // The one action sits in a fixed bar, so it is in reach however long the
+      // form gets. In photo mode it appears once there is a photo to estimate.
+      bottom: showEstimate
+          ? PrimaryButton(
+              context.tr('Estimate meal'),
+              icon: Icons.auto_awesome_outlined,
+              busy: state.busy,
+              onPressed: state.canEstimate && !banglaEstimateUnavailable
+                  ? estimate
+                  : null,
+            )
+          : null,
       body: PageScroll(
         children: [
           PageHeading(
@@ -76,95 +91,90 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               'Review the foods and portions before adding a meal to your log.',
             ),
           ),
-          const SizedBox(height: 17),
-          Wrap(
-            spacing: 8,
-            runSpacing: 7,
-            children: [
-              for (final option in [
-                (CaptureMethod.photo, 'Photo', Icons.photo_camera_outlined),
-                (CaptureMethod.text, 'Describe', Icons.edit_outlined),
-              ])
-                ChoiceChip(
-                  label: Text(context.tr(option.$2)),
-                  avatar: Icon(option.$3, size: 18),
-                  selected: state.method == option.$1,
-                  onSelected: state.busy
-                      ? null
-                      : (_) => controller.selectMethod(option.$1),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                ),
-            ],
-          ),
           const SizedBox(height: 16),
+          SegmentedButton<CaptureMethod>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: CaptureMethod.photo,
+                label: Text(context.tr('Photo')),
+                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+              ),
+              ButtonSegment(
+                value: CaptureMethod.text,
+                label: Text(context.tr('Describe')),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+              ),
+            ],
+            selected: {state.method},
+            onSelectionChanged: state.busy
+                ? null
+                : (value) => controller.selectMethod(value.first),
+          ),
+          const SizedBox(height: 18),
           StateSwitcher(
             stateKey: state.isPhoto,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: state.isPhoto
                   ? [
-                      if (state.photo != null)
-                        FoodPicture(bytes: state.photo)
-                      else
-                        Surface(
-                          color: context.palette.sage,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 22),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.add_a_photo_outlined,
-                                  color: context.palette.forest,
-                                  size: 30,
-                                ),
-                                SizedBox(height: 8),
-                                Text(context.tr('Add a photo of your meal')),
-                              ],
+                      if (state.photo != null) ...[
+                        FoodPicture(bytes: state.photo, height: 240),
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            TextButton.icon(
+                              onPressed: state.busy
+                                  ? null
+                                  : () => controller.pickPhoto(
+                                      PhotoSource.camera,
+                                    ),
+                              icon: const Icon(
+                                Icons.photo_camera_outlined,
+                                size: 18,
+                              ),
+                              label: Text(context.tr('Retake')),
                             ),
-                          ),
+                            TextButton.icon(
+                              onPressed: state.busy
+                                  ? null
+                                  : () => controller.pickPhoto(
+                                      PhotoSource.gallery,
+                                    ),
+                              icon: const Icon(
+                                Icons.photo_library_outlined,
+                                size: 18,
+                              ),
+                              label: Text(context.tr('Replace')),
+                            ),
+                          ],
                         ),
-                      const SizedBox(height: 11),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          SecondaryButton(
-                            state.photo == null
-                                ? context.tr('Camera')
-                                : context.tr('Retake'),
-                            icon: Icons.photo_camera_outlined,
-                            onPressed: state.busy
-                                ? null
-                                : () =>
-                                      controller.pickPhoto(PhotoSource.camera),
-                          ),
-                          SecondaryButton(
-                            state.photo == null
-                                ? context.tr('Gallery')
-                                : context.tr('Replace'),
-                            icon: Icons.photo_library_outlined,
-                            onPressed: state.busy
-                                ? null
-                                : () =>
-                                      controller.pickPhoto(PhotoSource.gallery),
-                          ),
-                        ],
-                      ),
+                      ] else
+                        _CameraPanel(
+                          busy: state.busy,
+                          onCamera: () =>
+                              controller.pickPhoto(PhotoSource.camera),
+                          onGallery: () =>
+                              controller.pickPhoto(PhotoSource.gallery),
+                        ),
                       const SizedBox(height: 10),
                       Text(
                         context.tr(
                           'Keep people and personal information out of the photo.',
                         ),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: context.palette.muted),
+                        textAlign: TextAlign.center,
+                        style: muted,
                       ),
                       if (demo) ...[
                         const SizedBox(height: 12),
-                        SecondaryButton(
-                          context.tr('Review sample photo estimate'),
+                        TextButton(
                           onPressed: state.busy
                               ? null
                               : () => openReview(controller.sampleReview()!),
+                          child: Text(
+                            context.tr('Review sample photo estimate'),
+                          ),
                         ),
                       ],
                     ]
@@ -175,8 +185,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                         // Read-only, not disabled, so the microphone stays tappable.
                         readOnly: voice.listening || voice.busy,
                         onChanged: controller.setDescription,
-                        minLines: 3,
-                        maxLines: 6,
+                        minLines: 4,
+                        maxLines: 8,
                         maxLength: maxDescriptionLength,
                         buildCounter: context.counterBuilder,
                         decoration: InputDecoration(
@@ -220,7 +230,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                     ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           if (state.busy)
             LoadingState(context.tr('Preparing your meal estimate…')),
           if (state.error != null) ...[
@@ -233,24 +243,86 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                 'Bangla estimates are unavailable here. You can still enter the foods manually.',
               ),
             ),
-          PrimaryButton(
-            context.tr('Estimate meal'),
-            icon: Icons.auto_awesome_outlined,
-            busy: state.busy,
-            onPressed: state.canEstimate && !banglaEstimateUnavailable
-                ? estimate
-                : null,
+          Center(
+            child: TextButton.icon(
+              onPressed: state.busy
+                  ? null
+                  : () => openReview(controller.manualReview()),
+              icon: const Icon(Icons.edit_note),
+              label: Text(context.tr('Enter meal manually')),
+            ),
           ),
-          const SizedBox(height: 9),
-          SecondaryButton(
-            context.tr('Enter meal manually'),
-            icon: Icons.edit_note,
-            onPressed: state.busy
-                ? null
-                : () => openReview(controller.manualReview()),
+          const SizedBox(height: 10),
+          const DisclaimerNotice(),
+        ],
+      ),
+    );
+  }
+}
+
+/// The empty photo state: one large camera button, with the gallery beside it
+/// as a quieter choice. The camera opens the device's own camera screen.
+class _CameraPanel extends StatelessWidget {
+  const _CameraPanel({
+    required this.busy,
+    required this.onCamera,
+    required this.onGallery,
+  });
+  final bool busy;
+  final VoidCallback onCamera, onGallery;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Surface(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+      child: Column(
+        children: [
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: busy ? null : onCamera,
+              borderRadius: BorderRadius.circular(48),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        color: p.forest,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.photo_camera_rounded,
+                        color: p.onForest,
+                        size: 34,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.tr('Camera'),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.tr('Add a photo of your meal'),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: p.muted),
           ),
           const SizedBox(height: 14),
-          const DisclaimerNotice(),
+          TextButton.icon(
+            onPressed: busy ? null : onGallery,
+            icon: const Icon(Icons.photo_library_outlined, size: 18),
+            label: Text(context.tr('Gallery')),
+          ),
         ],
       ),
     );

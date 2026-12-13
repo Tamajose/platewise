@@ -88,47 +88,45 @@ class WaterScreen extends ConsumerWidget {
                   context.tr('Use a preset or add a custom amount.'),
                   icon: Icons.water_drop_outlined,
                 ),
-              for (final entry in overview.today.water.reversed) ...[
-                Surface(
-                  padding: const EdgeInsets.fromLTRB(11, 1, 3, 1),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: IconTile(
-                        Icons.water_drop_outlined,
-                        color: context.palette.water,
-                        ink: context.palette.blue,
+              for (final (index, entry)
+                  in overview.today.water.reversed.indexed) ...[
+                if (index != 0) const Divider(indent: 56),
+                Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: IconTile(
+                      Icons.water_drop_outlined,
+                      color: context.palette.card,
+                      ink: context.palette.blue,
+                    ),
+                    title: Text(
+                      context.tr('{p0} ml', {
+                        'p0': context.number(entry.amount),
+                      }),
+                    ),
+                    subtitle: Text(
+                      context.timeFormat.format(
+                        localTime(entry.at, overview.zone),
                       ),
-                      title: Text(
-                        context.tr('{p0} ml', {
-                          'p0': context.number(entry.amount),
-                        }),
-                      ),
-                      subtitle: Text(
-                        context.timeFormat.format(
-                          localTime(entry.at, overview.zone),
+                    ),
+                    trailing: PopupMenuButton<bool>(
+                      tooltip: context.tr('Water entry actions'),
+                      onSelected: (delete) =>
+                          update(context, ref, entry, delete: delete),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: false,
+                          child: Text(context.tr('Edit amount')),
                         ),
-                      ),
-                      trailing: PopupMenuButton<bool>(
-                        tooltip: context.tr('Water entry actions'),
-                        onSelected: (delete) =>
-                            update(context, ref, entry, delete: delete),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: false,
-                            child: Text(context.tr('Edit amount')),
-                          ),
-                          PopupMenuItem(
-                            value: true,
-                            child: Text(context.tr('Remove entry')),
-                          ),
-                        ],
-                      ),
+                        PopupMenuItem(
+                          value: true,
+                          child: Text(context.tr('Remove entry')),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 7),
               ],
             ],
           ),

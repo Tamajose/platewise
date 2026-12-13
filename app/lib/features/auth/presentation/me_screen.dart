@@ -21,49 +21,46 @@ class MeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final demo = ref.watch(sessionRepositoryProvider).isDemo;
-    return Standalone(
-      title: context.tr('Profile'),
-      body: ref
-          .watch(overviewProvider)
-          .whenAnimated(
-            loading: () => PageScroll(
-              children: [LoadingState(context.tr('Loading profile…'))],
-            ),
-            error: (e, _) => PageScroll(
-              children: [
-                ErrorState(
-                  failureMessage(e),
-                  retry: () => ref.invalidate(overviewProvider),
-                ),
-              ],
-            ),
-            data: (overview) => demo
-                ? _body(context, ref, overview.profile, demo: true)
-                : ref
-                      .watch(accountProvider)
-                      .whenAnimated(
-                        loading: () => PageScroll(
-                          children: [
-                            LoadingState(context.tr('Loading profile…')),
-                          ],
-                        ),
-                        error: (e, _) => _body(
-                          context,
-                          ref,
-                          overview.profile,
-                          demo: false,
-                          problem: failureMessage(e),
-                        ),
-                        data: (account) => _body(
-                          context,
-                          ref,
-                          overview.profile,
-                          demo: false,
-                          account: account,
-                        ),
-                      ),
+    return ref
+        .watch(overviewProvider)
+        .whenAnimated(
+          loading: () => PageScroll(
+            children: [LoadingState(context.tr('Loading profile…'))],
           ),
-    );
+          error: (e, _) => PageScroll(
+            children: [
+              ErrorState(
+                failureMessage(e),
+                retry: () => ref.invalidate(overviewProvider),
+              ),
+            ],
+          ),
+          data: (overview) => demo
+              ? _body(context, ref, overview.profile, demo: true)
+              : ref
+                    .watch(accountProvider)
+                    .whenAnimated(
+                      loading: () => PageScroll(
+                        children: [
+                          LoadingState(context.tr('Loading profile…')),
+                        ],
+                      ),
+                      error: (e, _) => _body(
+                        context,
+                        ref,
+                        overview.profile,
+                        demo: false,
+                        problem: failureMessage(e),
+                      ),
+                      data: (account) => _body(
+                        context,
+                        ref,
+                        overview.profile,
+                        demo: false,
+                        account: account,
+                      ),
+                    ),
+        );
   }
 
   Widget _body(
@@ -84,6 +81,8 @@ class MeScreen extends ConsumerWidget {
         : account.email ?? 'Signed in';
     return PageScroll(
       children: [
+        PageHeading(context.tr('You')),
+        const SizedBox(height: 14),
         _Identity(
           title: identity,
           detail: demo
@@ -124,49 +123,37 @@ class MeScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Surface(
-            child: Column(
-              children: [
-                _Row(
-                  'Height',
-                  imperial
-                      ? context.tr('{p0} in', {
-                          'p0': profile.displayHeight.toStringAsFixed(1),
-                        })
-                      : context.tr('{p0} cm', {
-                          'p0': profile.displayHeight.toStringAsFixed(0),
-                        }),
-                ),
-                _Row(
-                  'Weight',
-                  imperial
-                      ? context.tr('{p0} lb', {
-                          'p0': profile.displayWeight.toStringAsFixed(1),
-                        })
-                      : context.tr('{p0} kg', {
-                          'p0': profile.displayWeight.toStringAsFixed(1),
-                        }),
-                ),
-                _Row(
-                  'BMI',
-                  context.tr('{p0} · screening only', {
-                    'p0': profile.bmi.toStringAsFixed(1),
-                  }),
-                ),
-                _Row('Units', imperial ? 'US' : 'Metric'),
-                _Row('Time zone', profile.zone, last: true),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          SecondaryButton(
-            context.tr('Edit profile and goals'),
-            icon: Icons.tune_rounded,
-            onPressed: () => context.push(Routes.profile),
-          ),
-          TextButton(
-            onPressed: () => context.push(Routes.energy),
-            child: Text(context.tr('Estimate adult energy needs')),
+          Column(
+            children: [
+              _Row(
+                'Height',
+                imperial
+                    ? context.tr('{p0} in', {
+                        'p0': profile.displayHeight.toStringAsFixed(1),
+                      })
+                    : context.tr('{p0} cm', {
+                        'p0': profile.displayHeight.toStringAsFixed(0),
+                      }),
+              ),
+              _Row(
+                'Weight',
+                imperial
+                    ? context.tr('{p0} lb', {
+                        'p0': profile.displayWeight.toStringAsFixed(1),
+                      })
+                    : context.tr('{p0} kg', {
+                        'p0': profile.displayWeight.toStringAsFixed(1),
+                      }),
+              ),
+              _Row(
+                'BMI',
+                context.tr('{p0} · screening only', {
+                  'p0': profile.bmi.toStringAsFixed(1),
+                }),
+              ),
+              _Row('Units', imperial ? 'US' : 'Metric'),
+              _Row('Time zone', profile.zone, last: true),
+            ],
           ),
         ] else
           Surface(
@@ -177,6 +164,45 @@ class MeScreen extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: 22),
+        Surface(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
+                _Link(
+                  icon: Icons.insights_outlined,
+                  title: context.tr('Progress'),
+                  detail: context.tr('Your last seven days'),
+                  onTap: () => context.push(Routes.progress),
+                ),
+                _Link(
+                  icon: Icons.water_drop_outlined,
+                  title: context.tr('Water log'),
+                  detail: context.tr('Entries and daily goal'),
+                  onTap: () => context.push(Routes.water),
+                ),
+                if (profile != null) ...[
+                  _Link(
+                    icon: Icons.tune_rounded,
+                    title: context.tr('Edit profile and goals'),
+                    detail: context.tr('Height, weight, units and targets'),
+                    onTap: () => context.push(Routes.profile),
+                  ),
+                  _Link(
+                    icon: Icons.calculate_outlined,
+                    title: context.tr('Estimate adult energy needs'),
+                    detail: context.tr(
+                      'A starting point for your daily target',
+                    ),
+                    onTap: () => context.push(Routes.energy),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         Surface(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Material(
@@ -231,12 +257,12 @@ class _Identity extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: context.palette.deep,
+            color: context.palette.card,
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.person_rounded,
-            color: context.palette.lime,
+            color: context.palette.muted,
             size: 32,
           ),
         ),

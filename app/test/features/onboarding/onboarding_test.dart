@@ -215,6 +215,22 @@ void main() {
       expect(find.text('Demo mode'), findsOneWidget);
     });
 
+    testWidgets('plans sit behind a link, not on the welcome screen', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Premium'), findsNothing);
+      await tester.tap(find.text('See plans'));
+      await tester.pumpAndSettle();
+      for (final plan in ['Free', 'Plus', 'Premium']) {
+        expect(find.text(plan), findsOneWidget, reason: plan);
+      }
+      expect(
+        find.text('Planned for a later release. Nothing is charged today.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a live build offers sign in instead of a sample', (
       tester,
     ) async {

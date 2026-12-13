@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/presentation/review_args.dart';
 import '../../../core/presentation/routes.dart';
+import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import 'today_controller.dart';
 import '../../../core/l10n/l10n.dart';
@@ -38,12 +39,14 @@ class MealListItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Material(
     type: MaterialType.transparency,
     child: ListTile(
-      contentPadding: const EdgeInsets.only(left: 3),
+      contentPadding: EdgeInsets.zero,
       onTap: () => edit(context),
       leading: IconTile(
         meal.draft.source == MealSource.photo
             ? Icons.photo_camera_outlined
             : Icons.restaurant_outlined,
+        color: context.palette.card,
+        ink: context.palette.muted,
       ),
       title: Text(
         context.mealTitle(meal.draft),

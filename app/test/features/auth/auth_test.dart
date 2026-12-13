@@ -218,7 +218,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Profile'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('You'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings and privacy'));
       await tester.pumpAndSettle();
@@ -338,7 +343,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Profile'), findsWidgets);
+      expect(find.text('You'), findsWidgets);
       expect(find.text('2,000 kcal'), findsOneWidget);
       expect(find.text('170 cm'), findsOneWidget);
       expect(find.text('70.0 kg'), findsOneWidget);

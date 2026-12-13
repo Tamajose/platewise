@@ -13,15 +13,14 @@ class CreditsScreen extends StatelessWidget {
       children: [
         PageHeading(context.tr('PlateWise contributors')),
         const SizedBox(height: 10),
-        Surface(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(context.tr('Mahdeen Mannaf · Product design and UX')),
-              Text(context.tr('Tanvir Mahmud Hossain · Flutter development')),
-              Text(context.tr('Juhan Ahmed · AI and backend')),
-            ],
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Text(context.tr('Mahdeen Mannaf · Product design and UX')),
+            Text(context.tr('Tanvir Mahmud Hossain · Flutter development')),
+            Text(context.tr('Juhan Ahmed · AI and backend')),
+          ],
         ),
         const SizedBox(height: 12),
         SectionTitle(context.tr('Assets and data')),

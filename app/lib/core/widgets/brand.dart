@@ -123,8 +123,11 @@ class Wordmark extends StatelessWidget {
               context.tr('PlateWise'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontSize: 23, letterSpacing: -.3),
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontSize: 22,
+                letterSpacing: -.4,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

@@ -6,6 +6,7 @@ import '../../../core/domain/domain.dart';
 import '../../../core/presentation/failure_message.dart';
 import '../../../core/presentation/routes.dart';
 import '../../../core/presentation/session_state.dart';
+import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import 'calorie_summary.dart';
 import 'meal_list_item.dart';
@@ -62,57 +63,50 @@ class TodayScreen extends ConsumerWidget {
               context.tr('Today'),
               eyebrow: context.dateFormat('EEEE, MMMM d').format(today.day),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             AdaptiveColumns(
               primary: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CalorieSummary(today),
-                  const SizedBox(height: 12),
-                  AdaptiveColumns(
-                    breakpoint: 335,
-                    primaryFlex: 1,
-                    secondaryFlex: 1,
-                    primary: PrimaryButton(
-                      context.tr('Log meal'),
-                      icon: Icons.add_rounded,
-                      onPressed: () => context.push(Routes.log),
-                    ),
-                    secondary: SecondaryButton(
-                      context.tr('Compare meals'),
-                      icon: Icons.compare_arrows_rounded,
-                      onPressed: () => context.go(Routes.decide),
-                    ),
-                  ),
-                ],
+                children: [CalorieSummary(today)],
               ),
               secondary: water ?? const SizedBox.shrink(),
             ),
+            const SizedBox(height: 8),
+            // A plain row between two rules: it is a link, so it needs no card.
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.insights_outlined,
+                  color: context.palette.forest,
+                ),
+                title: Text(context.tr('This week')),
+                subtitle: Text(context.tr('See your weekly progress')),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.progress),
+              ),
+            ),
+            const Divider(),
             const SizedBox(height: 24),
             SectionTitle(context.tr('Meals today')),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
             if (today.meals.isEmpty)
               EmptyState(
                 context.tr('No meals logged yet'),
                 context.tr('Add a meal to see your estimated intake here.'),
               )
             else
-              Surface(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < today.meals.length; i++) ...[
-                      if (i != 0) const Divider(indent: 50),
-                      FadeSlideIn(
-                        index: i,
-                        child: MealListItem(today.meals[i], data.zone),
-                      ),
-                    ],
+              Column(
+                children: [
+                  for (var i = 0; i < today.meals.length; i++) ...[
+                    if (i != 0) const Divider(indent: 56),
+                    FadeSlideIn(
+                      index: i,
+                      child: MealListItem(today.meals[i], data.zone),
+                    ),
                   ],
-                ),
+                ],
               ),
             if (data.pendingAssets > 0) ...[
               const SizedBox(height: 11),
@@ -121,7 +115,7 @@ class TodayScreen extends ConsumerWidget {
                 retry: () => retryCleanup(context, ref),
               ),
             ],
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
             const DisclaimerNotice(),
           ],
         );

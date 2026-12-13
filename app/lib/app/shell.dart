@@ -28,21 +28,20 @@ const _destinations = [
     selected: Icons.place_rounded,
   ),
   (
-    path: Routes.progress,
-    label: 'Progress',
-    icon: Icons.insights_outlined,
-    selected: Icons.insights,
+    path: Routes.me,
+    label: 'You',
+    icon: Icons.person_outline_rounded,
+    selected: Icons.person_rounded,
   ),
 ];
 
 /// The frame around the four main screens: a bottom bar on narrow screens and
 /// a side rail on wide ones. The rail folds down to icons.
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key, required this.path, required this.child});
+  const AppShell(this.navigationShell, {super.key});
 
-  /// The current route, which picks the highlighted destination.
-  final String path;
-  final Widget child;
+  /// Holds the four screens, keeps each one alive, and knows which is showing.
+  final StatefulNavigationShell navigationShell;
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -57,31 +56,27 @@ class _AppShellState extends ConsumerState<AppShell> {
     final wide =
         MediaQuery.sizeOf(context).width >= 1000 &&
         MediaQuery.textScalerOf(context).scale(14) <= 20;
-    final selected = _destinations
-        .indexWhere((item) => item.path == widget.path)
-        .clamp(0, _destinations.length - 1);
-    void go(int index) => context.go(_destinations[index].path);
+    final selected = widget.navigationShell.currentIndex;
+    // Choosing the tab already showing returns it to its first screen.
+    void go(int index) => widget.navigationShell.goBranch(
+      index,
+      initialLocation: index == selected,
+    );
 
     return Scaffold(
       appBar: wide
           ? null
           : AppBar(
               title: const Wordmark(),
+              // Appearance lives in Settings, under You. Language stays one tap
+              // away, because it changes what every screen says.
               actions: [
                 const LanguageSwitchButton(),
-                // At very large text there is no room; Settings still has it.
-                if (MediaQuery.textScalerOf(context).scale(14) <= 20)
-                  const ThemeSwitchButton(),
-                if (demo) const Center(child: DemoModeTag()),
-
-                Padding(
-                  padding: const EdgeInsets.only(right: 9),
-                  child: IconButton(
-                    onPressed: () => context.push(Routes.me),
-                    tooltip: context.tr('Profile'),
-                    icon: const Icon(Icons.account_circle_outlined),
+                if (demo)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 16),
+                    child: Center(child: DemoModeTag()),
                   ),
-                ),
               ],
             ),
       body: Row(
@@ -156,36 +151,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                 trailingAtBottom: true,
                 trailing: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
-                  child: Builder(
-                    builder: (context) {
-                      final open = !collapsed;
-                      return Column(
-                        children: [
-                          if (demo && open) const DemoModeTag(),
-                          const LanguageSwitchButton(),
-                          const ThemeSwitchButton(),
-                          const SizedBox(height: 6),
-                          open
-                              ? SizedBox(
-                                  width: 200,
-                                  child: TextButton.icon(
-                                    onPressed: () => context.push(Routes.me),
-                                    icon: const Icon(
-                                      Icons.account_circle_outlined,
-                                    ),
-                                    label: Text(context.tr('Profile')),
-                                  ),
-                                )
-                              : IconButton(
-                                  onPressed: () => context.push(Routes.me),
-                                  tooltip: context.tr('Profile'),
-                                  icon: const Icon(
-                                    Icons.account_circle_outlined,
-                                  ),
-                                ),
-                        ],
-                      );
-                    },
+                  child: Column(
+                    children: [
+                      if (demo && !collapsed) const DemoModeTag(),
+                      const LanguageSwitchButton(),
+                    ],
                   ),
                 ),
                 selectedIndex: selected,
@@ -202,7 +172,10 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
             const VerticalDivider(width: 1),
           ],
-          Expanded(key: const ValueKey('active-screen'), child: widget.child),
+          Expanded(
+            key: const ValueKey('active-screen'),
+            child: widget.navigationShell,
+          ),
         ],
       ),
       bottomNavigationBar: wide
@@ -245,24 +218,37 @@ class _LogButton extends StatelessWidget {
   const _LogButton();
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 52,
-    height: 52,
-    decoration: BoxDecoration(
-      color: context.palette.forest,
-      shape: BoxShape.circle,
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x331B5F48),
-          blurRadius: 12,
-          offset: Offset(0, 4),
+  Widget build(BuildContext context) => SizedBox(
+    // The slot is as tall as an ordinary icon, so the label under it lines
+    // up with the other tabs. The button is drawn larger than the slot.
+    width: 24,
+    height: 24,
+    child: OverflowBox(
+      maxWidth: 44,
+      maxHeight: 44,
+      child: Transform.translate(
+        offset: const Offset(0, -4),
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: context.palette.forest,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: context.palette.forest.withValues(alpha: .25),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(
+            Icons.photo_camera_rounded,
+            color: context.palette.onForest,
+            size: 22,
+          ),
         ),
-      ],
-    ),
-    child: const Icon(
-      Icons.photo_camera_rounded,
-      color: Colors.white,
-      size: 24,
+      ),
     ),
   );
 }

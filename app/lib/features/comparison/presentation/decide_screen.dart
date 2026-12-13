@@ -88,14 +88,12 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
         ),
         const SizedBox(height: 15),
         Surface(
-          color: context.palette.sage,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               IconTile(
                 Icons.track_changes_rounded,
-                color: context.palette.forest,
-                ink: Colors.white,
+                color: context.palette.surface,
               ),
               const SizedBox(width: 11),
               Expanded(
@@ -150,129 +148,133 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: false,
-              icon: const Icon(Icons.compare_arrows_rounded),
-              label: Text(context.tr('Compare options')),
+        // On a narrow screen the icons are dropped so the labels fit on one
+        // line; on a wide one the switch stays a sensible width.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  icon: MediaQuery.sizeOf(context).width < 380
+                      ? null
+                      : const Icon(Icons.compare_arrows_rounded),
+                  label: Text(context.tr('Compare options')),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: MediaQuery.sizeOf(context).width < 380
+                      ? null
+                      : const Icon(Icons.soup_kitchen_outlined),
+                  label: Text(context.tr('Plan a dish')),
+                ),
+              ],
+              selected: {planning},
+              onSelectionChanged: (choice) =>
+                  setState(() => planning = choice.first),
             ),
-            ButtonSegment(
-              value: true,
-              icon: const Icon(Icons.soup_kitchen_outlined),
-              label: Text(context.tr('Plan a dish')),
-            ),
-          ],
-          selected: {planning},
-          onSelectionChanged: (choice) =>
-              setState(() => planning = choice.first),
+          ),
         ),
         const SizedBox(height: 14),
         if (planning)
           FadeSlideIn(
             key: const ValueKey('plan'),
-            child: Surface(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.tr(
-                      'Name a dish you plan to cook for a suggested portion and possible recipe adjustments within your budget.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.tr(
+                    'Name a dish you plan to cook for a suggested portion and possible recipe adjustments within your budget.',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  enabled: !state.recommendationBusy,
+                  onChanged: controller.setDishText,
+                  maxLength: 300,
+                  buildCounter: context.counterBuilder,
+                  decoration: InputDecoration(
+                    labelText: context.tr('Dish you plan to cook'),
+                    hintText: context.tr(
+                      'For example, chicken curry with rice',
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    enabled: !state.recommendationBusy,
-                    onChanged: controller.setDishText,
-                    maxLength: 300,
-                    buildCounter: context.counterBuilder,
-                    decoration: InputDecoration(
-                      labelText: context.tr('Dish you plan to cook'),
-                      hintText: context.tr(
-                        'For example, chicken curry with rice',
-                      ),
-                    ),
+                ),
+                const SizedBox(height: 8),
+                PrimaryButton(
+                  context.tr('Suggest a portion'),
+                  icon: Icons.soup_kitchen_outlined,
+                  busy: state.recommendationBusy,
+                  onPressed: controller.recommendDish,
+                ),
+                if (state.recommendationBusy)
+                  Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: LoadingState(context.tr('Planning a portion…')),
                   ),
-                  const SizedBox(height: 8),
-                  PrimaryButton(
-                    context.tr('Suggest a portion'),
-                    icon: Icons.soup_kitchen_outlined,
-                    busy: state.recommendationBusy,
-                    onPressed: controller.recommendDish,
-                  ),
-                  if (state.recommendationBusy)
-                    Padding(
-                      padding: EdgeInsets.only(top: 12),
-                      child: LoadingState(context.tr('Planning a portion…')),
-                    ),
-                  if (state.recommendationError != null) ...[
-                    const SizedBox(height: 10),
-                    ErrorState(state.recommendationError!),
-                  ],
-                  if (state.recommendation case final recommendation?) ...[
-                    const SizedBox(height: 14),
-                    Surface(
-                      color: context.palette.sage,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.tr('Suggested portion'),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            recommendation.portion,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          Text(
-                            context.tr(
-                              '{p0} kcal estimated · {p1} kcal budget',
-                              {
-                                'p0': recommendation.range.label,
-                                'p1': context.number(
-                                  state.recommendationBudget!,
-                                ),
-                              },
-                            ),
-                          ),
-                          if (recommendation.adjustments.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              context.tr('Possible recipe adjustments'),
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            for (final adjustment in recommendation.adjustments)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: Text('• $adjustment'),
-                              ),
-                          ],
-                          if (recommendation.assumptions.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              context.tr('Assumptions'),
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            for (final assumption in recommendation.assumptions)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: Text(assumption),
-                              ),
-                          ],
-                          const SizedBox(height: 10),
-                          Text(
-                            context.tr(
-                              'Nutrition values are estimates, not guarantees or individualized medical advice. This plan has not been logged.',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                if (state.recommendationError != null) ...[
+                  const SizedBox(height: 10),
+                  ErrorState(state.recommendationError!),
                 ],
-              ),
+                if (state.recommendation case final recommendation?) ...[
+                  const SizedBox(height: 14),
+                  Surface(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr('Suggested portion'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          recommendation.portion,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        Text(
+                          context.tr('{p0} kcal estimated · {p1} kcal budget', {
+                            'p0': recommendation.range.label,
+                            'p1': context.number(state.recommendationBudget!),
+                          }),
+                        ),
+                        if (recommendation.adjustments.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            context.tr('Possible recipe adjustments'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          for (final adjustment in recommendation.adjustments)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Text('• $adjustment'),
+                            ),
+                        ],
+                        if (recommendation.assumptions.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            context.tr('Assumptions'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          for (final assumption in recommendation.assumptions)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Text(assumption),
+                            ),
+                        ],
+                        const SizedBox(height: 10),
+                        Text(
+                          context.tr(
+                            'Nutrition values are estimates, not guarantees or individualized medical advice. This plan has not been logged.',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         if (!planning)
@@ -281,70 +283,62 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Surface(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SectionTitle(
-                        context.tr('Compare meal photos'),
-                        detail: context.tr('Add two or three options.'),
-                      ),
-                      const SizedBox(height: 14),
-                      PhotoSlots(
-                        photos: state.photos,
-                        canAdd: state.canAddOption,
-                        busy: state.busy,
-                        onPick: pick,
-                        onRemove: controller.removePhoto,
-                        onAdd: controller.addOption,
-                      ),
-                      const SizedBox(height: 16),
-                      PrimaryButton(
-                        context.tr('Compare photos'),
-                        icon: Icons.compare_arrows_rounded,
-                        busy: state.busy,
-                        onPressed: state.canComparePhotos
-                            ? controller.comparePhotos
-                            : null,
-                      ),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionTitle(
+                      context.tr('Compare meal photos'),
+                      detail: context.tr('Add two or three options.'),
+                    ),
+                    const SizedBox(height: 14),
+                    PhotoSlots(
+                      photos: state.photos,
+                      canAdd: state.canAddOption,
+                      busy: state.busy,
+                      onPick: pick,
+                      onRemove: controller.removePhoto,
+                      onAdd: controller.addOption,
+                    ),
+                    const SizedBox(height: 16),
+                    PrimaryButton(
+                      context.tr('Compare photos'),
+                      icon: Icons.compare_arrows_rounded,
+                      busy: state.busy,
+                      onPressed: state.canComparePhotos
+                          ? controller.comparePhotos
+                          : null,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Surface(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SectionTitle(
-                        context.tr('Compare from a menu'),
-                        detail: context.tr(
-                          'Review dish names and portions before comparing.',
-                        ),
+                const SizedBox(height: 22),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionTitle(
+                      context.tr('Compare from a menu'),
+                      detail: context.tr(
+                        'Review dish names and portions before comparing.',
                       ),
-                      const SizedBox(height: 14),
-                      if (demo) ...[
-                        SecondaryButton(
-                          context.tr('Review sample menu'),
-                          icon: Icons.restaurant_menu_rounded,
-                          onPressed: state.busy
-                              ? null
-                              : () => openMenu(sample: true),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      SecondaryButton(
-                        context.tr('Choose menu photo'),
-                        icon: Icons.photo_library_outlined,
-                        onPressed: state.busy
-                            ? null
-                            : () => openMenu(scan: true),
+                    ),
+                    const SizedBox(height: 6),
+                    if (demo)
+                      _ActionRow(
+                        Icons.restaurant_menu_rounded,
+                        context.tr('Review sample menu'),
+                        state.busy ? null : () => openMenu(sample: true),
                       ),
-                      TextButton(
-                        onPressed: state.busy ? null : openMenu,
-                        child: Text(context.tr('Type menu dishes')),
-                      ),
-                    ],
-                  ),
+                    _ActionRow(
+                      Icons.photo_library_outlined,
+                      context.tr('Choose menu photo'),
+                      state.busy ? null : () => openMenu(scan: true),
+                    ),
+                    _ActionRow(
+                      Icons.edit_note_rounded,
+                      context.tr('Type menu dishes'),
+                      state.busy ? null : openMenu,
+                      last: true,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -372,4 +366,32 @@ class _DecideScreenState extends ConsumerState<DecideScreen> {
       ],
     );
   }
+}
+
+/// A tappable row for choosing how to start: an icon, a label and a chevron,
+/// with a hairline under it. Used instead of a stack of outlined buttons.
+class _ActionRow extends StatelessWidget {
+  const _ActionRow(this.icon, this.label, this.onTap, {this.last = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(icon, color: context.palette.forest),
+          title: Text(label),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          enabled: onTap != null,
+          onTap: onTap,
+        ),
+      ),
+      if (!last) const Divider(),
+    ],
+  );
 }

@@ -36,3 +36,15 @@ supabase/.temp/
 testdata/browser-evidence/
 *.iml
 g.sh
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Third-party agent skills. .claude/skills is the shared copy, pinned by
+# skills-lock.json. The copies and hooks other tools install stay local.
+.agents/skills/*
+!.agents/skills/ui-design
+.codex/
+.github/skills/
+.github/agents/
+.github/hooks/

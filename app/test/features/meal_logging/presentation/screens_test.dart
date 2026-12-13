@@ -89,9 +89,11 @@ void main() {
       FilledButton estimateButton() => tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Estimate meal'),
       );
-      expect(estimateButton().onPressed, isNull);
+      // With no photo yet there is nothing to estimate, so the button waits.
+      expect(find.text('Estimate meal'), findsNothing);
 
       await tapText(tester, 'Describe');
+      expect(estimateButton().onPressed, isNull);
       await tester.enterText(field('Describe the meal'), 'rice');
       await tester.pump();
       expect(estimateButton().onPressed, isNotNull);
@@ -420,7 +422,7 @@ void main() {
 
     testWidgets('changing only the quantity rescales the food', (tester) async {
       await open(tester, Rig(), review: args());
-      await tester.tap(find.byTooltip('Edit Steamed rice'));
+      await tester.tap(find.text('Steamed rice'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Quantity'),
@@ -445,7 +447,7 @@ void main() {
       tester,
     ) async {
       await open(tester, Rig(), review: args());
-      await tester.tap(find.byTooltip('Edit Steamed rice'));
+      await tester.tap(find.text('Steamed rice'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Food name'),

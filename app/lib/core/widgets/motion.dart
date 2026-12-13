@@ -161,7 +161,8 @@ class _AnimatedCountState extends State<AnimatedCount> {
 }
 
 /// `when`, with a cross-fade between loading, error and data, so a screen does
-/// not jump when its content arrives.
+/// not jump when its content arrives. While a screen refreshes it keeps showing
+/// what it has, so a refresh never flashes a spinner over content.
 extension AnimatedAsync<T> on AsyncValue<T> {
   Widget whenAnimated({
     required Widget Function(T data) data,
@@ -170,13 +171,19 @@ extension AnimatedAsync<T> on AsyncValue<T> {
   }) {
     // Ask `when` which branch it will use, so the key always matches it.
     final kind = when(
+      skipLoadingOnReload: true,
       data: (_) => 'data',
       error: (_, _) => 'error',
       loading: () => 'loading',
     );
     return StateSwitcher(
       stateKey: kind,
-      child: when(data: data, error: error, loading: loading),
+      child: when(
+        skipLoadingOnReload: true,
+        data: data,
+        error: error,
+        loading: loading,
+      ),
     );
   }
 }

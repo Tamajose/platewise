@@ -75,60 +75,57 @@ class MenuReviewScreen extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
           for (var i = 0; i < state.options.length; i++) ...[
-            Surface(
-              padding: const EdgeInsets.fromLTRB(2, 4, 4, 4),
-              child: Row(
-                children: [
-                  Checkbox(
-                    value: state.selected.contains(i),
-                    semanticLabel: context.tr('Select menu dish {p0}', {
-                      'p0': i + 1,
-                    }),
-                    onChanged: state.busy
-                        ? null
-                        : (value) => controller.select(i, value ?? false),
-                  ),
-                  Expanded(
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          state.options[i].name.isEmpty
-                              ? context.tr('Enter dish {p0}', {'p0': i + 1})
-                              : args.sample
-                              ? context.tr(state.options[i].name)
-                              : state.options[i].name,
-                        ),
-                        subtitle: Text(
-                          context.tr('{p0} · {p1}', {
-                            'p0': context.tr(
-                              state.options[i].portion ?? 'Portion unlisted',
-                            ),
-                            'p1': state.options[i].kcal == null
-                                ? context.tr('Inference needed')
-                                : context.tr('{p0} kcal entered', {
-                                    'p0': state.options[i].kcal,
-                                  }),
-                          }),
-                        ),
-                        onTap: state.busy
-                            ? null
-                            : () => edit(context, ref, state.options[i], i),
+            if (i != 0) const Divider(),
+            Row(
+              children: [
+                Checkbox(
+                  value: state.selected.contains(i),
+                  semanticLabel: context.tr('Select menu dish {p0}', {
+                    'p0': i + 1,
+                  }),
+                  onChanged: state.busy
+                      ? null
+                      : (value) => controller.select(i, value ?? false),
+                ),
+                Expanded(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        state.options[i].name.isEmpty
+                            ? context.tr('Enter dish {p0}', {'p0': i + 1})
+                            : args.sample
+                            ? context.tr(state.options[i].name)
+                            : state.options[i].name,
                       ),
+                      subtitle: Text(
+                        context.tr('{p0} · {p1}', {
+                          'p0': context.tr(
+                            state.options[i].portion ?? 'Portion unlisted',
+                          ),
+                          'p1': state.options[i].kcal == null
+                              ? context.tr('Inference needed')
+                              : context.tr('{p0} kcal entered', {
+                                  'p0': state.options[i].kcal,
+                                }),
+                        }),
+                      ),
+                      onTap: state.busy
+                          ? null
+                          : () => edit(context, ref, state.options[i], i),
                     ),
                   ),
-                  IconButton(
-                    onPressed: state.busy
-                        ? null
-                        : () => edit(context, ref, state.options[i], i),
-                    tooltip: context.tr('Edit dish {p0}', {'p0': i + 1}),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  onPressed: state.busy
+                      ? null
+                      : () => edit(context, ref, state.options[i], i),
+                  tooltip: context.tr('Edit dish {p0}', {'p0': i + 1}),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
           ],
           if (state.canAddDish)
             TextButton.icon(

@@ -10,6 +10,7 @@ abstract final class Routes {
   static const nearby = '/nearby';
   static const progress = '/progress';
   static const welcome = '/welcome';
+  static const plans = '/plans';
   static const settings = '/settings';
   static const water = '/water';
   static const profile = '/profile';

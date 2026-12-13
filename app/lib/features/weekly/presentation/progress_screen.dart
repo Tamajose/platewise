@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/core_providers.dart';
 import '../../../core/presentation/failure_message.dart';
 import '../../../core/presentation/session_state.dart';
-import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/weekly_report.dart';
 import 'summary_controller.dart';
@@ -163,7 +162,6 @@ class _WeeklySummary extends ConsumerWidget {
         ? report.facts
         : state.summary?.sentences ?? const [];
     return Surface(
-      color: context.palette.sage,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

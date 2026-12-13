@@ -155,7 +155,8 @@ class Surface extends StatelessWidget {
   });
   final Widget child;
 
-  /// Fill and outline. They default to the palette's surface and line colours.
+  /// Fill and outline. Cards are flat by default: a soft tint and no outline.
+  /// Pass [border] where a line is needed to mark a state.
   final Color? color, border;
   final EdgeInsets padding;
   @override
@@ -164,9 +165,9 @@ class Surface extends StatelessWidget {
     curve: Curves.easeOutCubic,
     padding: padding,
     decoration: BoxDecoration(
-      color: color ?? context.palette.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: border ?? context.palette.line),
+      color: color ?? context.palette.card,
+      borderRadius: BorderRadius.circular(20),
+      border: border == null ? null : Border.all(color: border!),
     ),
     child: child,
   );

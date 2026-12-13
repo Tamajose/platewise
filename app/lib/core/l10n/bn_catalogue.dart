@@ -2,6 +2,17 @@
 /// Placeholders such as `{p0}` and `{p1}` hold values supplied at run time.
 // ignore_for_file: prefer_single_quotes
 const Map<String, String> bnCatalogue = {
+  'See plans': 'প্ল্যান দেখুন',
+  'Height, weight, units and targets': 'উচ্চতা, ওজন, একক ও লক্ষ্য',
+  'A starting point for your daily target':
+      'আপনার দৈনিক লক্ষ্যের একটি শুরুর ধারণা',
+  'Eaten': 'খাওয়া হয়েছে',
+  'Target': 'লক্ষ্য',
+  'You': 'আপনি',
+  'This week': 'এই সপ্তাহ',
+  'See your weekly progress': 'আপনার সাপ্তাহিক অগ্রগতি দেখুন',
+  'Your last seven days': 'গত সাত দিন',
+  'Entries and daily goal': 'এন্ট্রি ও দৈনিক লক্ষ্য',
   ' Photo cleanup may still be pending.':
       ' ছবিটি পুরোপুরি মোছা এখনো বাকি থাকতে পারে।',
   ' · Best fit for your budget': ' · আপনার ক্যালরি বাজেটে সেরা মিল',

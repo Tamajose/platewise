@@ -105,32 +105,31 @@ class ReviewScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
             ],
-            Surface(
-              color: context.palette.sage,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.tr('{p0} · estimated total', {
-                      'p0': context.tr(draft.source.label),
-                    }),
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    context.tr('{p0} kcal', {'p0': draft.range.label}),
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: 7),
-                  ConfidenceBadge(draft.confidence),
-                  if (draft.model == 'demo-fixtures')
-                    Padding(
-                      padding: EdgeInsets.only(top: 7),
-                      child: Text(context.tr('Illustrative demo estimate')),
-                    ),
-                ],
-              ),
+            // The estimate is the point of this screen, so it is set large on
+            // the page itself rather than inside a box.
+            Text(
+              context.tr('{p0} · estimated total', {
+                'p0': context.tr(draft.source.label),
+              }),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.muted),
             ),
+            const SizedBox(height: 2),
+            Text(
+              context.tr('{p0} kcal', {'p0': draft.range.label}),
+              style: Theme.of(context).textTheme.displayMedium
+                  ?.copyWith(color: context.palette.forest),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConfidenceBadge(draft.confidence),
+            ),
+            if (draft.model == 'demo-fixtures')
+              Padding(
+                padding: const EdgeInsets.only(top: 7),
+                child: Text(context.tr('Illustrative demo estimate')),
+              ),
             const SizedBox(height: 12),
             const DisclaimerNotice(),
             const SizedBox(height: 17),
@@ -144,58 +143,50 @@ class ReviewScreen extends ConsumerWidget {
                 ),
               ),
             for (var index = 0; index < draft.items.length; index++) ...[
-              Surface(
-                padding: const EdgeInsets.fromLTRB(12, 7, 4, 7),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(context.tr(draft.items[index].name)),
-                          subtitle: Text(
-                            context.tr('{p0} · {p1} kcal', {
-                              'p0': context.foodPortion(draft.items[index]),
-                              'p1': draft.items[index].range.label,
-                            }),
-                          ),
-                          onTap: state.busy
-                              ? null
-                              : () => editFood(context, ref, state, index),
+              if (index != 0) const Divider(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(context.tr(draft.items[index].name)),
+                        subtitle: Text(
+                          context.tr('{p0} · {p1} kcal', {
+                            'p0': context.foodPortion(draft.items[index]),
+                            'p1': draft.items[index].range.label,
+                          }),
                         ),
+                        onTap: state.busy
+                            ? null
+                            : () => editFood(context, ref, state, index),
                       ),
                     ),
-                    IconButton(
-                      tooltip: context.tr('Edit {p0}', {
-                        'p0': context.tr(draft.items[index].name),
-                      }),
-                      onPressed: state.busy
-                          ? null
-                          : () => editFood(context, ref, state, index),
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
-                    IconButton(
-                      tooltip: context.tr('Remove {p0}', {
-                        'p0': context.tr(draft.items[index].name),
-                      }),
-                      onPressed: state.busy
-                          ? null
-                          : () => controller.removeFood(index),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
+                  ),
+                  IconButton(
+                    tooltip: context.tr('Remove {p0}', {
+                      'p0': context.tr(draft.items[index].name),
+                    }),
+                    onPressed: state.busy
+                        ? null
+                        : () => controller.removeFood(index),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
-              const SizedBox(height: 7),
             ],
+            const SizedBox(height: 6),
             if (state.canAddFood)
-              SecondaryButton(
-                context.tr('Add food'),
-                icon: Icons.add,
-                onPressed: state.busy
-                    ? null
-                    : () => editFood(context, ref, state),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: state.busy
+                      ? null
+                      : () => editFood(context, ref, state),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(context.tr('Add food')),
+                ),
               ),
             if (draft.items.isNotEmpty) ...[
               const SizedBox(height: 17),

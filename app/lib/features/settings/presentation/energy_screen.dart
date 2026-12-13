@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/domain.dart';
 import '../../../core/presentation/session_state.dart';
-import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../core/domain/maintenance.dart';
 import 'settings_controller.dart';
@@ -59,7 +58,6 @@ class EnergyScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Surface(
-            color: context.palette.sage,
             child: Text(
               context.tr(
                 'This pilot supports ages 19 to 78. Skip this estimate during pregnancy or breastfeeding, with eating-disorder concerns, or when you need an individualized nutrition plan. You can keep logging meals and speak with a qualified professional.',

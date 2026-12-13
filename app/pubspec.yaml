@@ -47,9 +47,6 @@ flutter:
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/NotoSansBengali-OFL.txt
   fonts:
-    - family: DM Serif Text
-      fonts:
-        - asset: assets/fonts/DMSerifText-Regular.ttf
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf

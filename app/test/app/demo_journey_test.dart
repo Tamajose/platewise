@@ -65,7 +65,7 @@ void main() {
       expect(find.text('Demo mode'), findsOneWidget);
 
       // Log the labeled sample photo estimate.
-      await tapText(tester, 'Log meal');
+      await tap(tester, destination('Log'));
       expect(find.text('What did you eat?'), findsOneWidget);
       await tapText(tester, 'Review sample photo estimate');
       expect(find.text('Check your estimate'), findsOneWidget);
@@ -100,10 +100,12 @@ void main() {
       await tapText(tester, '+250 ml');
       expect(find.text('Added 250 ml'), findsOneWidget);
 
-      // Progress and Settings.
-      await tap(tester, destination('Progress'));
+      // Progress, from Today's weekly card, then You and Settings.
+      await tap(tester, find.text('This week'));
       expect(find.text('Intake and target'), findsOneWidget);
-      await tap(tester, find.byTooltip('Profile'));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tap(tester, destination('You'));
       expect(find.text('Demo on this device'), findsOneWidget);
       await tap(tester, find.text('Settings and privacy'));
       expect(find.text('Settings and privacy'), findsOneWidget);

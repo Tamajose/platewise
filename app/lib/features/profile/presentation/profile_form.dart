@@ -187,7 +187,6 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           if (index != null) ...[
             const SizedBox(height: 12),
             Surface(
-              color: context.palette.sage,
               child: Text(
                 context.tr(
                   'BMI {p0} · BMI is a screening measure and does not determine calorie needs.',

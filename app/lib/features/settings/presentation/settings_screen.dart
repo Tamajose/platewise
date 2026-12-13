@@ -128,203 +128,192 @@ class SettingsScreen extends ConsumerWidget {
                   ] else ...[
                     if (account != null) ...[
                       account!(),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 26),
                     ],
-                    Surface(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SectionTitle(context.tr('Appearance')),
-                          const SizedBox(height: 6),
-                          Text(
-                            context.tr('Light, dark, or follow your device.'),
-                          ),
-                          const SizedBox(height: 10),
-                          const ThemeToggle(),
-                        ],
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionTitle(context.tr('Appearance')),
+                        const SizedBox(height: 6),
+                        Text(context.tr('Light, dark, or follow your device.')),
+                        const SizedBox(height: 10),
+                        const ThemeToggle(),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    Surface(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SectionTitle(context.tr('Language')),
-                          const SizedBox(height: 6),
-                          Text(
-                            context.tr(
-                              "Language of the app and of the AI's answers.",
+                    const Divider(height: 40),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionTitle(context.tr('Language')),
+                        const SizedBox(height: 6),
+                        Text(
+                          context.tr(
+                            "Language of the app and of the AI's answers.",
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const LanguageToggle(),
+                        const SizedBox(height: 10),
+                        Text(
+                          context.tr('Bangla text analysis: {p0}', {
+                            'p0': context.tr(
+                              capability?.banglaText == true
+                                  ? 'enabled by this deployment'
+                                  : 'unavailable',
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          const LanguageToggle(),
-                          const SizedBox(height: 10),
-                          Text(
-                            context.tr('Bangla text analysis: {p0}', {
-                              'p0': context.tr(
-                                capability?.banglaText == true
-                                    ? 'enabled by this deployment'
-                                    : 'unavailable',
-                              ),
-                            }),
-                          ),
-                          Text(
-                            context.tr('Bangla speech: {p0}', {
-                              'p0': context.tr(
-                                capability?.banglaSpeech == true
-                                    ? 'enabled by this deployment'
-                                    : 'unavailable',
-                              ),
-                            }),
-                          ),
-                          Text(
-                            context.tr(
-                              'The AI answers in Bangla only where this deployment has Bangla turned on. Otherwise it answers in English.',
+                          }),
+                        ),
+                        Text(
+                          context.tr('Bangla speech: {p0}', {
+                            'p0': context.tr(
+                              capability?.banglaSpeech == true
+                                  ? 'enabled by this deployment'
+                                  : 'unavailable',
                             ),
+                          }),
+                        ),
+                        Text(
+                          context.tr(
+                            'The AI answers in Bangla only where this deployment has Bangla turned on. Otherwise it answers in English.',
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    Surface(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SectionTitle(context.tr('Data and privacy')),
-                          const SizedBox(height: 7),
-                          Text(
-                            demo
-                                ? context.tr(
-                                    'Demo data is stored locally in this app. Use sample information.',
-                                  )
-                                : context.tr(
-                                    'Meals and photos stay private to your account. Live analysis sends the selected input to the configured provider. Avoid personal information in photos, recordings and descriptions.',
-                                  ),
-                          ),
-                          const SizedBox(height: 6),
-                          if (!demo && profile != null) ...[
-                            Material(
-                              type: MaterialType.transparency,
-                              child: SwitchListTile(
-                                value: profile.correctionConsent,
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  context.tr('Allow correction contributions'),
+                    const Divider(height: 40),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionTitle(context.tr('Data and privacy')),
+                        const SizedBox(height: 7),
+                        Text(
+                          demo
+                              ? context.tr(
+                                  'Demo data is stored locally in this app. Use sample information.',
+                                )
+                              : context.tr(
+                                  'Meals and photos stay private to your account. Live analysis sends the selected input to the configured provider. Avoid personal information in photos, recordings and descriptions.',
                                 ),
-                                subtitle: Text(
-                                  context.tr(
-                                    'Opt in to submit a curated food, portion and range. Turning it off removes your queued contributions.',
-                                  ),
-                                ),
-                                onChanged: busy
-                                    ? null
-                                    : controller.setCorrectionConsent,
-                              ),
-                            ),
-                            if (profile.correctionConsent)
-                              TextButton(
-                                onPressed: busy
-                                    ? null
-                                    : () => context.push(Routes.correction),
-                                child: Text(
-                                  context.tr('Submit a food correction'),
-                                ),
-                              ),
-                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        if (!demo && profile != null) ...[
                           Material(
                             type: MaterialType.transparency,
                             child: SwitchListTile(
-                              value:
-                                  ref.watch(exportPermissionProvider).value ??
-                                  false,
+                              value: profile.correctionConsent,
                               contentPadding: EdgeInsets.zero,
-                              title: Text(context.tr('Allow data export')),
+                              title: Text(
+                                context.tr('Allow correction contributions'),
+                              ),
                               subtitle: Text(
                                 context.tr(
-                                  'Lets this device save your daily stats as a file. Off by default, and you can turn it off at any time.',
+                                  'Opt in to submit a curated food, portion and range. Turning it off removes your queued contributions.',
                                 ),
                               ),
                               onChanged: busy
                                   ? null
-                                  : (on) => ref
-                                        .read(exportPermissionProvider.notifier)
-                                        .set(on),
+                                  : controller.setCorrectionConsent,
                             ),
                           ),
-                          if (ref.watch(exportPermissionProvider).value ??
-                              false)
+                          if (profile.correctionConsent)
                             TextButton(
-                              onPressed: () => context.push(Routes.export),
-                              child: Text(context.tr('Export my stats')),
-                            ),
-                          if (value.pendingAssets > 0)
-                            SecondaryButton(
-                              context.tr('Retry photo cleanup'),
                               onPressed: busy
                                   ? null
-                                  : controller.retryPhotoCleanup,
-                            ),
-                          const SizedBox(height: 7),
-                          if (!demo)
-                            Text(
-                              context.tr(
-                                'Unconfirmed photos are eligible for cleanup after 24 hours. Raw recordings are processed in memory. Provider logs and backups follow their retention policies.',
+                                  : () => context.push(Routes.correction),
+                              child: Text(
+                                context.tr('Submit a food correction'),
                               ),
                             ),
-                          const SizedBox(height: 9),
-                          OutlinedButton(
+                        ],
+                        Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile(
+                            value:
+                                ref.watch(exportPermissionProvider).value ??
+                                false,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(context.tr('Allow data export')),
+                            subtitle: Text(
+                              context.tr(
+                                'Lets this device save your daily stats as a file. Off by default, and you can turn it off at any time.',
+                              ),
+                            ),
+                            onChanged: busy
+                                ? null
+                                : (on) => ref
+                                      .read(exportPermissionProvider.notifier)
+                                      .set(on),
+                          ),
+                        ),
+                        if (ref.watch(exportPermissionProvider).value ?? false)
+                          TextButton(
+                            onPressed: () => context.push(Routes.export),
+                            child: Text(context.tr('Export my stats')),
+                          ),
+                        if (value.pendingAssets > 0)
+                          SecondaryButton(
+                            context.tr('Retry photo cleanup'),
+                            onPressed: busy
+                                ? null
+                                : controller.retryPhotoCleanup,
+                          ),
+                        const SizedBox(height: 7),
+                        if (!demo)
+                          Text(
+                            context.tr(
+                              'Unconfirmed photos are eligible for cleanup after 24 hours. Raw recordings are processed in memory. Provider logs and backups follow their retention policies.',
+                            ),
+                          ),
+                        const SizedBox(height: 9),
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () => erase(
+                                  context,
+                                  ref,
+                                  account: false,
+                                  demo: demo,
+                                  pending: false,
+                                ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: context.palette.red,
+                          ),
+                          child: Text(
+                            demo
+                                ? context.tr('Clear demo data')
+                                : context.tr('Delete app data'),
+                          ),
+                        ),
+                        if (!demo)
+                          TextButton(
                             onPressed: busy
                                 ? null
                                 : () => erase(
                                     context,
                                     ref,
-                                    account: false,
-                                    demo: demo,
+                                    account: true,
+                                    demo: false,
                                     pending: false,
                                   ),
-                            style: OutlinedButton.styleFrom(
+                            style: TextButton.styleFrom(
                               foregroundColor: context.palette.red,
                             ),
-                            child: Text(
-                              demo
-                                  ? context.tr('Clear demo data')
-                                  : context.tr('Delete app data'),
-                            ),
+                            child: Text(context.tr('Delete account')),
                           ),
-                          if (!demo)
-                            TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => erase(
-                                      context,
-                                      ref,
-                                      account: true,
-                                      demo: false,
-                                      pending: false,
-                                    ),
-                              style: TextButton.styleFrom(
-                                foregroundColor: context.palette.red,
-                              ),
-                              child: Text(context.tr('Delete account')),
-                            ),
-                        ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    Surface(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(context.tr('Credits and licenses')),
-                          subtitle: Text(
-                            context.tr(
-                              'Team, datasets and open-source libraries',
-                            ),
+                    const Divider(height: 40),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(context.tr('Credits and licenses')),
+                        subtitle: Text(
+                          context.tr(
+                            'Team, datasets and open-source libraries',
                           ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push(Routes.credits),
                         ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.credits),
                       ),
                     ),
                   ],

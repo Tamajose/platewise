@@ -4,14 +4,19 @@ import 'package:material_ui/material_ui.dart';
 /// [PlatePalette] through `context.palette`, so they follow light and dark
 /// mode. These constants remain for the logo, which keeps its green in both.
 abstract final class PlateColors {
-  static const canvas = Color(0xFFF3F0E6);
-  static const surface = Color(0xFFFBFAF6);
-  static const ink = Color(0xFF16251D);
-  static const muted = Color(0xFF4E6155);
-  static const line = Color(0xFFE3DFD0);
-  static const forest = Color(0xFF1B5F48);
+  static const canvas = Color(0xFFFAFAF8);
+
+  /// Sheets, dialogs, bars and fields: the lightest layer.
+  static const surface = Color(0xFFFFFFFF);
+
+  /// Cards on the canvas: a flat tint with no outline.
+  static const card = Color(0xFFF2F2EF);
+  static const ink = Color(0xFF121214);
+  static const muted = Color(0xFF5F5F66);
+  static const line = Color(0xFFE6E6E2);
+  static const forest = Color(0xFF187A50);
   static const deep = Color(0xFF12382A);
-  static const sage = Color(0xFFE6EDDF);
+  static const sage = Color(0xFFE4F0E9);
   static const lime = Color(0xFFE0EE9C);
   static const blue = Color(0xFF23586D);
   static const water = Color(0xFFE8F3F6);
@@ -31,6 +36,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
   const PlatePalette({
     required this.canvas,
     required this.surface,
+    required this.card,
     required this.ink,
     required this.muted,
     required this.line,
@@ -50,7 +56,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
     required this.buttonEdge,
   });
 
-  final Color canvas, surface, ink, muted, line;
+  final Color canvas, surface, card, ink, muted, line;
 
   /// The accent green, used for buttons, links and selected states, and the
   /// colour of text drawn on it.
@@ -62,6 +68,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
   static const light = PlatePalette(
     canvas: PlateColors.canvas,
     surface: PlateColors.surface,
+    card: PlateColors.card,
     ink: PlateColors.ink,
     muted: PlateColors.muted,
     line: PlateColors.line,
@@ -82,11 +89,12 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
   );
 
   static const dark = PlatePalette(
-    canvas: Color(0xFF111815),
-    surface: Color(0xFF1A231E),
-    ink: Color(0xFFEAF0EA),
-    muted: Color(0xFFA6B6AC),
-    line: Color(0xFF2B3731),
+    canvas: Color(0xFF0F1110),
+    surface: Color(0xFF171A18),
+    card: Color(0xFF1C201E),
+    ink: Color(0xFFEDF0EE),
+    muted: Color(0xFFA9B0AC),
+    line: Color(0xFF2A2F2C),
     forest: Color(0xFF6FCB9E),
     onForest: Color(0xFF08180F),
     deep: Color(0xFF2A3A32),
@@ -113,6 +121,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
     return PlatePalette(
       canvas: mix(canvas, other.canvas),
       surface: mix(surface, other.surface),
+      card: mix(card, other.card),
       ink: mix(ink, other.ink),
       muted: mix(muted, other.muted),
       line: mix(line, other.line),
@@ -169,51 +178,48 @@ ThemeData plateTheme({bool bangla = false, bool dark = false}) {
     extensions: [p],
   );
   const tabular = [FontFeature.tabularFigures()];
-  // Headlines are set in a serif, as in the brand. The serif has no Bangla, so
-  // in Bangla they use the Bangla font instead.
-  final serif = bangla ? null : 'DM Serif Text';
+  // One sans family throughout. Weight and size carry the hierarchy, so the
+  // same scale works in English and Bangla.
   return base.copyWith(
     textTheme: base.textTheme
         .copyWith(
-          displayMedium: TextStyle(
-            fontFamily: serif,
-            fontSize: 48,
-            height: 1.04,
-            fontWeight: bangla ? FontWeight.w700 : FontWeight.w400,
-            letterSpacing: -1,
+          displayMedium: const TextStyle(
+            fontSize: 40,
+            height: 1.08,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -1.2,
           ),
           displaySmall: const TextStyle(
-            fontSize: 46,
+            fontSize: 44,
             height: 1.05,
             fontWeight: FontWeight.w700,
-            letterSpacing: -2.3,
+            letterSpacing: -1.8,
             fontFeatures: tabular,
           ),
-          headlineLarge: TextStyle(
-            fontFamily: serif,
-            fontSize: 36,
-            height: 1.1,
-            fontWeight: bangla ? FontWeight.w700 : FontWeight.w400,
+          headlineLarge: const TextStyle(
+            fontSize: 28,
+            height: 1.15,
+            fontWeight: FontWeight.w700,
             letterSpacing: -.6,
           ),
-          headlineMedium: TextStyle(
-            fontFamily: serif,
-            fontSize: 24,
+          headlineMedium: const TextStyle(
+            fontSize: 22,
             height: 1.2,
-            fontWeight: bangla ? FontWeight.w600 : FontWeight.w400,
-            letterSpacing: -.2,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -.3,
           ),
           headlineSmall: const TextStyle(
-            fontSize: 23,
+            fontSize: 22,
             height: 1.2,
             fontWeight: FontWeight.w700,
-            letterSpacing: -.6,
+            letterSpacing: -.5,
+            fontFeatures: tabular,
           ),
           titleLarge: const TextStyle(
-            fontSize: 20,
+            fontSize: 18,
             height: 1.25,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -.35,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -.25,
           ),
           titleMedium: const TextStyle(
             fontSize: 16,
@@ -222,7 +228,7 @@ ThemeData plateTheme({bool bangla = false, bool dark = false}) {
           ),
           bodyLarge: const TextStyle(fontSize: 16, height: 1.45),
           bodyMedium: const TextStyle(fontSize: 14, height: 1.46),
-          bodySmall: const TextStyle(fontSize: 12, height: 1.46),
+          bodySmall: const TextStyle(fontSize: 12.5, height: 1.46),
           labelLarge: const TextStyle(
             fontSize: 14,
             height: 1.3,
@@ -232,6 +238,9 @@ ThemeData plateTheme({bool bangla = false, bool dark = false}) {
         .apply(
           bodyColor: p.ink,
           displayColor: p.ink,
+          // Set on every style: the styles above replace the theme's own, so
+          // without this the bundled fonts would never be used.
+          fontFamily: bangla ? 'NotoSansBengali' : 'Inter',
           fontFamilyFallback: bangla
               ? const ['Inter']
               : const ['NotoSansBengali'],
@@ -303,28 +312,54 @@ ThemeData plateTheme({bool bangla = false, bool dark = false}) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.surface,
-      indicatorColor: p.sage,
-      indicatorShape: const StadiumBorder(),
+      // The selected tab is shown by its darker icon and label, not a pill.
+      indicatorColor: Colors.transparent,
       height: 70,
       elevation: 0,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected) ? p.ink : p.muted,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected) ? p.ink : p.muted,
+        ),
+      ),
       surfaceTintColor: Colors.transparent,
     ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: p.surface,
-      indicatorColor: p.sage,
+      backgroundColor: p.canvas,
+      indicatorColor: p.card,
       indicatorShape: const StadiumBorder(),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    ),
+    // Choosing between views is quiet: the picked one gets a soft tint and
+    // darker text, not a coloured fill.
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: Colors.transparent,
+        foregroundColor: p.muted,
+        selectedBackgroundColor: p.card,
+        selectedForegroundColor: p.ink,
+        side: BorderSide(color: p.line),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
     ),
     dividerTheme: DividerThemeData(color: p.line, space: 1),
   );

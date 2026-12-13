@@ -182,7 +182,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Profile'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('You'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings and privacy'));
       await tester.pumpAndSettle();

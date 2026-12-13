@@ -18,6 +18,10 @@ void main() {
       'ink on canvas': (PlateColors.ink, PlateColors.canvas),
       'terracotta on canvas': (PlateColors.terracotta, PlateColors.canvas),
       'terracotta on surface': (PlateColors.terracotta, PlateColors.surface),
+      'terracotta on card': (PlateColors.terracotta, PlateColors.card),
+      'ink on card': (PlateColors.ink, PlateColors.card),
+      'muted on card': (PlateColors.muted, PlateColors.card),
+      'forest on card': (PlateColors.forest, PlateColors.card),
       'ink on surface': (PlateColors.ink, PlateColors.surface),
       'muted on canvas': (PlateColors.muted, PlateColors.canvas),
       'muted on surface': (PlateColors.muted, PlateColors.surface),
@@ -29,6 +33,7 @@ void main() {
       'amber ink on amber': (PlateColors.amberInk, PlateColors.amber),
       'red on white': (PlateColors.red, white),
       'red on surface': (PlateColors.red, PlateColors.surface),
+      'red on card': (PlateColors.red, PlateColors.card),
     };
     pairs.forEach((name, pair) {
       expect(
@@ -39,27 +44,31 @@ void main() {
     });
   });
 
-  test(
-    'theme uses the cream canvas, a serif for headlines and sans for text',
-    () {
-      final theme = plateTheme();
-      expect(theme.scaffoldBackgroundColor, PlateColors.canvas);
-      expect(theme.textTheme.headlineMedium?.fontFamily, 'DM Serif Text');
-      expect(
-        plateTheme(bangla: true).textTheme.headlineMedium?.fontFamily,
-        isNull,
-      );
-      expect(theme.textTheme.bodyMedium?.fontFamilyFallback, [
-        'NotoSansBengali',
-      ]);
-    },
-  );
+  test('theme uses the neutral canvas and one sans family for every style', () {
+    final theme = plateTheme();
+    expect(theme.scaffoldBackgroundColor, PlateColors.canvas);
+    expect(theme.textTheme.headlineLarge?.fontFamily, 'Inter');
+    expect(theme.textTheme.headlineMedium?.fontFamily, 'Inter');
+    expect(
+      plateTheme(bangla: true).textTheme.headlineMedium?.fontFamily,
+      'NotoSansBengali',
+    );
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Inter');
+    expect(theme.textTheme.bodyMedium?.fontFamilyFallback, ['NotoSansBengali']);
+    expect(plateTheme(bangla: true).textTheme.bodyMedium?.fontFamilyFallback, [
+      'Inter',
+    ]);
+  });
 
   test('the dark palette meets WCAG AA (4.5:1) for its text pairs', () {
     const d = PlatePalette.dark;
     final pairs = <String, (Color, Color)>{
       'ink on canvas': (d.ink, d.canvas),
       'ink on surface': (d.ink, d.surface),
+      'ink on card': (d.ink, d.card),
+      'muted on card': (d.muted, d.card),
+      'forest on card': (d.forest, d.card),
+      'terracotta on card': (d.terracotta, d.card),
       'muted on canvas': (d.muted, d.canvas),
       'muted on surface': (d.muted, d.surface),
       'forest on surface': (d.forest, d.surface),
