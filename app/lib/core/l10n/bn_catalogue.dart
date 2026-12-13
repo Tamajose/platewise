@@ -350,6 +350,8 @@ const Map<String, String> bnCatalogue = {
       'আপনার খাবার ও মোট ক্যালরি, রাত প্রায় ১১:৩০টায় পাঠানো হয়।',
   'Water reminder': 'পানি পানের মনে করিয়ে দেওয়া',
   'A reminder around 6:30 PM if you have logged less than half your water goal.': 'পানির লক্ষ্যের অর্ধেকের কম লগ করা থাকলে সন্ধ্যা প্রায় ৬:৩০টায় একটি মনে করিয়ে দেওয়া মেসেজ।',
+  'Log meals by text': 'টেক্সটে খাবার লগ করুন',
+  'Text PLATEWISE and what you ate to 21213 to get a calorie estimate, then reply PLATEWISE YES to save it. Up to 5 meals a day.': '21213 নম্বরে PLATEWISE লিখে কী খেয়েছেন পাঠালে ক্যালরির হিসাব পাবেন, তারপর সংরক্ষণ করতে PLATEWISE YES পাঠান। দিনে সর্বোচ্চ ৫টি খাবার।',
   'Remove phone number': 'ফোন নম্বর সরান',
   'Daily summary and water reminders': 'দৈনিক সারসংক্ষেপ ও পানির রিমাইন্ডার',
   'Appearance': 'প্রদর্শন',

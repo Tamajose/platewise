@@ -31,10 +31,15 @@ class SmsController extends AsyncNotifier<SmsStatus> {
     if (ref.mounted) state = AsyncData(next);
   }
 
-  Future<void> setOptIns({bool? dailySummary, bool? waterReminder}) async {
+  Future<void> setOptIns({
+    bool? dailySummary,
+    bool? waterReminder,
+    bool? mealLog,
+  }) async {
     final next = await _repository.setOptIns(
       dailySummary: dailySummary,
       waterReminder: waterReminder,
+      mealLog: mealLog,
     );
     if (ref.mounted) state = AsyncData(next);
   }

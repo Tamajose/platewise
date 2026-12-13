@@ -25,6 +25,7 @@ export type DispatchServices = {
   secret: () => string | undefined;
   now: () => Date;
   /** Local send times as HH:MM:SS, the length of the sending window, and the daily cap. */
+  /** [dailyLimit] is the most messages sent in 24 hours, and 0 means no limit. */
   settings: () => { summary: string; water: string; windowMinutes: number; dailyLimit: number };
   sms: SmsProvider;
   store: DispatchStore;
@@ -83,7 +84,8 @@ export function createDispatchHandler(services: DispatchServices) {
         : services.now();
       const { summary, water, windowMinutes, dailyLimit } = services.settings();
       const result: Record<string, Tally> = {};
-      let used = force ? 0 : await services.store.sentInLastDay();
+      const capped = dailyLimit > 0;
+      let used = force || !capped ? 0 : await services.store.sentInLastDay();
       for (const kind of kinds) {
         const tally: Tally = { due: 0, sent: 0, failed: 0, skipped: 0, limited: false };
         result[kind] = tally;
@@ -97,7 +99,7 @@ export function createDispatchHandler(services: DispatchServices) {
         });
         tally.due = people.length;
         for (const person of people) {
-          if (!force && used >= dailyLimit) {
+          if (!force && capped && used >= dailyLimit) {
             tally.limited = true;
             tally.skipped++;
             continue;

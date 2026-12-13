@@ -9,7 +9,11 @@ export type SmsContact = {
   phone_hint: string | null;
   daily_summary: boolean;
   water_reminder: boolean;
+  meal_log: boolean;
 };
+
+/** An estimate waiting for the person's YES. */
+export type PendingMeal = { user_id: string; estimate: unknown; expires_at: string };
 
 /** A code that was sent and not yet checked. */
 export type PendingCode = {
@@ -39,10 +43,26 @@ function check(error: { code?: string; message?: string } | null) {
 
 export async function getContact(admin: SupabaseClient, uid: string): Promise<SmsContact | null> {
   const { data, error } = await admin.from("sms_contacts").select(
-    "user_id,subscriber_id,phone_hint,daily_summary,water_reminder",
+    "user_id,subscriber_id,phone_hint,daily_summary,water_reminder,meal_log",
   ).eq("user_id", uid).maybeSingle();
   check(error);
   return data as SmsContact | null;
+}
+
+/** The person who owns this subscriber id, with the language their texts are written in. */
+export async function getContactBySubscriber(
+  admin: SupabaseClient,
+  subscriberId: string,
+): Promise<(SmsContact & { language: "en" | "bn" }) | null> {
+  const { data, error } = await admin.from("sms_contacts").select(
+    "user_id,subscriber_id,phone_hint,daily_summary,water_reminder,meal_log",
+  ).eq("subscriber_id", subscriberId).maybeSingle();
+  check(error);
+  if (!data) return null;
+  const profile = await admin.from("profiles").select("preferred_language").eq("user_id", data.user_id)
+    .maybeSingle();
+  check(profile.error);
+  return { ...(data as SmsContact), language: profile.data?.preferred_language === "bn" ? "bn" : "en" };
 }
 
 /** Stores the verified phone. Both opt-ins start off. */
@@ -62,6 +82,7 @@ export async function saveContact(
     consent_version: consentVersion,
     daily_summary: false,
     water_reminder: false,
+    meal_log: false,
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
   check(error);
@@ -70,7 +91,7 @@ export async function saveContact(
 export async function updateSettings(
   admin: SupabaseClient,
   uid: string,
-  changes: { daily_summary?: boolean; water_reminder?: boolean },
+  changes: { daily_summary?: boolean; water_reminder?: boolean; meal_log?: boolean },
 ) {
   const { error } = await admin.from("sms_contacts").update({
     ...changes,
@@ -82,16 +103,61 @@ export async function updateSettings(
 export async function deleteContact(admin: SupabaseClient, uid: string) {
   check((await admin.from("sms_contacts").delete().eq("user_id", uid)).error);
   check((await admin.from("sms_pending").delete().eq("user_id", uid)).error);
+  check((await admin.from("sms_meal_pending").delete().eq("user_id", uid)).error);
 }
 
-/** Turns both opt-ins off for the person who has this number. */
+/** Turns every opt-in off for the person who has this number. */
 export async function switchOffBySubscriber(admin: SupabaseClient, subscriberId: string) {
   const { error } = await admin.from("sms_contacts").update({
     daily_summary: false,
     water_reminder: false,
+    meal_log: false,
     updated_at: new Date().toISOString(),
   }).eq("subscriber_id", subscriberId);
   check(error);
+}
+
+/** Keeps the estimate for a YES, replacing any earlier one. */
+export async function savePendingMeal(
+  admin: SupabaseClient,
+  uid: string,
+  estimate: unknown,
+  expiresAt: Date,
+) {
+  const { error } = await admin.from("sms_meal_pending").upsert({
+    user_id: uid,
+    estimate,
+    expires_at: expiresAt.toISOString(),
+    created_at: new Date().toISOString(),
+  }, { onConflict: "user_id" });
+  check(error);
+}
+
+/** Returns the waiting estimate and removes it, so a YES saves a meal only once. */
+export async function takePendingMeal(admin: SupabaseClient, uid: string): Promise<PendingMeal | null> {
+  const { data, error } = await admin.from("sms_meal_pending").delete().eq("user_id", uid).select("*")
+    .maybeSingle();
+  check(error);
+  return data as PendingMeal | null;
+}
+
+export async function deletePendingMeal(admin: SupabaseClient, uid: string) {
+  check((await admin.from("sms_meal_pending").delete().eq("user_id", uid)).error);
+}
+
+/** How many meal texts the person sent since [since]. */
+export async function mealRequestsSince(admin: SupabaseClient, uid: string, since: Date): Promise<number> {
+  const { count, error } = await admin.from("sms_meal_requests").select("id", { count: "exact", head: true })
+    .eq("user_id", uid).gte("requested_at", since.toISOString());
+  check(error);
+  return count ?? 0;
+}
+
+export async function logMealRequest(admin: SupabaseClient, uid: string) {
+  check((await admin.from("sms_meal_requests").insert({ user_id: uid })).error);
+  // Old rows are only needed for the daily limit.
+  const old = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  await admin.from("sms_meal_requests").delete().eq("user_id", uid).lt("requested_at", old);
 }
 
 export async function getPending(admin: SupabaseClient, uid: string): Promise<PendingCode | null> {

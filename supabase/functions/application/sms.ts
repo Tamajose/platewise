@@ -8,7 +8,12 @@ import type { Session } from "../infra/supabase.ts";
 /** The checks and limits on phone verification. */
 export const codeLifetimeMs = 5 * 60_000;
 export const requestCooldownMs = 60_000;
-export const requestsPerDay = 5;
+/**
+ * Codes one person may ask for in 24 hours. 0 means no limit, which is how it is
+ * switched off while the carrier is being tested. Set it back to 5 before launch,
+ * because every code is a paid message.
+ */
+export const requestsPerDay = 0;
 export const wrongAttemptsAllowed = 5;
 
 export const smsActions = {
@@ -21,14 +26,17 @@ export const smsActions = {
   sms_settings: z.strictObject({
     daily_summary: z.boolean().optional(),
     water_reminder: z.boolean().optional(),
-  }).refine((value) => value.daily_summary !== undefined || value.water_reminder !== undefined),
+    meal_log: z.boolean().optional(),
+  }).refine((value) =>
+    value.daily_summary !== undefined || value.water_reminder !== undefined || value.meal_log !== undefined
+  ),
   phone_remove: z.strictObject({}),
 };
 export type SmsAction = keyof typeof smsActions;
 
 /** What these actions read and write, so a test can supply its own. */
-export type SmsDeps = { store: typeof realStore; now: () => Date };
-const defaults: SmsDeps = { store: realStore, now: () => new Date() };
+export type SmsDeps = { store: typeof realStore; now: () => Date; codesPerDay: number };
+const defaults: SmsDeps = { store: realStore, now: () => new Date(), codesPerDay: requestsPerDay };
 
 /** What the app needs to draw the Text messages card. */
 export async function smsStatus(session: Session, services: Services, deps = defaults) {
@@ -41,6 +49,7 @@ export async function smsStatus(session: Session, services: Services, deps = def
     phone_hint: contact?.phone_hint ?? null,
     daily_summary: contact?.daily_summary ?? false,
     water_reminder: contact?.water_reminder ?? false,
+    meal_log: contact?.meal_log ?? false,
     code_pending: pending !== null && new Date(pending.expires_at) > deps.now(),
   };
 }
@@ -60,7 +69,7 @@ export async function requestCode(
   if (!phone) return fail("INVALID_PHONE", "Enter a Banglalink mobile number, such as 01912345678.");
   const now = deps.now();
   const recent = await deps.store.otpRequestsSince(admin, uid, new Date(now.getTime() - 86_400_000));
-  if (recent.length >= requestsPerDay) {
+  if (deps.codesPerDay > 0 && recent.length >= deps.codesPerDay) {
     fail("CODE_LIMIT", "Too many codes were requested today. Try again tomorrow.", 429);
   }
   if (recent[0] && now.getTime() - recent[0].getTime() < requestCooldownMs) {
@@ -136,13 +145,15 @@ export async function changeSettings(
 ) {
   const contact = await deps.store.getContact(session.admin, session.uid);
   if (!contact) return fail("PHONE_REQUIRED", "Verify your phone number first.", 409);
-  const turningOn = input.daily_summary === true || input.water_reminder === true;
+  const turningOn = input.daily_summary === true || input.water_reminder === true ||
+    input.meal_log === true;
   if (turningOn && !services.sms.available()) {
     fail("SMS_UNAVAILABLE", "Text messages are unavailable here.", 503);
   }
   await deps.store.updateSettings(session.admin, session.uid, {
     ...(input.daily_summary === undefined ? {} : { daily_summary: input.daily_summary }),
     ...(input.water_reminder === undefined ? {} : { water_reminder: input.water_reminder }),
+    ...(input.meal_log === undefined ? {} : { meal_log: input.meal_log }),
   });
   return await smsStatus(session, services, deps);
 }

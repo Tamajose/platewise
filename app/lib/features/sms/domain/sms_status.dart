@@ -7,6 +7,7 @@ class SmsStatus {
     this.phoneHint,
     this.dailySummary = false,
     this.waterReminder = false,
+    this.mealLog = false,
     this.codePending = false,
   });
 
@@ -22,8 +23,8 @@ class SmsStatus {
   /// The last digits of the verified number, so the person knows which phone.
   final String? phoneHint;
 
-  /// The two opt-ins, switched separately.
-  final bool dailySummary, waterReminder;
+  /// The opt-ins, switched separately. [mealLog] is logging meals by text.
+  final bool dailySummary, waterReminder, mealLog;
 
   /// Whether a code was sent and is still waiting to be entered.
   final bool codePending;
@@ -46,8 +47,12 @@ abstract interface class SmsRepository {
   /// Checks [code]. The phone is verified when it is right.
   Future<SmsStatus> verifyCode(String code);
 
-  /// Switches the daily summary or the water reminder. Null leaves one as it is.
-  Future<SmsStatus> setOptIns({bool? dailySummary, bool? waterReminder});
+  /// Switches an opt-in. Null leaves one as it is.
+  Future<SmsStatus> setOptIns({
+    bool? dailySummary,
+    bool? waterReminder,
+    bool? mealLog,
+  });
 
   /// Forgets the phone and every opt-in.
   Future<SmsStatus> removePhone();
