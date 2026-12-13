@@ -41,8 +41,16 @@ class FakeSms implements SmsRepository {
   }
 
   @override
-  Future<SmsStatus> setOptIns({bool? dailySummary, bool? waterReminder}) async {
-    calls.add('opt summary=$dailySummary water=$waterReminder');
+  Future<SmsStatus> setOptIns({
+    bool? dailySummary,
+    bool? waterReminder,
+    bool? mealLog,
+  }) async {
+    calls.add(
+      mealLog == null
+          ? 'opt summary=$dailySummary water=$waterReminder'
+          : 'opt meal=$mealLog',
+    );
     return current = SmsStatus(
       available: true,
       canSend: current.canSend,
@@ -50,6 +58,7 @@ class FakeSms implements SmsRepository {
       phoneHint: current.phoneHint,
       dailySummary: dailySummary ?? current.dailySummary,
       waterReminder: waterReminder ?? current.waterReminder,
+      mealLog: mealLog ?? current.mealLog,
     );
   }
 
@@ -151,6 +160,17 @@ void main() {
     ]);
     expect(repository.current.dailySummary, isTrue);
     expect(repository.current.waterReminder, isTrue);
+  });
+
+  testWidgets('logging meals by text has its own switch', (tester) async {
+    final repository = FakeSms(verified);
+    await open(tester, repository);
+    await tester.tap(find.text('Log meals by text'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, ['opt meal=true']);
+    expect(repository.current.mealLog, isTrue);
+    expect(repository.current.dailySummary, isFalse);
+    expect(repository.current.waterReminder, isFalse);
   });
 
   testWidgets('messages cannot be switched on where sending is off', (

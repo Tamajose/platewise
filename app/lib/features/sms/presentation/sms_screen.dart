@@ -295,6 +295,19 @@ class _OptInsState extends ConsumerState<_OptIns> {
                       : (on) =>
                             _run(() => controller.setOptIns(waterReminder: on)),
                 ),
+                SwitchListTile(
+                  value: status.mealLog,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.tr('Log meals by text')),
+                  subtitle: Text(
+                    context.tr(
+                      'Text PLATEWISE and what you ate to 21213 to get a calorie estimate, then reply PLATEWISE YES to save it. Up to 5 meals a day.',
+                    ),
+                  ),
+                  onChanged: _busy || (!status.canSend && !status.mealLog)
+                      ? null
+                      : (on) => _run(() => controller.setOptIns(mealLog: on)),
+                ),
               ],
             ),
           ),

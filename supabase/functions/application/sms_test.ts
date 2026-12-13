@@ -29,6 +29,7 @@ function fakeStore() {
         phone_hint: hint,
         daily_summary: false,
         water_reminder: false,
+        meal_log: false,
       };
       return Promise.resolve();
     },
@@ -101,7 +102,7 @@ const consent = { consent: true as const };
 function setup(options?: Parameters<typeof services>[0]) {
   clock.time = new Date("2026-12-01T10:00:00Z");
   const { state, store } = fakeStore();
-  const deps = { store, now: () => clock.time };
+  const deps = { store, now: () => clock.time, codesPerDay: 5 };
   return { state, deps, ...services(options) };
 }
 
@@ -133,7 +134,8 @@ Deno.test("a number that is not a mobile number is refused before sending", asyn
 });
 
 Deno.test("codes are limited by a cooldown and a daily cap", async () => {
-  const { value, deps } = setup();
+  const { value, deps: base } = setup();
+  const deps = { ...base, codesPerDay: 5 };
   await requestCode(session, value, { phone: "01712345678", ...consent }, deps);
   await assert.rejects(() => requestCode(session, value, { phone: "01712345678", ...consent }, deps), {
     code: "CODE_COOLDOWN",
@@ -146,6 +148,19 @@ Deno.test("codes are limited by a cooldown and a daily cap", async () => {
   await assert.rejects(() => requestCode(session, value, { phone: "01712345678", ...consent }, deps), {
     code: "CODE_LIMIT",
   });
+});
+
+Deno.test("with the daily cap off, only the cooldown limits codes", async () => {
+  const { value, deps: base } = setup();
+  const deps = { ...base, codesPerDay: 0 };
+  await requestCode(session, value, { phone: "01712345678", ...consent }, deps);
+  await assert.rejects(() => requestCode(session, value, { phone: "01712345678", ...consent }, deps), {
+    code: "CODE_COOLDOWN",
+  });
+  for (let i = 0; i < 8; i++) {
+    clock.time = new Date(clock.time.getTime() + 61_000);
+    await requestCode(session, value, { phone: "01712345678", ...consent }, deps);
+  }
 });
 
 Deno.test("the right code stores the phone with both opt-ins off", async () => {

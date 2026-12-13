@@ -130,3 +130,31 @@ Deno.test("an opt-out also switches the text messages off here", async () => {
   await Promise.all(work);
   assert.deepEqual(off, ["tel:8801712345678"]);
 });
+
+Deno.test("a normal message goes to the meal handler and an opt-out does not", async () => {
+  const seen: string[][] = [];
+  const work: Promise<unknown>[] = [];
+  const handler = createSmsHandler({
+    ...services,
+    mealText: (id, message) => {
+      seen.push([id, message]);
+      return Promise.resolve();
+    },
+    schedule: (promise) => work.push(promise),
+  });
+  await handler(post(inbound("platewise 2 rotis and dal")));
+  await handler(post(inbound("platewise STOP")));
+  await Promise.all(work);
+  assert.deepEqual(seen, [["tel:8801959979376", "platewise 2 rotis and dal"]]);
+});
+
+Deno.test("a failing meal handler still gets the acknowledgement", async () => {
+  const work: Promise<unknown>[] = [];
+  const response = await createSmsHandler({
+    ...services,
+    mealText: () => Promise.reject(new Error("boom")),
+    schedule: (promise) => work.push(promise),
+  })(post(inbound("rice")));
+  assert.equal(response.status, 200);
+  await Promise.all(work);
+});

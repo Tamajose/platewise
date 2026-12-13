@@ -13,6 +13,11 @@ export type SmsServices = {
   unregister?: (subscriberId: string) => Promise<{ subscriptionStatus: string }>;
   /** Switches the person's text messages off here. Runs with the opt-out, after the acknowledgement. */
   switchOff?: (subscriberId: string) => Promise<void>;
+  /**
+   * Answers a message that is not an opt-out, for people who log meals by text.
+   * Runs after the acknowledgement and replies by text itself.
+   */
+  mealText?: (subscriberId: string, message: string) => Promise<void>;
   /** Runs work after the response. Defaults to EdgeRuntime.waitUntil when present. */
   schedule?: (work: Promise<unknown>) => void;
 };
@@ -81,6 +86,12 @@ export function createSmsHandler(services: SmsServices) {
             console.error("sms_opt_out_failed", id, error instanceof ApiError ? error.code : "unknown");
           },
         );
+        (services.schedule ?? background)(work);
+      }
+      if (!isOptOut(message.message) && services.mealText) {
+        const work = services.mealText(message.sourceAddress, message.message).catch((error) => {
+          console.error("sms_meal_failed", id, error instanceof ApiError ? error.code : "unknown");
+        });
         (services.schedule ?? background)(work);
       }
       return acknowledged();

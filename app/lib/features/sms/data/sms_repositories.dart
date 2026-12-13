@@ -9,6 +9,7 @@ SmsStatus _status(Json data) => SmsStatus(
   phoneHint: data['phone_hint'] as String?,
   dailySummary: data['daily_summary'] == true,
   waterReminder: data['water_reminder'] == true,
+  mealLog: data['meal_log'] == true,
   codePending: data['code_pending'] == true,
 );
 
@@ -32,10 +33,12 @@ class LiveSmsRepository implements SmsRepository {
   Future<SmsStatus> setOptIns({
     bool? dailySummary,
     bool? waterReminder,
+    bool? mealLog,
   }) async => _status(
     await _api.call('sms_settings', {
       'daily_summary': ?dailySummary,
       'water_reminder': ?waterReminder,
+      'meal_log': ?mealLog,
     }),
   );
 
@@ -61,6 +64,7 @@ class DemoSmsRepository implements SmsRepository {
   Future<SmsStatus> setOptIns({
     bool? dailySummary,
     bool? waterReminder,
+    bool? mealLog,
   }) async => SmsStatus.unavailable;
 
   @override
