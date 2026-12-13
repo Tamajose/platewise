@@ -10,6 +10,12 @@ const number = (value: string | undefined, fallback: number) => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 };
 
+/** A whole number of zero or more, where 0 switches the limit off. */
+const count = (value: string | undefined, fallback: number) => {
+  const parsed = Number(value);
+  return value?.trim() && Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+};
+
 Deno.serve(createDispatchHandler({
   secret: () => env("PLATEWISE_CLEANUP_SECRET"),
   now: () => new Date(),
@@ -17,7 +23,7 @@ Deno.serve(createDispatchHandler({
     summary: parseClock(env("SMS_SUMMARY_TIME")) ?? "23:30:00",
     water: parseClock(env("SMS_WATER_TIME")) ?? "18:30:00",
     windowMinutes: number(env("SMS_WINDOW_MINUTES"), 30),
-    dailyLimit: number(env("SMS_DAILY_LIMIT"), 500),
+    dailyLimit: count(env("SMS_DAILY_LIMIT"), 0),
   }),
   sms: createSmsProvider(env),
   store: {

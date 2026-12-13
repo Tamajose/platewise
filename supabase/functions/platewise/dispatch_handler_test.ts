@@ -166,3 +166,13 @@ Deno.test("an unreadable body is refused", async () => {
   );
   assert.equal(response.status, 400);
 });
+
+Deno.test("a daily limit of zero means no limit", async () => {
+  const people = ["a", "b", "c", "d"].map((user_id) => person({ user_id }));
+  const { services, sentMessages } = setup(people, { sent: 1000 });
+  const open = { ...services, settings: () => ({ ...services.settings(), dailyLimit: 0 }) };
+  const body = await (await call(open, { kind: "summary" })).json();
+  assert.equal(sentMessages.length, 4);
+  assert.equal(body.result.summary.limited, false);
+  assert.equal(body.result.summary.skipped, 0);
+});
