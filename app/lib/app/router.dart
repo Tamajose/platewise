@@ -27,6 +27,7 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/today/presentation/today_screen.dart';
 import '../features/water/presentation/water_quick_add.dart';
 import '../features/journey/presentation/journey_screen.dart';
+import '../features/nutritionists/presentation/nutritionists_screen.dart';
 import '../features/weekly/presentation/progress_screen.dart';
 import '../features/water/presentation/water_screen.dart';
 import 'branch_stack.dart';
@@ -47,6 +48,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Routes.plans, builder: (_, _) => const PlansScreen()),
+      GoRoute(
+        path: Routes.nutritionists,
+        builder: (context, _) => Standalone(
+          title: context.tr('Nutritionists'),
+          body: const NutritionistsScreen(),
+        ),
+      ),
       // Each main screen is a branch that stays alive while another is open,
       // so switching keeps scroll position and typed text, and eases between
       // screens instead of cutting.

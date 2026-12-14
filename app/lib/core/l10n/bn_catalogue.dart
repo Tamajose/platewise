@@ -1042,4 +1042,11 @@ const Map<String, String> bnCatalogue = {
   'Set a daily burn goal to fill the ring.':
       'রিংটি পূর্ণ করতে দৈনিক খরচের লক্ষ্য ঠিক করুন।',
   '{p0} kcal burned today': 'আজ {p0} ক্যালরি খরচ হয়েছে',
+  'Find a nutritionist': 'পুষ্টিবিদ খুঁজুন',
+  'Names, hospitals, addresses and contact details in one place.':
+      'নাম, হাসপাতাল, ঠিকানা ও যোগাযোগের তথ্য এক জায়গায়।',
+  'Sample listings': 'নমুনা তালিকা',
+  'Coming soon': 'শীঘ্রই আসছে',
+  'We are building a list of nutritionists you can contact. The people below are samples that show how it will look.': 'আমরা যোগাযোগ করার মতো পুষ্টিবিদদের একটি তালিকা তৈরি করছি। নিচের ব্যক্তিরা নমুনা মাত্র, তালিকাটি দেখতে কেমন হবে তা বোঝাতে।',
+  'Nutritionists': 'পুষ্টিবিদ',
 };

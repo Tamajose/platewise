@@ -11,6 +11,7 @@ abstract final class Routes {
   static const progress = '/progress';
   static const welcome = '/welcome';
   static const plans = '/plans';
+  static const nutritionists = '/nutritionists';
   static const settings = '/settings';
   static const water = '/water';
   static const profile = '/profile';

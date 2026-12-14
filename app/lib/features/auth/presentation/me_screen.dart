@@ -177,6 +177,12 @@ class MeScreen extends ConsumerWidget {
                   onTap: () => context.push(Routes.progress),
                 ),
                 _Link(
+                  icon: Icons.medical_services_outlined,
+                  title: context.tr('Find a nutritionist'),
+                  detail: context.tr('Coming soon'),
+                  onTap: () => context.push(Routes.nutritionists),
+                ),
+                _Link(
                   icon: Icons.water_drop_outlined,
                   title: context.tr('Water log'),
                   detail: context.tr('Entries and daily goal'),
