@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/l10n.dart';
 import '../l10n/language_providers.dart';
 import '../theme/theme_providers.dart';
+import 'motion.dart';
 
 /// Switches the whole app between English and Bangla. Each language is named
 /// in its own script, so it can be found even when the app is in the other one.
@@ -60,7 +61,20 @@ class ThemeSwitchButton extends ConsumerWidget {
       tooltip: context.tr(
         dark ? 'Switch to light mode' : 'Switch to dark mode',
       ),
-      icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+      icon: AnimatedSwitcher(
+        duration: reducedMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
+        switchInCurve: const Cubic(0.23, 1, 0.32, 1),
+        transitionBuilder: (child, animation) => RotationTransition(
+          turns: Tween(begin: -.15, end: 0.0).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: Icon(
+          dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          key: ValueKey(dark),
+        ),
+      ),
       onPressed: () => ref
           .read(themeModeProvider.notifier)
           .set(dark ? ThemeMode.light : ThemeMode.dark),

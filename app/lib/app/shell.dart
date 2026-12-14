@@ -68,10 +68,10 @@ class _AppShellState extends ConsumerState<AppShell> {
           ? null
           : AppBar(
               title: const Wordmark(),
-              // Appearance lives in Settings, under You. Language stays one tap
-              // away, because it changes what every screen says.
+              // Language and appearance stay one tap away.
               actions: [
                 const LanguageSwitchButton(),
+                const ThemeSwitchButton(),
                 if (demo)
                   const Padding(
                     padding: EdgeInsets.only(right: 16),
@@ -155,6 +155,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     children: [
                       if (demo && !collapsed) const DemoModeTag(),
                       const LanguageSwitchButton(),
+                      const ThemeSwitchButton(),
                     ],
                   ),
                 ),
@@ -243,7 +244,7 @@ class _LogButton extends StatelessWidget {
             ],
           ),
           child: Icon(
-            Icons.photo_camera_rounded,
+            Icons.restaurant_rounded,
             color: context.palette.onForest,
             size: 22,
           ),
