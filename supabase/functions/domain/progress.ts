@@ -32,7 +32,9 @@ export function weekly(overview: Overview) {
       (sum, entry) => sum + entry.amount_ml,
       0,
     );
-    const burnEntries = (overview.activities ?? []).filter((a) => dayKey(new Date(a.logged_at), zone) === day);
+    const burnEntries = (overview.activities ?? []).filter((a) =>
+      dayKey(new Date(a.logged_at), zone) === day
+    );
     const burned = burnEntries.length ? burnEntries.reduce((sum, a) => sum + a.calories, 0) : null;
     if (meals.length === 0) {
       return { day, target, low: null, high: null, representative: null, relation: null, water, burned };

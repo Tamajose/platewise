@@ -67,7 +67,9 @@ const id = "11111111-1111-4111-8111-111111111111";
 
 Deno.test("a steps entry needs steps and a workout needs minutes", () => {
   assert.ok(activityInput.safeParse({ id, kind: "steps", steps: 8000, calories: 320 }).success);
-  assert.ok(activityInput.safeParse({ id, kind: "workout", minutes: 30, calories: 250, label: "Run" }).success);
+  assert.ok(
+    activityInput.safeParse({ id, kind: "workout", minutes: 30, calories: 250, label: "Run" }).success,
+  );
   assert.ok(!activityInput.safeParse({ id, kind: "steps", calories: 320 }).success);
   assert.ok(!activityInput.safeParse({ id, kind: "workout", steps: 100, calories: 250 }).success);
   assert.ok(!activityInput.safeParse({ id, kind: "steps", steps: 8000, calories: 0 }).success);
