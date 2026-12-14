@@ -13,14 +13,17 @@ import {
 import { compareInput, nearbyInput } from "../domain/decision.ts";
 import type { Services } from "../domain/ports.ts";
 import {
+  activityInput,
   correctionInput,
   editWaterInput,
   energy,
   energyInput,
   type Overview,
   summaryFacts,
+  journeyGoalInput,
   waterInput,
   weekly,
+  weightInput,
 } from "../domain/progress.ts";
 import { cached } from "../infra/cache.ts";
 import {
@@ -49,6 +52,12 @@ export const actions = {
   log_water: waterInput,
   edit_water: editWaterInput,
   delete_water: z.strictObject({ id: uuid }),
+  journey: z.strictObject({}),
+  log_activity: activityInput,
+  delete_activity: z.strictObject({ id: uuid }),
+  log_weight: weightInput,
+  delete_weight: z.strictObject({ id: uuid }),
+  set_journey_goal: journeyGoalInput,
   estimate_energy: energyInput,
   correction_consent: z.strictObject({ enabled: z.boolean() }),
   share_correction: correctionInput,
@@ -164,6 +173,14 @@ export async function run<A extends ActionName>(
     case "edit_water":
     case "delete_water":
       return await rpc(admin, "pw_water_write", { p_user: uid, p_action: action, p_data: input });
+    case "journey":
+      return await rpc(client, "pw_journey");
+    case "log_activity":
+    case "delete_activity":
+    case "log_weight":
+    case "delete_weight":
+    case "set_journey_goal":
+      return await rpc(admin, "pw_journey_write", { p_user: uid, p_action: action, p_data: input });
     case "estimate_energy":
       return energy(await rpc<Overview>(client, "pw_overview"), input as z.infer<typeof energyInput>);
     case "correction_consent":

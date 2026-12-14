@@ -112,6 +112,24 @@ export function energy(overview: Overview, input: z.infer<typeof energyInput>) {
 }
 export const waterInput = z.strictObject({ id: uuid, amount_ml: z.number().int().min(1).max(2000) });
 export const editWaterInput = waterInput.extend({ expected_updated_at: z.iso.datetime({ offset: true }) });
+/** One calorie-burn entry typed in by the person: a day's steps or a workout. */
+export const activityInput = z.strictObject({
+  id: uuid,
+  kind: z.enum(["steps", "workout"]),
+  steps: z.number().int().min(1).max(100000).nullable().default(null),
+  minutes: z.number().int().min(1).max(1440).nullable().default(null),
+  calories: z.number().int().min(1).max(10000),
+  label: z.string().trim().max(60).nullable().default(null),
+}).refine((x) => x.kind === "steps" ? x.steps !== null : x.minutes !== null, "Add the steps or minutes.");
+export const weightInput = z.strictObject({
+  id: uuid,
+  weight_kg: z.number().min(30).max(350).multipleOf(0.1),
+});
+/** The person's own goals. Either may be empty; the app never suggests one. */
+export const journeyGoalInput = z.strictObject({
+  goal_weight_kg: z.number().min(30).max(350).multipleOf(0.1).nullable(),
+  daily_burn_kcal: z.number().int().min(50).max(5000).nullable(),
+});
 export const correctionInput = z.strictObject({
   id: uuid,
   food_key: z.enum(["rice", "dal", "egg", "chana", "roti", "khichuri"]),

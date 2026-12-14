@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
-import { energy, energyInput, type Overview, summaryFacts, weekly } from "./progress.ts";
+import {
+  activityInput,
+  energy,
+  energyInput,
+  journeyGoalInput,
+  type Overview,
+  summaryFacts,
+  weekly,
+  weightInput,
+} from "./progress.ts";
 
 const fixture: Overview = {
   local_day: "2026-11-22",
@@ -52,4 +61,22 @@ Deno.test("Mifflin–St Jeor uses resting energy and a separate activity factor"
   });
   assert.equal(energyInput.safeParse({ ...p, age: 18 }).success, false);
   assert.equal(energyInput.safeParse({ ...p, eligible: false }).success, false);
+});
+
+const id = "11111111-1111-4111-8111-111111111111";
+
+Deno.test("a steps entry needs steps and a workout needs minutes", () => {
+  assert.ok(activityInput.safeParse({ id, kind: "steps", steps: 8000, calories: 320 }).success);
+  assert.ok(activityInput.safeParse({ id, kind: "workout", minutes: 30, calories: 250, label: "Run" }).success);
+  assert.ok(!activityInput.safeParse({ id, kind: "steps", calories: 320 }).success);
+  assert.ok(!activityInput.safeParse({ id, kind: "workout", steps: 100, calories: 250 }).success);
+  assert.ok(!activityInput.safeParse({ id, kind: "steps", steps: 8000, calories: 0 }).success);
+});
+
+Deno.test("weight and goal entries keep to a sensible range", () => {
+  assert.ok(weightInput.safeParse({ id, weight_kg: 72.4 }).success);
+  assert.ok(!weightInput.safeParse({ id, weight_kg: 12 }).success);
+  assert.ok(!weightInput.safeParse({ id, weight_kg: 72.45 }).success);
+  assert.ok(journeyGoalInput.safeParse({ goal_weight_kg: null, daily_burn_kcal: null }).success);
+  assert.ok(!journeyGoalInput.safeParse({ goal_weight_kg: 70, daily_burn_kcal: 10 }).success);
 });
