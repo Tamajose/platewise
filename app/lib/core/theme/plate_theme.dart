@@ -52,6 +52,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
     required this.amberLine,
     required this.red,
     required this.terracotta,
+    required this.burn,
     required this.fieldEdge,
     required this.buttonEdge,
   });
@@ -63,6 +64,9 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
   final Color forest, onForest;
   final Color deep, sage, lime, blue, water;
   final Color amberInk, amber, amberLine, red, terracotta;
+
+  /// Orange for calories burned, apart from the green used for intake.
+  final Color burn;
   final Color fieldEdge, buttonEdge;
 
   static const light = PlatePalette(
@@ -84,6 +88,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
     amberLine: Color(0xFFE9D7AC),
     red: PlateColors.red,
     terracotta: PlateColors.terracotta,
+    burn: Color(0xFFD9640A),
     fieldEdge: Color(0xFFA0B3A3),
     buttonEdge: Color(0xFFD9DFD8),
   );
@@ -107,6 +112,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
     amberLine: Color(0xFF5A4719),
     red: Color(0xFFF08A83),
     terracotta: Color(0xFFE9825F),
+    burn: Color(0xFFFFA05C),
     fieldEdge: Color(0xFF5B6E63),
     buttonEdge: Color(0xFF3F5047),
   );
@@ -137,6 +143,7 @@ class PlatePalette extends ThemeExtension<PlatePalette> {
       amberLine: mix(amberLine, other.amberLine),
       red: mix(red, other.red),
       terracotta: mix(terracotta, other.terracotta),
+      burn: mix(burn, other.burn),
       fieldEdge: mix(fieldEdge, other.fieldEdge),
       buttonEdge: mix(buttonEdge, other.buttonEdge),
     );

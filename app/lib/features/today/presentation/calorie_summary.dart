@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/domain.dart';
@@ -25,56 +23,38 @@ class CalorieSummary extends StatelessWidget {
     final style = Theme.of(context).textTheme;
     final muted = style.bodySmall?.copyWith(color: context.palette.muted);
     // The ring grows with the text size, so the number and label always fit.
-    final ringSize =
-        176 * MediaQuery.textScalerOf(context).scale(14).clamp(14, 24) / 14;
+    final ringSize = progressRingSize(context);
     final label = target == null
         ? context.tr('kcal logged')
         : aboveTarget
         ? context.tr('kcal above target')
         : context.tr('kcal remaining');
-    final ring = Semantics(
-      label: progress == null
+    final ring = ProgressRing(
+      progress: progress ?? 0,
+      color: accent,
+      size: ringSize,
+      semanticLabel: progress == null
           ? null
           : context.tr('{p0} percent of target logged', {
               'p0': (progress * 100).round(),
             }),
-      child: SizedBox.square(
-        dimension: ringSize,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: (progress ?? 0).clamp(0, 1).toDouble()),
-          duration: reducedMotion(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 700),
-          curve: const Cubic(0.23, 1, 0.32, 1),
-          builder: (context, value, child) => CustomPaint(
-            painter: _RingPainter(
-              value: value,
-              color: accent,
-              track: context.palette.line,
-            ),
-            child: child,
-          ),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 26),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: AnimatedCount(
-                      value: remaining?.abs() ?? consumed,
-                      builder: (context, shown) => Text(
-                        context.number(shown),
-                        style: style.displaySmall?.copyWith(color: accent),
-                      ),
-                    ),
-                  ),
-                  Text(label, textAlign: TextAlign.center, style: muted),
-                ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AnimatedCount(
+                value: remaining?.abs() ?? consumed,
+                builder: (context, shown) => Text(
+                  context.number(shown),
+                  style: style.displaySmall?.copyWith(color: accent),
+                ),
               ),
             ),
-          ),
+            Text(label, textAlign: TextAlign.center, style: muted),
+          ],
         ),
       ),
     );
@@ -155,39 +135,4 @@ class _Stat extends StatelessWidget {
       ],
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter({
-    required this.value,
-    required this.color,
-    required this.track,
-  });
-  final double value;
-  final Color color, track;
-
-  static const _width = 12.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(_width / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _width
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, 0, math.pi * 2, false, paint..color = track);
-    if (value > 0) {
-      canvas.drawArc(
-        rect,
-        -math.pi / 2,
-        math.pi * 2 * value,
-        false,
-        paint..color = color,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.color != color || old.track != track;
 }

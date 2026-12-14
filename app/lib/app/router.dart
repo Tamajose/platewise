@@ -26,6 +26,7 @@ import '../features/sms/presentation/sms_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/today/presentation/today_screen.dart';
 import '../features/water/presentation/water_quick_add.dart';
+import '../features/journey/presentation/journey_screen.dart';
 import '../features/weekly/presentation/progress_screen.dart';
 import '../features/water/presentation/water_screen.dart';
 import 'branch_stack.dart';
@@ -61,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => TodayScreen(
                   waterQuickAdd: (log, goal) =>
                       WaterQuickAdd(log, goal, compact: true),
+                  burned: (_) => const JourneyView(),
                 ),
               ),
             ],

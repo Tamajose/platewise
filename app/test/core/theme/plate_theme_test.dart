@@ -44,6 +44,17 @@ void main() {
     });
   });
 
+  test('the burn orange is clear enough for large numbers and the ring', () {
+    // Large text and graphics need 3:1.
+    for (final (name, fg, bg) in [
+      ('light on canvas', PlatePalette.light.burn, PlateColors.canvas),
+      ('light on surface', PlatePalette.light.burn, PlateColors.surface),
+      ('dark on canvas', PlatePalette.dark.burn, PlatePalette.dark.canvas),
+    ]) {
+      expect(_contrast(fg, bg), greaterThanOrEqualTo(3), reason: name);
+    }
+  });
+
   test('theme uses the neutral canvas and one sans family for every style', () {
     final theme = plateTheme();
     expect(theme.scaffoldBackgroundColor, PlateColors.canvas);

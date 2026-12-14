@@ -35,6 +35,17 @@ final userChangesProvider = StreamProvider<String?>(
   (ref) => const Stream.empty(),
 );
 
+/// Whether the person's data lives on a server, where it can change without
+/// this app doing anything, such as a meal logged by text message. Demo data
+/// only changes here. The live composition sets it to true.
+final remoteDataProvider = Provider<bool>((ref) => false);
+
+/// Emits when the person's meals or water change somewhere else. The default
+/// never emits; the live composition overrides it with the database feed.
+final dataChangesProvider = StreamProvider<void>(
+  (ref) => const Stream<void>.empty(),
+);
+
 /// Tests override this to get predictable identifiers.
 final idGeneratorProvider = Provider<IdGenerator>((ref) => newId);
 

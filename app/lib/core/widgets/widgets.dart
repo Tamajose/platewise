@@ -15,4 +15,5 @@ export 'layout.dart';
 export 'media.dart';
 export 'motion.dart';
 export 'nutrient_breakdown.dart';
+export 'progress_ring.dart';
 export 'states.dart';

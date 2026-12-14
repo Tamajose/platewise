@@ -11,6 +11,7 @@ import '../core/data/api/api_client.dart';
 import '../core/data/auth/auth_session.dart';
 import '../core/data/core_providers.dart';
 import '../core/data/demo/demo_store.dart';
+import '../core/data/live_changes.dart';
 import '../core/data/media/demo_media_storage.dart';
 import '../core/data/profile/profile_repositories.dart';
 import '../core/data/media/image_picker_photo_picker.dart';
@@ -34,6 +35,8 @@ import '../features/settings/data/settings_repositories.dart';
 import '../features/sms/data/sms_providers.dart';
 import '../features/sms/data/sms_repositories.dart';
 import '../features/today/data/today_providers.dart';
+import '../features/journey/data/journey_providers.dart';
+import '../features/journey/data/journey_repositories.dart';
 import '../features/water/data/water_providers.dart';
 import '../features/weekly/data/weekly_providers.dart';
 import '../features/weekly/data/weekly_repositories.dart';
@@ -79,7 +82,8 @@ Future<List<Override>> composeOverrides(
   SupabaseConnector connect = connectSupabase,
 }) async {
   if (config.demo) {
-    final store = DemoStore(preferences ?? SharedPreferencesAsync());
+    final prefs = preferences ?? SharedPreferencesAsync();
+    final store = DemoStore(prefs);
     return [
       configProvider.overrideWithValue(config),
       sessionRepositoryProvider.overrideWithValue(DemoSessionRepository(store)),
@@ -106,6 +110,7 @@ Future<List<Override>> composeOverrides(
       ),
       todayRepositoryProvider.overrideWithValue(DemoTodayRepository(store)),
       waterRepositoryProvider.overrideWithValue(DemoWaterRepository(store)),
+      journeyRepositoryProvider.overrideWithValue(DemoJourneyRepository(prefs)),
       weeklyRepositoryProvider.overrideWithValue(DemoWeeklyRepository(store)),
       profileRepositoryProvider.overrideWithValue(DemoProfileRepository(store)),
       settingsRepositoryProvider.overrideWithValue(
@@ -170,6 +175,8 @@ Future<List<Override>> composeOverrides(
     accountRepositoryProvider.overrideWithValue(
       LiveAccountRepository(SupabaseAuthBackend(auth)),
     ),
+    remoteDataProvider.overrideWithValue(true),
+    dataChangesProvider.overrideWith((ref) => liveDataChanges(client)),
     userChangesProvider.overrideWith(
       (ref) => client.auth.onAuthStateChange.map(
         (change) => change.session?.user.id,
@@ -177,6 +184,7 @@ Future<List<Override>> composeOverrides(
     ),
     todayRepositoryProvider.overrideWithValue(LiveTodayRepository(api)),
     waterRepositoryProvider.overrideWithValue(LiveWaterRepository(api)),
+    journeyRepositoryProvider.overrideWithValue(LiveJourneyRepository(api)),
     weeklyRepositoryProvider.overrideWithValue(LiveWeeklyRepository(api)),
     profileRepositoryProvider.overrideWithValue(LiveProfileRepository(api)),
     settingsRepositoryProvider.overrideWithValue(
