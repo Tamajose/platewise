@@ -10,6 +10,7 @@ import 'package:platewise/features/onboarding/data/onboarding_providers.dart';
 import 'package:platewise/features/onboarding/data/onboarding_repositories.dart';
 import 'package:platewise/features/settings/data/settings_providers.dart';
 import 'package:platewise/features/settings/data/settings_repositories.dart';
+import 'package:platewise/core/widgets/widgets.dart';
 import 'package:platewise/features/settings/domain/energy.dart';
 import 'package:platewise/features/settings/domain/settings_repository.dart';
 import 'package:platewise/features/settings/domain/settings_rules.dart';
@@ -189,7 +190,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Settings and privacy'));
+      await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       return (store, settings);
     }
@@ -294,49 +295,14 @@ void main() {
       expect(settings.calls, isEmpty);
     });
 
-    testWidgets(
-      'the energy estimate needs its inputs, then can become the target',
-      (tester) async {
-        final (store, _) = await open(tester);
-        await tester.tap(find.byTooltip('Back'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Estimate adult energy needs'));
-        await tester.pumpAndSettle();
-        expect(
-          tester
-              .widget<FilledButton>(
-                find.widgetWithText(FilledButton, 'Calculate estimate'),
-              )
-              .onPressed,
-          isNull,
-        );
-        await tester.tap(find.byType(Checkbox));
-        await tester.pump();
-        await tester.enterText(
-          find.widgetWithText(TextField, 'Age in years'),
-          '30',
-        );
-        await tester.tap(find.byType(DropdownButtonFormField<String>).last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Mostly seated, little exercise').last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Calculate estimate'));
-        await tester.pumpAndSettle();
-        expect(find.text('1,550–2,150 kcal per day'), findsOneWidget);
-        await tester.tap(find.text('Review as a daily target'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Confirm target'));
-        await tester.pumpAndSettle();
-        expect((await store.read()).profile!.target, 1850);
-        expect(find.text('Daily target updated'), findsOneWidget);
-      },
-    );
-
-    testWidgets('credits list the team', (tester) async {
+    testWidgets('has no language toggle, credits or account card', (
+      tester,
+    ) async {
       await open(tester);
-      await tester.tap(find.text('Credits and licenses'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Flutter development'), findsOneWidget);
+      expect(find.byType(LanguageToggle), findsNothing);
+      expect(find.text('Credits and licenses'), findsNothing);
+      expect(find.text('Manage account'), findsNothing);
+      expect(find.byType(ThemeToggle), findsOneWidget);
     });
   });
 }

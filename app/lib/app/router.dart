@@ -19,8 +19,6 @@ import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/profile/presentation/profile_form.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/correction_screen.dart';
-import '../features/settings/presentation/credits_screen.dart';
-import '../features/settings/presentation/energy_screen.dart';
 import '../features/settings/presentation/export_screen.dart';
 import '../features/sms/presentation/sms_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -120,11 +118,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ReviewScreen(state.extra! as ReviewArgs),
       ),
       GoRoute(path: Routes.water, builder: (_, _) => const WaterScreen()),
-      GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: Routes.profile,
+        builder: (_, _) => ProfileScreen(account: () => const AccountSection()),
+      ),
       GoRoute(path: Routes.export, builder: (_, _) => const ExportScreen()),
       GoRoute(path: Routes.sms, builder: (_, _) => const SmsScreen()),
-      GoRoute(path: Routes.energy, builder: (_, _) => const EnergyScreen()),
-      GoRoute(path: Routes.credits, builder: (_, _) => const CreditsScreen()),
       GoRoute(
         path: Routes.correction,
         builder: (_, _) => const CorrectionScreen(),
@@ -135,11 +134,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           initialSignIn: state.uri.queryParameters['mode'] == 'signin',
         ),
       ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (_, _) =>
-            SettingsScreen(account: () => const AccountSection()),
-      ),
+      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
     ],
   );
   ref.onDispose(router.dispose);

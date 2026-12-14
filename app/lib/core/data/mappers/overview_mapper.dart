@@ -1,5 +1,6 @@
 import '../../domain/domain.dart';
 import '../json.dart';
+import 'activity_mapper.dart';
 import 'meal_mapper.dart';
 import 'profile_mapper.dart';
 
@@ -32,6 +33,8 @@ Overview overviewFromJson(Json json) => Overview(
   meals: jsonRows(json['meals']).map(savedMealFromJson).toList(),
   targets: jsonRows(json['targets']).map(targetSnapshotFromJson).toList(),
   water: jsonRows(json['water']).map(waterEntryFromJson).toList(),
+  activities: jsonRows(json['activities']).map(activityFromJson).toList(),
+  weights: jsonRows(json['weights']).map(weightFromJson).toList(),
   localDay: json['local_day'] == null
       ? null
       : DateTime.parse('${json['local_day']}T00:00Z'),

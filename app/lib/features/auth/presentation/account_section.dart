@@ -11,35 +11,37 @@ import '../data/account_providers.dart';
 import '../domain/account_info.dart';
 import 'account_controller.dart';
 
-/// The account card on the settings page: who is signed in, how to manage the
-/// account, and how to sign out.
+/// Asks before signing out, with a warning for a guest log that cannot be
+/// reopened, then returns to the welcome screen.
+Future<void> signOutWithConfirmation(
+  BuildContext context,
+  WidgetRef ref,
+  AccountInfo account,
+) async {
+  final yes = await ConfirmationSheet.ask(
+    context,
+    title: context.tr('Sign out?'),
+    message: account.guest
+        ? context.tr(
+            'This is a guest log. Without a linked email it cannot be reopened after you sign out. Link an email first to keep it.',
+          )
+        : context.tr('You can reopen this account by signing in again.'),
+    action: context.tr('Sign out'),
+    danger: account.guest,
+  );
+  if (!yes || !context.mounted) return;
+  final done = await ref
+      .read(accountControllerProvider(false).notifier)
+      .signOut();
+  // Nothing of the old account is left to show, so go straight to the
+  // welcome screen, which the gate would choose anyway.
+  if (done && context.mounted) context.go(Routes.welcome);
+}
+
+/// The account card on the profile page: who is signed in and how to manage the
+/// account.
 class AccountSection extends ConsumerWidget {
   const AccountSection({super.key});
-
-  Future<void> signOut(
-    BuildContext context,
-    WidgetRef ref,
-    AccountInfo account,
-  ) async {
-    final yes = await ConfirmationSheet.ask(
-      context,
-      title: context.tr('Sign out?'),
-      message: account.guest
-          ? context.tr(
-              'This is a guest log. Without a linked email it cannot be reopened after you sign out. Link an email first to keep it.',
-            )
-          : context.tr('You can reopen this account by signing in again.'),
-      action: context.tr('Sign out'),
-      danger: account.guest,
-    );
-    if (!yes || !context.mounted) return;
-    final done = await ref
-        .read(accountControllerProvider(false).notifier)
-        .signOut();
-    // Nothing of the old account is left to show, so go straight to the
-    // welcome screen, which the gate would choose anyway.
-    if (done && context.mounted) context.go(Routes.welcome);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,14 +104,6 @@ class AccountSection extends ConsumerWidget {
                     await context.push(Routes.account);
                     if (context.mounted) ref.invalidate(accountProvider);
                   },
-                ),
-                const SizedBox(height: 8),
-                SecondaryButton(
-                  context.tr('Sign out'),
-                  icon: Icons.logout_rounded,
-                  onPressed: state.busy
-                      ? null
-                      : () => signOut(context, ref, account),
                 ),
               ],
             ),

@@ -38,6 +38,8 @@ class StatsExport {
     for (final entry in [
       ...overview.meals.map((m) => localTime(m.at, overview.zone)),
       ...overview.water.map((w) => localTime(w.at, overview.zone)),
+      ...overview.activities.map((a) => localTime(a.at, overview.zone)),
+      ...overview.weights.map((w) => localTime(w.at, overview.zone)),
     ]) {
       final age = today.difference(dayAt(entry)).inDays + 1;
       if (first == null || age > first) first = age;
@@ -76,7 +78,7 @@ class StatsExport {
   /// Calories are estimates, so each day carries its range and its midpoint.
   String toCsv() {
     final out = StringBuffer(
-      'date,target_kcal,meals,kcal_low,kcal_high,kcal_estimate,target_comparison,water_ml\r\n',
+      'date,target_kcal,meals,kcal_low,kcal_high,kcal_estimate,target_comparison,water_ml,kcal_burned,weight_kg\r\n',
     );
     for (final row in rows) {
       final log = row.log;
@@ -90,6 +92,8 @@ class StatsExport {
           log.logged ? log.representative : '',
           log.targetRelation?.toLowerCase() ?? '',
           log.waterMl,
+          log.hasActivity ? log.burned : '',
+          log.weightKg ?? '',
         ].join(','),
       );
       out.write('\r\n');

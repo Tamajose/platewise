@@ -80,3 +80,27 @@ Deno.test("weight and goal entries keep to a sensible range", () => {
   assert.ok(journeyGoalInput.safeParse({ goal_weight_kg: null, daily_burn_kcal: null }).success);
   assert.ok(!journeyGoalInput.safeParse({ goal_weight_kg: 70, daily_burn_kcal: 10 }).success);
 });
+
+Deno.test("logged activity is counted by the person's own day and added to the facts", () => {
+  const withBurn: Overview = {
+    ...fixture,
+    activities: [
+      { logged_at: "2026-11-21T10:00:00Z", calories: 300 },
+      { logged_at: "2026-11-21T11:00:00Z", calories: 100 },
+      { logged_at: "2026-11-20T10:00:00Z", calories: 200 },
+    ],
+  };
+  const aggregate = weekly(withBurn);
+  assert.equal(aggregate.active_days, 2);
+  assert.equal(aggregate.burned_mean, 300);
+  assert.equal(aggregate.days.at(-2)!.burned, 400);
+  const facts = summaryFacts(aggregate);
+  assert.ok(facts.includes("You logged activity on 2 of 7 days."));
+  assert.ok(facts.includes("Logged activity burned about 300 kcal on average on those days."));
+});
+
+Deno.test("without activity there are no activity facts", () => {
+  const aggregate = weekly(fixture);
+  assert.equal(aggregate.active_days, 0);
+  assert.ok(!summaryFacts(aggregate).some((f) => f.includes("activity")));
+});

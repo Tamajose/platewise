@@ -110,6 +110,16 @@ class ProgressScreen extends ConsumerWidget {
                                 },
                               ),
                             ),
+                          if (report.burnAverage != null)
+                            Text(
+                              context.tr(
+                                'Mean calories burned: {p0} kcal on {p1} days.',
+                                {
+                                  'p0': context.number(report.burnAverage!),
+                                  'p1': report.active.length,
+                                },
+                              ),
+                            ),
                           Text(
                             context.tr(
                               'A partial log cannot establish what you ate for the whole day.',

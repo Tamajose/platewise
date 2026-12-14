@@ -225,7 +225,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Settings and privacy'));
+      await tester.tap(find.text('Profile and goals'));
       await tester.pumpAndSettle();
       if (!demo) {
         await tester.tap(find.byIcon(Icons.manage_accounts_outlined));
@@ -337,20 +337,43 @@ void main() {
       expect(find.text('The email or password did not match.'), findsOneWidget);
     });
 
-    testWidgets('the profile page shows the details', (tester) async {
+    testWidgets('You is a short list with sign out, and no profile summary', (
+      tester,
+    ) async {
       await open(tester);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('You'), findsWidgets);
-      expect(find.text('2,000 kcal'), findsOneWidget);
-      expect(find.text('170 cm'), findsOneWidget);
-      expect(find.text('70.0 kg'), findsOneWidget);
+      final titles = [
+        'Profile and goals',
+        'Progress',
+        'Text messages',
+        'Find a nutritionist',
+        'Export stats',
+        'Settings',
+      ];
+      final tops = [for (final t in titles) tester.getTopLeft(find.text(t)).dy];
+      expect(tops, [...tops]..sort(), reason: 'the rows are in this order');
+      expect(find.text('Water log'), findsNothing);
+      expect(find.text('2,000 kcal'), findsNothing);
+      expect(find.text('170 cm'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Sign out'), findsOneWidget);
+    });
+
+    testWidgets('the profile page has the account card but not sign out', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Account'), findsWidgets);
       expect(find.text('Sign out'), findsNothing);
     });
 
-    testWidgets('settings has the account card and signs out', (tester) async {
+    testWidgets('You signs a signed-in account out after asking', (
+      tester,
+    ) async {
       final (accounts, _) = await open(tester);
       accounts.info = (
         guest: false,
@@ -360,7 +383,8 @@ void main() {
       );
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Account'), findsWidgets);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
@@ -370,6 +394,8 @@ void main() {
 
     testWidgets('a guest is warned before signing out', (tester) async {
       await open(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));

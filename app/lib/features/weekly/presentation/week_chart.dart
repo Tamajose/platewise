@@ -20,7 +20,10 @@ class WeekChart extends StatelessWidget {
     final days = report.days;
     final maximum = days.fold<int>(
       1000,
-      (v, d) => math.max(v, math.max(d.representative, d.target ?? 0)),
+      (v, d) => math.max(
+        v,
+        math.max(math.max(d.representative, d.burned), d.target ?? 0),
+      ),
     );
     final maxY = (maximum / 500).ceil() * 500.0 + 500;
     final date = context.dateFormat('EEE');
@@ -28,7 +31,7 @@ class WeekChart extends StatelessWidget {
       'p0': days
           .map(
             (d) =>
-                '${date.format(d.day)} ${d.logged ? context.tr('{p0} kcal logged', {'p0': d.representative}) : context.tr('no meals logged')}, ${d.target == null ? context.tr('no target') : context.tr('{p0} kcal target', {'p0': d.target})}',
+                '${date.format(d.day)} ${d.logged ? context.tr('{p0} kcal logged', {'p0': d.representative}) : context.tr('no meals logged')}, ${d.hasActivity ? '${context.tr('{p0} kcal burned', {'p0': d.burned})}, ' : ''}${d.target == null ? context.tr('no target') : context.tr('{p0} kcal target', {'p0': d.target})}',
           )
           .join('. '),
     });
@@ -43,6 +46,8 @@ class WeekChart extends StatelessWidget {
             runSpacing: 4,
             children: [
               _Legend(context.palette.forest, 'Logged estimate'),
+              if (days.any((d) => d.hasActivity))
+                _Legend(context.palette.burn, 'Calories burned'),
               _Legend(
                 context.palette.muted.withValues(alpha: .6),
                 'Historical target',
@@ -128,6 +133,15 @@ class WeekChart extends StatelessWidget {
                                   top: Radius.circular(4),
                                 ),
                               ),
+                              if (days.any((d) => d.hasActivity))
+                                BarChartRodData(
+                                  toY: days[i].burned.toDouble(),
+                                  color: context.palette.burn,
+                                  width: 9,
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(4),
+                                  ),
+                                ),
                               BarChartRodData(
                                 toY: days[i].target?.toDouble() ?? 0,
                                 color: context.palette.muted.withValues(
@@ -178,6 +192,10 @@ class WeekChart extends StatelessWidget {
                         else
                           context.tr('{p0} kcal target', {
                             'p0': context.number(day.target!),
+                          }),
+                        if (day.hasActivity)
+                          context.tr('{p0} kcal burned', {
+                            'p0': context.number(day.burned),
                           }),
                         if (day.targetRelation != null)
                           context.tr(day.targetRelation!),

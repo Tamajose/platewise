@@ -33,9 +33,7 @@ const screens = {
   'water': '/water',
   'profile': '/profile',
   'settings': '/settings',
-  'energy estimate': '/energy',
   'text messages': '/sms',
-  'credits': '/credits',
   'correction': '/correction',
   'account': '/account',
 };

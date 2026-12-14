@@ -106,8 +106,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tap(tester, destination('You'));
-      expect(find.text('Demo on this device'), findsOneWidget);
-      await tap(tester, find.text('Settings and privacy'));
+      await tap(tester, find.text('Settings'));
       expect(find.text('Settings and privacy'), findsOneWidget);
 
       // Clearing the demo returns to the welcome screen, and a fresh profile

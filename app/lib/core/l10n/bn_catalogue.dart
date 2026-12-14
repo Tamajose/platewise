@@ -1049,4 +1049,21 @@ const Map<String, String> bnCatalogue = {
   'Coming soon': 'শীঘ্রই আসছে',
   'We are building a list of nutritionists you can contact. The people below are samples that show how it will look.': 'আমরা যোগাযোগ করার মতো পুষ্টিবিদদের একটি তালিকা তৈরি করছি। নিচের ব্যক্তিরা নমুনা মাত্র, তালিকাটি দেখতে কেমন হবে তা বোঝাতে।',
   'Nutritionists': 'পুষ্টিবিদ',
+  'You logged activity on {p0} of 7 days.':
+      '৭ দিনের মধ্যে {p0} দিন কাজকর্মের হিসাব রেখেছেন।',
+  'Logged activity burned about {p0} kcal on average on those days.':
+      'হিসাব রাখা সেই দিনগুলোতে গড়ে প্রায় {p0} ক্যালরি খরচ হয়েছে।',
+  'Calories burned': 'খরচ হওয়া ক্যালরি',
+  '{p0} kcal burned': '{p0} ক্যালরি খরচ হয়েছে',
+  'Mean calories burned: {p0} kcal on {p1} days.':
+      'গড়ে খরচ হওয়া ক্যালরি: {p1} দিনে {p0} ক্যালরি।',
+  'Profile and goals': 'প্রোফাইল ও লক্ষ্য',
+  'Account, body measures and daily targets':
+      'অ্যাকাউন্ট, শরীরের মাপ ও দৈনিক লক্ষ্য',
+  'Daily calories, water and activity as a spreadsheet':
+      'দৈনিক ক্যালরি, পানি ও কাজকর্ম স্প্রেডশিট আকারে',
+  'Appearance, data and deletion': 'চেহারা, তথ্য ও মুছে ফেলা',
+  'Change the language with the button at the top of any screen. It sets the app and the AI\'s answers.': 'ভাষা বদলাতে যেকোনো পর্দার উপরের বোতামটি ব্যবহার করুন। এটি অ্যাপ ও এআইয়ের উত্তরের ভাষা ঠিক করে।',
+  'Your profile': 'আপনার প্রোফাইল',
+  'Edit profile': 'প্রোফাইল সম্পাদনা',
 };

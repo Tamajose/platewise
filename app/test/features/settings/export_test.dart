@@ -30,6 +30,23 @@ Overview history() => Overview(
   localDay: today,
   meals: [mealOn(0, 500), mealOn(0, 700), mealOn(9, 900)],
   water: [WaterEntry('w', DateTime.utc(2026, 6, 28, 8), 250, 'r')],
+  activities: [
+    ActivityEntry(
+      id: 'a',
+      at: DateTime.utc(2026, 6, 30, 5),
+      kind: ActivityKind.steps,
+      steps: 8000,
+      calories: 280,
+    ),
+    ActivityEntry(
+      id: 'b',
+      at: DateTime.utc(2026, 6, 30, 7),
+      kind: ActivityKind.workout,
+      minutes: 30,
+      calories: 220,
+    ),
+  ],
+  weights: [WeightEntry('k', DateTime.utc(2026, 6, 29, 5), 71.4)],
 );
 
 class FakeExportSettings implements SettingsRepository {
@@ -90,11 +107,13 @@ void main() {
       ).toCsv().trim().split('\r\n');
       expect(
         lines.first,
-        'date,target_kcal,meals,kcal_low,kcal_high,kcal_estimate,target_comparison,water_ml',
+        'date,target_kcal,meals,kcal_low,kcal_high,kcal_estimate,target_comparison,water_ml,kcal_burned,weight_kg',
       );
       expect(lines, hasLength(8));
-      expect(lines.last, '2026-06-30,2000,2,350,450,1200,below,0');
-      expect(lines[lines.length - 3], '2026-06-28,2000,0,,,,,250');
+      // Burned calories add up for the day, and a day without any stays blank.
+      expect(lines.last, '2026-06-30,2000,2,350,450,1200,below,0,500,');
+      expect(lines[lines.length - 3], '2026-06-28,2000,0,,,,,250,,');
+      expect(lines[lines.length - 2], '2026-06-29,2000,0,,,,,0,,71.4');
     });
 
     test('is named for the days it holds', () {

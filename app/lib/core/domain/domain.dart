@@ -1,6 +1,7 @@
 /// Entities and rules shared by more than one feature. Pure Dart.
 library;
 
+export 'activity.dart';
 export 'budget_fit.dart';
 export 'budget_policy.dart';
 export 'calorie_range.dart';

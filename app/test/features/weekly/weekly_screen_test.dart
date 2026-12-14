@@ -6,6 +6,7 @@ import 'package:platewise/core/domain/domain.dart';
 import 'package:platewise/core/theme/plate_theme.dart';
 import 'package:platewise/features/weekly/data/weekly_providers.dart';
 import 'package:platewise/features/weekly/data/weekly_repositories.dart';
+import 'package:platewise/features/weekly/domain/weekly_report.dart';
 import 'package:platewise/features/weekly/domain/weekly_repository.dart';
 import 'package:platewise/features/weekly/presentation/progress_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +60,42 @@ void main() {
     expect((await DemoWeeklyRepository(store).summary()).state, 'insufficient');
   });
 
+  test(
+    'burned calories become weekly facts, in the same words as the server',
+    () {
+      final base = twoDays();
+      final today = base.todayDate;
+      ActivityEntry burn(String id, DateTime day, int kcal) => ActivityEntry(
+        id: id,
+        at: DateTime.utc(day.year, day.month, day.day, 6),
+        kind: ActivityKind.workout,
+        minutes: 30,
+        calories: kcal,
+      );
+      final report = WeeklyReport(
+        base
+            .copyWith(
+              activities: [
+                burn('a', today, 300),
+                burn('b', today, 100),
+                burn('c', dayAt(today, -1), 200),
+              ],
+            )
+            .week,
+      );
+      expect(report.active, hasLength(2));
+      expect(report.burnAverage, 300);
+      expect(report.facts, contains('You logged activity on 2 of 7 days.'));
+      expect(
+        report.facts,
+        contains(
+          'Logged activity burned about 300 kcal on average on those days.',
+        ),
+      );
+      expect(WeeklyReport(base.week).facts.join(), isNot(contains('activity')));
+    },
+  );
+
   Future<(Rig, FakeWeekly)> show(
     WidgetTester tester,
     Overview data, {
@@ -92,6 +129,36 @@ void main() {
     expect(find.text('0 / 7 days'), findsOneWidget);
     expect(find.text('Unavailable'), findsWidgets);
     expect(find.text('More logs needed'), findsOneWidget);
+  });
+
+  testWidgets('Progress shows the burn when there is some', (tester) async {
+    final base = twoDays();
+    final today = base.todayDate;
+    await show(
+      tester,
+      base.copyWith(
+        activities: [
+          ActivityEntry(
+            id: 'a',
+            at: DateTime.utc(today.year, today.month, today.day, 6),
+            kind: ActivityKind.steps,
+            steps: 8000,
+            calories: 320,
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Calories burned'), findsOneWidget);
+    expect(
+      find.textContaining('Mean calories burned: 320 kcal on 1 days.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without any burn Progress looks as it did', (tester) async {
+    await show(tester, twoDays());
+    expect(find.text('Calories burned'), findsNothing);
+    expect(find.textContaining('Mean calories burned'), findsNothing);
   });
 
   testWidgets('two logged days show coverage, averages and nutrients', (

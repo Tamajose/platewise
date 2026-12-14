@@ -83,7 +83,14 @@ Future<List<Override>> composeOverrides(
 }) async {
   if (config.demo) {
     final prefs = preferences ?? SharedPreferencesAsync();
-    final store = DemoStore(prefs);
+    final journey = DemoJourneyRepository(prefs);
+    final store = DemoStore(
+      prefs,
+      extras: () async {
+        final data = await journey.load();
+        return (activities: data.activities, weights: data.weights);
+      },
+    );
     return [
       configProvider.overrideWithValue(config),
       sessionRepositoryProvider.overrideWithValue(DemoSessionRepository(store)),
@@ -110,7 +117,7 @@ Future<List<Override>> composeOverrides(
       ),
       todayRepositoryProvider.overrideWithValue(DemoTodayRepository(store)),
       waterRepositoryProvider.overrideWithValue(DemoWaterRepository(store)),
-      journeyRepositoryProvider.overrideWithValue(DemoJourneyRepository(prefs)),
+      journeyRepositoryProvider.overrideWithValue(journey),
       weeklyRepositoryProvider.overrideWithValue(DemoWeeklyRepository(store)),
       profileRepositoryProvider.overrideWithValue(DemoProfileRepository(store)),
       settingsRepositoryProvider.overrideWithValue(

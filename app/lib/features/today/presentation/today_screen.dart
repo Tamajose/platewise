@@ -118,7 +118,33 @@ class TodayScreen extends ConsumerWidget {
               AdaptiveColumns(
                 primary: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [CalorieSummary(today)],
+                  children: [
+                    CalorieSummary(today),
+                    if (burned != null && today.hasActivity) ...[
+                      const SizedBox(height: 8),
+                      // A plain link to the Burned half, with today's total.
+                      Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            Icons.local_fire_department_outlined,
+                            color: context.palette.burn,
+                          ),
+                          title: Text(context.tr('Burned today')),
+                          subtitle: Text(
+                            context.tr('{p0} kcal', {
+                              'p0': context.number(today.burned),
+                            }),
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => ref
+                              .read(todayViewProvider.notifier)
+                              .choose(TodayView.burned),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 secondary: water ?? const SizedBox.shrink(),
               ),

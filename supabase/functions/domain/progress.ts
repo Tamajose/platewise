@@ -13,6 +13,8 @@ export type Overview = {
   profile: { timezone: string; height_cm: number; weight_kg: number } | null;
   meals: Saved[];
   water: { logged_at: string; amount_ml: number }[];
+  /** Calories the person logged as burned. Older responses may not have it. */
+  activities?: { logged_at: string; calories: number }[];
   targets: { effective_on: string; target_kcal: number | null }[];
 };
 function offsetDate(day: string, offset: number) {
@@ -30,8 +32,10 @@ export function weekly(overview: Overview) {
       (sum, entry) => sum + entry.amount_ml,
       0,
     );
+    const burnEntries = (overview.activities ?? []).filter((a) => dayKey(new Date(a.logged_at), zone) === day);
+    const burned = burnEntries.length ? burnEntries.reduce((sum, a) => sum + a.calories, 0) : null;
     if (meals.length === 0) {
-      return { day, target, low: null, high: null, representative: null, relation: null, water };
+      return { day, target, low: null, high: null, representative: null, relation: null, water, burned };
     }
     const low = meals.reduce((sum, m) => sum + m.calorie_low, 0);
     const high = meals.reduce((sum, m) => sum + m.calorie_high, 0);
@@ -44,6 +48,7 @@ export function weekly(overview: Overview) {
       representative,
       relation: target === null ? null : high < target ? "below" : low > target ? "above" : "overlaps",
       water,
+      burned,
     };
   });
   const logged = days.filter((x) => x.representative !== null);
@@ -55,8 +60,14 @@ export function weekly(overview: Overview) {
   const targetMean = paired.length
     ? Math.round(paired.reduce((n, d) => n + d.target!, 0) / paired.length)
     : null;
+  const active = days.filter((d) => d.burned !== null);
+  const burnMean = active.length
+    ? Math.round(active.reduce((n, d) => n + d.burned!, 0) / active.length)
+    : null;
   return {
     days,
+    active_days: active.length,
+    burned_mean: burnMean,
     logged_days: logged.length,
     days_with_logged_target: paired.length,
     overlapping_days: paired.filter((x) => x.relation === "overlaps").length,
@@ -83,6 +94,12 @@ export function summaryFacts(aggregate: ReturnType<typeof weekly>) {
     facts.push(
       "The recorded calorie range overlapped the target on " + aggregate.overlapping_days + " of " +
         aggregate.days_with_logged_target + " logged days with a target.",
+    );
+  }
+  if (aggregate.active_days > 0) {
+    facts.push("You logged activity on " + aggregate.active_days + " of 7 days.");
+    facts.push(
+      "Logged activity burned about " + aggregate.burned_mean + " kcal on average on those days.",
     );
   }
   if (aggregate.water_logged_days > 0) {

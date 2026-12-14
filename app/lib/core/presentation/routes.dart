@@ -21,8 +21,6 @@ abstract final class Routes {
   static const account = '/account';
   static const export = '/export';
   static const sms = '/sms';
-  static const energy = '/energy';
-  static const credits = '/credits';
   static const correction = '/correction';
   static const signIn = '/account?mode=signin';
 }

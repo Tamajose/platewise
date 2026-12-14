@@ -15,13 +15,25 @@ import '../../../core/l10n/l10n.dart';
 /// Units, body measurements, local day, optional target and water goal. Used to
 /// set up a new profile and to edit an existing one.
 class ProfileForm extends ConsumerStatefulWidget {
-  const ProfileForm({super.key, this.initial, required this.onSaved});
+  const ProfileForm({
+    super.key,
+    this.initial,
+    required this.onSaved,
+    this.header,
+    this.footer,
+  });
 
   /// The profile being edited, or null when setting one up.
   final Profile? initial;
 
   /// Called after the profile was saved.
   final VoidCallback onSaved;
+
+  /// Widgets shown above the form, such as the account card.
+  final List<Widget>? header;
+
+  /// Widgets shown below the save button, such as a cancel button.
+  final List<Widget>? footer;
 
   @override
   ConsumerState<ProfileForm> createState() => _ProfileFormState();
@@ -133,6 +145,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
       key: formKey,
       child: PageScroll(
         children: [
+          ...?widget.header,
           PageHeading(
             widget.initial == null
                 ? context.tr('Set up your profile')
@@ -362,6 +375,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             onPressed: save,
             busy: busy,
           ),
+          ...?widget.footer,
         ],
       ),
     );

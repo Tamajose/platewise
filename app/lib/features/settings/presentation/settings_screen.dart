@@ -12,12 +12,9 @@ import '../data/export_providers.dart';
 import 'settings_controller.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// Account, language, privacy and data deletion. The account card belongs to
-/// another feature, so the app passes it in as [account].
+/// Appearance, privacy and data deletion.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key, this.account});
-
-  final Widget Function()? account;
+  const SettingsScreen({super.key});
 
   void say(BuildContext context, String message) =>
       ScaffoldMessenger.of(context)
@@ -126,10 +123,6 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ] else ...[
-                    if (account != null) ...[
-                      account!(),
-                      const SizedBox(height: 26),
-                    ],
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -148,11 +141,9 @@ class SettingsScreen extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           context.tr(
-                            "Language of the app and of the AI's answers.",
+                            "Change the language with the button at the top of any screen. It sets the app and the AI's answers.",
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        const LanguageToggle(),
                         const SizedBox(height: 10),
                         Text(
                           context.tr('Bangla text analysis: {p0}', {
@@ -300,21 +291,6 @@ class SettingsScreen extends ConsumerWidget {
                             child: Text(context.tr('Delete account')),
                           ),
                       ],
-                    ),
-                    const Divider(height: 40),
-                    Material(
-                      type: MaterialType.transparency,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(context.tr('Credits and licenses')),
-                        subtitle: Text(
-                          context.tr(
-                            'Team, datasets and open-source libraries',
-                          ),
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(Routes.credits),
-                      ),
                     ),
                   ],
                 ],

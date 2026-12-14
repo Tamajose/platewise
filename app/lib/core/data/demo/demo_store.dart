@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/activity.dart';
 import '../../domain/overview.dart';
 import '../json.dart';
 import '../mappers/overview_mapper.dart';
@@ -10,7 +11,14 @@ import '../mappers/overview_mapper.dart';
 /// feature's demo repository reads and changes it here, so changes made in one
 /// feature show up in the others.
 class DemoStore {
-  DemoStore(this._preferences);
+  /// [extras] supplies the burn log and weight check-ins, which another
+  /// feature keeps. They are added to what [read] returns but never saved
+  /// here, so each stays in one place.
+  DemoStore(this._preferences, {this.extras});
+
+  final Future<({List<ActivityEntry> activities, List<WeightEntry> weights})>
+  Function()?
+  extras;
 
   /// The preferences key. It matches earlier builds, so existing browser
   /// profiles keep their demo data.
@@ -24,7 +32,10 @@ class DemoStore {
   /// The current data. The first call loads it from preferences.
   Future<Overview> read() async {
     await (_load ??= _readFromPreferences());
-    return _state;
+    final more = await extras?.call();
+    return more == null
+        ? _state
+        : _state.copyWith(activities: more.activities, weights: more.weights);
   }
 
   /// Applies [transform] and saves the result. Updates run one at a time in

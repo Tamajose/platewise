@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/presentation/failure_message.dart';
+import '../../../core/presentation/session_state.dart';
 import '../data/journey_providers.dart';
 import '../domain/journey.dart';
 
@@ -18,6 +19,8 @@ class JourneyActions {
       return failureMessage(e);
     } finally {
       _ref.invalidate(journeyProvider);
+      // Today and Progress show the burn too.
+      _ref.invalidate(overviewProvider);
     }
   }
 

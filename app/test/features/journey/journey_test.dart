@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platewise/app/app.dart';
+import 'package:platewise/core/data/demo/demo_store.dart';
 import 'package:platewise/core/domain/domain.dart';
 import 'package:platewise/features/journey/data/journey_mapper.dart';
 import 'package:platewise/features/journey/data/journey_providers.dart';
@@ -129,6 +130,28 @@ void main() {
     );
   });
 
+  test(
+    'the demo overview carries the burn log and weights, without saving them',
+    () async {
+      final prefs = SharedPreferencesAsync();
+      final repo = DemoJourneyRepository(prefs);
+      await repo.saveActivity(steps('a', DateTime.utc(2026, 6, 1), 200));
+      await repo.saveWeight(WeightEntry('w', DateTime.utc(2026, 6, 1), 70));
+      final store = DemoStore(
+        prefs,
+        extras: () async {
+          final data = await repo.load();
+          return (activities: data.activities, weights: data.weights);
+        },
+      );
+      final overview = await store.read();
+      expect(overview.activities.single.calories, 200);
+      expect(overview.weights.single.kg, 70);
+      // The store itself keeps neither, so the journey stays the only owner.
+      expect((await DemoStore(prefs).read()).activities, isEmpty);
+    },
+  );
+
   group('screen', () {
     Future<DemoJourneyRepository> open(WidgetTester tester) async {
       tester.view.physicalSize = const Size(700, 2400);
@@ -143,6 +166,10 @@ void main() {
           localDay: today,
         ),
       );
+      // The real app adds the burn log to the overview; so does this fake.
+      final base = rig.overviews.value;
+      rig.overviews.source = () async =>
+          base.copyWith(activities: (await repo.load()).activities);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -195,6 +222,27 @@ void main() {
       expect(find.text('8,000 steps'), findsOneWidget);
       expect(find.text('280'), findsWidgets);
       expect(find.text('Nothing logged in the last seven days.'), findsNothing);
+    });
+
+    testWidgets('Intake links to today\'s burn once there is some', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Log activity'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Steps walked'),
+        '8000',
+      );
+      await tester.tap(find.text('Save activity'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Intake'));
+      await tester.pumpAndSettle();
+      expect(find.text('Burned today'), findsOneWidget);
+      expect(find.text('280 kcal'), findsOneWidget);
+      await tester.tap(find.text('Burned today'));
+      await tester.pumpAndSettle();
+      expect(find.text('Last 7 days'), findsOneWidget);
     });
 
     testWidgets('a workout needs minutes and calories', (tester) async {

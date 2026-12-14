@@ -222,7 +222,7 @@ void main() {
       expect(find.text('Choose a search area'), findsOneWidget);
       await tester.tap(tab('You'));
       await tester.pumpAndSettle();
-      expect(find.text('Edit profile and goals'), findsOneWidget);
+      expect(find.text('Profile and goals'), findsOneWidget);
       await tester.tap(tab('Today'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('This week'));
@@ -316,7 +316,7 @@ void main() {
       expect(tester.widget<NavigationRail>(rail).destinations, hasLength(4));
       await tester.tap(inRail('You'));
       await tester.pumpAndSettle();
-      expect(find.text('Edit profile and goals'), findsOneWidget);
+      expect(find.text('Profile and goals'), findsOneWidget);
       expect(tester.widget<NavigationRail>(rail).selectedIndex, 3);
     });
 
