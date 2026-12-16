@@ -79,9 +79,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ref
           .watch(overviewProvider)
           .whenAnimated(
-            loading: () => PageScroll(
-              children: [LoadingState(context.tr('Loading settings…'))],
-            ),
+            loading: () => const PageLoading(),
             error: (e, _) => PageScroll(
               children: [
                 ErrorState(

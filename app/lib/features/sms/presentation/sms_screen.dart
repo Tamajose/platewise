@@ -20,8 +20,7 @@ class SmsScreen extends ConsumerWidget {
     body: ref
         .watch(smsControllerProvider)
         .whenAnimated(
-          loading: () =>
-              PageScroll(children: [LoadingState(context.tr('Loading…'))]),
+          loading: () => const PageLoading(),
           error: (e, _) => PageScroll(
             children: [
               ErrorState(

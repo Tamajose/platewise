@@ -58,8 +58,7 @@ class TodayScreen extends ConsumerWidget {
         ? TodayView.intake
         : ref.watch(todayViewProvider);
     return state.whenAnimated(
-      loading: () =>
-          PageScroll(children: [LoadingState(context.tr('Opening your log…'))]),
+      loading: () => const PageLoading(),
       error: (e, _) => PageScroll(
         children: [
           ErrorState(

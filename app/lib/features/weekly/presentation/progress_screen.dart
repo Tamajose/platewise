@@ -18,9 +18,7 @@ class ProgressScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ref
       .watch(overviewProvider)
       .whenAnimated(
-        loading: () => PageScroll(
-          children: [LoadingState(context.tr('Loading weekly progress…'))],
-        ),
+        loading: () => const PageLoading(),
         error: (e, _) => PageScroll(
           children: [
             ErrorState(

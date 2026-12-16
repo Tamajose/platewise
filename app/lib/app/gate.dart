@@ -6,7 +6,6 @@ import '../core/presentation/failure_message.dart';
 import '../core/presentation/session_state.dart';
 import '../core/widgets/widgets.dart';
 import 'entry_route.dart';
-import '../core/l10n/l10n.dart';
 
 /// The first screen: opens a private session, then sends the person to where
 /// they belong. Shows why when the session cannot open.
@@ -21,17 +20,16 @@ class AppGate extends ConsumerWidget {
     }
     return Scaffold(
       appBar: AppBar(title: const Wordmark()),
-      body: PageScroll(
-        children: [
-          if (state.hasError)
-            ErrorState(
-              failureMessage(state.error!),
-              retry: () => ref.invalidate(overviewProvider),
+      body: state.hasError
+          ? PageScroll(
+              children: [
+                ErrorState(
+                  failureMessage(state.error!),
+                  retry: () => ref.invalidate(overviewProvider),
+                ),
+              ],
             )
-          else
-            LoadingState(context.tr('Opening PlateWise…')),
-        ],
-      ),
+          : const PageLoading(message: 'Opening PlateWise…'),
     );
   }
 

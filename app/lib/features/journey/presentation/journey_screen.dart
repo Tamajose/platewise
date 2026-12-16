@@ -25,7 +25,7 @@ class JourneyView extends ConsumerWidget {
     return ref
         .watch(journeyProvider)
         .whenAnimated(
-          loading: () => LoadingState(context.tr('Loading your journey…')),
+          loading: () => const PageLoading(),
           error: (e, _) => ErrorState(
             failureMessage(e),
             retry: () => ref.invalidate(journeyProvider),

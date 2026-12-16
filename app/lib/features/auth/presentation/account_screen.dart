@@ -112,11 +112,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           : ref
                 .watch(accountProvider)
                 .when(
-                  loading: () => PageScroll(
-                    children: [
-                      LoadingState(context.tr('Checking your account…')),
-                    ],
-                  ),
+                  loading: () => const PageLoading(),
                   error: (e, _) => PageScroll(
                     children: [
                       ErrorState(

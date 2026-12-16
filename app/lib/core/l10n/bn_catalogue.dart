@@ -1066,4 +1066,5 @@ const Map<String, String> bnCatalogue = {
   'Change the language with the button at the top of any screen. It sets the app and the AI\'s answers.': 'ভাষা বদলাতে যেকোনো পর্দার উপরের বোতামটি ব্যবহার করুন। এটি অ্যাপ ও এআইয়ের উত্তরের ভাষা ঠিক করে।',
   'Your profile': 'আপনার প্রোফাইল',
   'Edit profile': 'প্রোফাইল সম্পাদনা',
+  'Loading your plate…': 'আপনার প্লেট লোড হচ্ছে…',
 };

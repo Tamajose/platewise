@@ -52,9 +52,7 @@ class WaterScreen extends ConsumerWidget {
     body: ref
         .watch(overviewProvider)
         .whenAnimated(
-          loading: () => PageScroll(
-            children: [LoadingState(context.tr('Loading your water log…'))],
-          ),
+          loading: () => const PageLoading(),
           error: (e, _) => PageScroll(
             children: [
               ErrorState(

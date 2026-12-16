@@ -31,9 +31,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     body: ref
         .watch(overviewProvider)
         .whenAnimated(
-          loading: () => PageScroll(
-            children: [LoadingState(context.tr('Loading your profile…'))],
-          ),
+          loading: () => const PageLoading(),
           error: (e, _) => PageScroll(
             children: [
               ErrorState(
