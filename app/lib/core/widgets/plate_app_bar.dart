@@ -6,9 +6,18 @@ import '../theme/plate_theme.dart';
 /// bar and not as part of the page, and room at both ends so the logo, back
 /// arrow and the language and theme buttons do not touch the window's edge.
 class PlateAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const PlateAppBar({super.key, this.title, this.actions = const []});
+  const PlateAppBar({
+    super.key,
+    this.title,
+    this.leading,
+    this.actions = const [],
+  });
 
   final Widget? title;
+
+  /// A button before the title, such as a custom back button. Without one the
+  /// bar shows the usual back arrow whenever there is a page to go back to.
+  final Widget? leading;
   final List<Widget> actions;
 
   static const double height = 64;
@@ -33,6 +42,7 @@ class PlateAppBar extends StatelessWidget implements PreferredSizeWidget {
           scrolledUnderElevation: 0,
           toolbarHeight: height,
           titleSpacing: wide ? 8 : 12,
+          leading: leading,
           title: title,
           actions: [
             ...actions,

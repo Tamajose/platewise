@@ -89,92 +89,109 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         const DisclaimerNotice(),
       ],
     );
-    return Scaffold(
-      appBar: PlateAppBar(
-        title: const Wordmark(),
-        actions: [
-          const LanguageSwitchButton(),
-          const ThemeSwitchButton(),
-          if (demo)
-            const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Center(child: DemoModeTag()),
-            ),
-        ],
-      ),
-      body: form
-          ? widget.profileForm(() => context.go(Routes.today))
-          : LayoutBuilder(
-              builder: (context, size) {
-                final wide =
-                    size.maxWidth >= 745 &&
-                    MediaQuery.textScalerOf(context).scale(14) <= 20;
-                final detail = Text(
-                  context.tr(
-                    'Compare portions and calorie ranges. Review each estimate before saving it to your daily log.',
-                  ),
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: context.palette.muted,
-                    fontSize: wide ? 18 : null,
-                  ),
-                );
-                if (!wide) {
-                  return PageScroll(
-                    children: [
-                      _Headline(large: false),
-                      const SizedBox(height: 10),
-                      detail,
-                      const SizedBox(height: 20),
-                      const FoodPicture(editorial: true, height: 220),
-                      const SizedBox(height: 22),
-                      actions(),
-                    ],
+    return PopScope(
+      canPop: !form,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => form = false);
+      },
+      child: Scaffold(
+        appBar: PlateAppBar(
+          leading: form
+              ? IconButton(
+                  tooltip: context.tr('Back'),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  onPressed: () => setState(() => form = false),
+                )
+              : null,
+          title: const Wordmark(),
+          actions: [
+            const LanguageSwitchButton(),
+            const ThemeSwitchButton(),
+            if (demo)
+              const Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Center(child: DemoModeTag()),
+              ),
+          ],
+        ),
+        body: form
+            ? widget.profileForm(() => context.go(Routes.today))
+            : LayoutBuilder(
+                builder: (context, size) {
+                  final wide =
+                      size.maxWidth >= 745 &&
+                      MediaQuery.textScalerOf(context).scale(14) <= 20;
+                  final detail = Text(
+                    context.tr(
+                      'Compare portions and calorie ranges. Review each estimate before saving it to your daily log.',
+                    ),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: context.palette.muted,
+                      fontSize: wide ? 18 : null,
+                    ),
                   );
-                }
-                // On a wide window the text and the picture share the whole
-                // height, centred, instead of hugging the top.
-                final pictureHeight = (size.maxHeight - 140).clamp(
-                  420.0,
-                  640.0,
-                );
-                return CenteredScroll(
-                  maxWidth: 1240,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _Headline(large: true),
-                            const SizedBox(height: 18),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: detail,
-                            ),
-                            const SizedBox(height: 36),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: actions(),
-                            ),
-                          ],
+                  if (!wide) {
+                    return PageScroll(
+                      children: [
+                        _Headline(large: false),
+                        const SizedBox(height: 10),
+                        detail,
+                        const SizedBox(height: 20),
+                        const FoodPicture(editorial: true, height: 220),
+                        const SizedBox(height: 22),
+                        actions(),
+                      ],
+                    );
+                  }
+                  // On a wide window the text and the picture share the whole
+                  // height, centred, instead of hugging the top.
+                  final pictureHeight = (size.maxHeight - 140).clamp(
+                    420.0,
+                    640.0,
+                  );
+                  return CenteredScroll(
+                    maxWidth: 1240,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _Headline(large: true),
+                              const SizedBox(height: 18),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 480,
+                                ),
+                                child: detail,
+                              ),
+                              const SizedBox(height: 36),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 480,
+                                ),
+                                child: actions(),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 64),
-                      Expanded(
-                        flex: 6,
-                        child: FoodPicture(
-                          editorial: true,
-                          height: pictureHeight,
+                        const SizedBox(width: 64),
+                        Expanded(
+                          flex: 6,
+                          child: FoodPicture(
+                            editorial: true,
+                            height: pictureHeight,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+      ),
     );
   }
 }

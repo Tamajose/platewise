@@ -216,6 +216,19 @@ void main() {
       expect(find.text('Demo mode'), findsOneWidget);
     });
 
+    testWidgets('the profile form has a way back to the welcome screen', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.text('Try it for free'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set up your profile'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Set up your profile'), findsNothing);
+      expect(find.text('Try it for free'), findsOneWidget);
+    });
+
     testWidgets('plans sit behind a link, not on the welcome screen', (
       tester,
     ) async {
