@@ -10,11 +10,16 @@ class FoodPicture extends StatelessWidget {
     this.bytes,
     this.url,
     this.editorial = false,
+    this.asset,
     this.height = 155,
   });
   final Uint8List? bytes;
   final String? url;
   final bool editorial;
+
+  /// A bundled picture to show in place of the default editorial one, for
+  /// screens that need a different mood from the landing page.
+  final String? asset;
   final double height;
   @override
   Widget build(BuildContext context) {
@@ -41,9 +46,11 @@ class FoodPicture extends StatelessWidget {
           )
         : editorial
         ? Image.asset(
-            'assets/images/platewise-hero.webp',
+            asset ?? 'assets/images/platewise-hero.webp',
             fit: BoxFit.cover,
-            alignment: const Alignment(.28, 0),
+            alignment: asset == null
+                ? const Alignment(.28, 0)
+                : Alignment.center,
             excludeFromSemantics: true,
             errorBuilder: error,
           )

@@ -235,7 +235,7 @@ void main() {
     ) async {
       await show(tester, overview(profile: false));
       expect(
-        find.text("Know what's on your plate before you eat it."),
+        find.textContaining("what's on your plate", findRichText: true),
         findsOneWidget,
       );
     });
@@ -371,7 +371,7 @@ void main() {
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(
-        find.text("Know what's on your plate before you eat it."),
+        find.textContaining("what's on your plate", findRichText: true),
         findsOneWidget,
       );
     });

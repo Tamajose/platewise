@@ -19,7 +19,7 @@ class AppGate extends ConsumerWidget {
       _goWhenSettled(context, entryRoute(state.requireValue));
     }
     return Scaffold(
-      appBar: AppBar(title: const Wordmark()),
+      appBar: const PlateAppBar(title: Wordmark()),
       body: state.hasError
           ? PageScroll(
               children: [

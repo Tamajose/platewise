@@ -57,7 +57,7 @@ void main() {
 
       // A new person meets the welcome screen and opens the sample day.
       expect(
-        find.text("Know what's on your plate before you eat it."),
+        find.textContaining("what's on your plate", findRichText: true),
         findsOneWidget,
       );
       await tapText(tester, 'Explore a sample day');
@@ -114,7 +114,7 @@ void main() {
       await tapText(tester, 'Clear demo data');
       await tap(tester, find.widgetWithText(FilledButton, 'Delete data'));
       expect(
-        find.text("Know what's on your plate before you eat it."),
+        find.textContaining("what's on your plate", findRichText: true),
         findsOneWidget,
       );
       await tapText(tester, 'Try it for free');

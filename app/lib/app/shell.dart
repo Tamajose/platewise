@@ -66,7 +66,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Scaffold(
       appBar: wide
           ? null
-          : AppBar(
+          : PlateAppBar(
               title: const Wordmark(),
               // Language and appearance stay one tap away.
               actions: [

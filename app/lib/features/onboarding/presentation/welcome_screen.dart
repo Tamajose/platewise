@@ -6,6 +6,7 @@ import '../../../core/data/core_providers.dart';
 import '../../../core/presentation/failure_message.dart';
 import '../../../core/presentation/routes.dart';
 import '../../../core/presentation/session_state.dart';
+import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/onboarding_providers.dart';
 import '../../../core/l10n/l10n.dart';
@@ -55,50 +56,41 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final offersSample = ref
         .watch(onboardingRepositoryProvider)
         .offersSampleDay;
-    final heading = PageHeading(
-      context.tr("Know what's on your plate before you eat it."),
-      detail: context.tr(
-        'Compare portions and calorie ranges. Review each estimate before saving it to your daily log.',
-      ),
-      prominent: true,
-    );
-    final actions = Column(
+    Widget actions() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (error != null) ...[
           ErrorState(error!, retry: sample),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
         ],
         PrimaryButton(
           context.tr('Try it for free'),
           icon: Icons.arrow_forward_rounded,
           onPressed: busy ? null : () => setState(() => form = true),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         if (offersSample)
           SecondaryButton(
             context.tr('Explore a sample day'),
             onPressed: busy ? null : sample,
           )
         else
-          TextButton(
+          SecondaryButton(
+            context.tr('Sign in to an existing account'),
             onPressed: () => context.push(Routes.signIn),
-            child: Text(context.tr('Sign in to an existing account')),
           ),
         if (busy) LoadingState(context.tr('Opening sample day…')),
-        const SizedBox(height: 6),
-        Center(
-          child: TextButton(
-            onPressed: () => context.push(Routes.plans),
-            child: Text(context.tr('See plans')),
-          ),
+        const SizedBox(height: 14),
+        SecondaryButton(
+          context.tr('See plans'),
+          onPressed: () => context.push(Routes.plans),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 22),
         const DisclaimerNotice(),
       ],
     );
     return Scaffold(
-      appBar: AppBar(
+      appBar: PlateAppBar(
         title: const Wordmark(),
         actions: [
           const LanguageSwitchButton(),
@@ -112,58 +104,120 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       ),
       body: form
           ? widget.profileForm(() => context.go(Routes.today))
-          : PageScroll(
-              maxWidth: 1080,
-              children: [
-                LayoutBuilder(
-                  builder: (context, size) {
-                    final wide =
-                        size.maxWidth >= 745 &&
-                        MediaQuery.textScalerOf(context).scale(14) <= 20;
-                    if (wide) {
-                      return Row(
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 460,
-                                    ),
-                                    child: heading,
-                                  ),
-                                ),
-                                const SizedBox(height: 25),
-                                actions,
-                              ],
+          : LayoutBuilder(
+              builder: (context, size) {
+                final wide =
+                    size.maxWidth >= 745 &&
+                    MediaQuery.textScalerOf(context).scale(14) <= 20;
+                final detail = Text(
+                  context.tr(
+                    'Compare portions and calorie ranges. Review each estimate before saving it to your daily log.',
+                  ),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: context.palette.muted,
+                    fontSize: wide ? 18 : null,
+                  ),
+                );
+                if (!wide) {
+                  return PageScroll(
+                    children: [
+                      _Headline(large: false),
+                      const SizedBox(height: 10),
+                      detail,
+                      const SizedBox(height: 20),
+                      const FoodPicture(editorial: true, height: 220),
+                      const SizedBox(height: 22),
+                      actions(),
+                    ],
+                  );
+                }
+                // On a wide window the text and the picture share the whole
+                // height, centred, instead of hugging the top.
+                final pictureHeight = (size.maxHeight - 140).clamp(
+                  420.0,
+                  640.0,
+                );
+                return CenteredScroll(
+                  maxWidth: 1240,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _Headline(large: true),
+                            const SizedBox(height: 18),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 480),
+                              child: detail,
                             ),
-                          ),
-                          const SizedBox(width: 42),
-                          const Expanded(
-                            flex: 5,
-                            child: FoodPicture(editorial: true, height: 420),
-                          ),
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        heading,
-                        const SizedBox(height: 20),
-                        const FoodPicture(editorial: true, height: 220),
-                        const SizedBox(height: 22),
-                        actions,
-                      ],
-                    );
-                  },
-                ),
-              ],
+                            const SizedBox(height: 36),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 480),
+                              child: actions(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 64),
+                      Expanded(
+                        flex: 6,
+                        child: FoodPicture(
+                          editorial: true,
+                          height: pictureHeight,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
+    );
+  }
+}
+
+/// The welcome headline, one phrase to a line, with the two words that carry
+/// it picked out in the accent colour and a heavier weight. The translation
+/// sets the line breaks and wraps the emphasised words in asterisks, so each
+/// language can order the sentence its own way.
+class _Headline extends StatelessWidget {
+  const _Headline({required this.large});
+
+  final bool large;
+
+  static const _source = "*Know*\nwhat's on your plate\n*before*\nyou eat it.";
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.tr(_source);
+    final base = Theme.of(context).textTheme.displayMedium
+        ?.copyWith(fontSize: large ? 64 : null, height: large ? 1.08 : null);
+    final spans = <InlineSpan>[];
+    final parts = text.split('*');
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].isEmpty) continue;
+      spans.add(
+        i.isOdd
+            ? TextSpan(
+                text: parts[i],
+                style: TextStyle(
+                  color: context.palette.forest,
+                  fontWeight: FontWeight.w800,
+                ),
+              )
+            : TextSpan(text: parts[i]),
+      );
+    }
+    return Semantics(
+      container: true,
+      header: true,
+      label: text.replaceAll('*', '').replaceAll('\n', ' '),
+      child: ExcludeSemantics(
+        child: Text.rich(TextSpan(children: spans), style: base),
+      ),
     );
   }
 }

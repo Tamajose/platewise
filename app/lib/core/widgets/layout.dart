@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/plate_theme.dart';
+import 'brand.dart';
 import 'language_toggle.dart';
+import 'plate_app_bar.dart';
 
 class PageScroll extends StatelessWidget {
   const PageScroll({
@@ -95,6 +97,39 @@ class AdaptiveColumns extends StatelessWidget {
   );
 }
 
+/// A page whose content sits in the middle of the window, both across and
+/// down, and scrolls only when it is taller than the window. For short pages
+/// on wide screens, such as sign-in, where a top-hugging column leaves the
+/// rest of the window empty.
+class CenteredScroll extends StatelessWidget {
+  const CenteredScroll({super.key, required this.child, this.maxWidth = 1080});
+  final Widget child;
+  final double maxWidth;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final wide = box.maxWidth >= 720;
+      return SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: Padding(
+                padding: wide
+                    ? const EdgeInsets.symmetric(horizontal: 48, vertical: 40)
+                    : const EdgeInsets.fromLTRB(20, 24, 20, 32),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 class Standalone extends StatelessWidget {
   const Standalone({
     super.key,
@@ -102,15 +137,21 @@ class Standalone extends StatelessWidget {
     required this.body,
     this.bottom,
     this.actions,
+    this.brand = false,
   });
   final String title;
   final Widget body;
   final Widget? bottom;
   final List<Widget>? actions;
+
+  /// Show the PlateWise logo and name in the bar instead of [title].
+  final bool brand;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+    appBar: PlateAppBar(
+      title: brand
+          ? const Wordmark()
+          : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [
         ...?actions,
         if (context

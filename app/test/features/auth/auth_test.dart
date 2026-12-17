@@ -437,5 +437,40 @@ void main() {
         expect(find.text('Today'), findsWidgets);
       },
     );
+
+    testWidgets('Back on sign-in from the welcome screen returns to it', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(700, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final rig = Rig(demo: false);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...rig.overrides,
+            accountRepositoryProvider.overrideWithValue(FakeAccounts()),
+            userChangesProvider.overrideWith(
+              (ref) => const Stream<String?>.empty(),
+            ),
+            onboardingRepositoryProvider.overrideWithValue(
+              const LiveOnboardingRepository(),
+            ),
+          ],
+          child: const PlateWiseApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign in to an existing account'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Open the log linked to your permanent account.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Try it for free'), findsOneWidget);
+      expect(find.text('Keep your guest log'), findsNothing);
+    });
   });
 }

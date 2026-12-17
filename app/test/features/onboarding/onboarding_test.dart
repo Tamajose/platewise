@@ -7,6 +7,7 @@ import 'package:platewise/core/domain/domain.dart';
 import 'package:platewise/features/onboarding/data/onboarding_providers.dart';
 import 'package:platewise/features/onboarding/data/onboarding_repositories.dart';
 import 'package:platewise/core/data/core_providers.dart';
+import 'package:platewise/features/auth/presentation/account_screen.dart';
 import 'package:platewise/core/data/profile/profile_repositories.dart';
 import 'package:platewise/features/profile/domain/profile_rules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -208,7 +209,7 @@ void main() {
     testWidgets('a new person sees the welcome screen', (tester) async {
       await open(tester);
       expect(
-        find.text("Know what's on your plate before you eat it."),
+        find.textContaining("what's on your plate", findRichText: true),
         findsOneWidget,
       );
       expect(find.text('Explore a sample day'), findsOneWidget);
@@ -238,7 +239,7 @@ void main() {
       expect(find.text('Explore a sample day'), findsNothing);
       await tester.tap(find.text('Sign in to an existing account'));
       await tester.pumpAndSettle();
-      expect(find.text('Account'), findsWidgets);
+      expect(find.byType(AccountScreen), findsOneWidget);
     });
 
     testWidgets('exploring a sample day opens Today with data', (tester) async {

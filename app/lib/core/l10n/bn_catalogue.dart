@@ -77,6 +77,7 @@ const Map<String, String> bnCatalogue = {
   'BMI {p0} · BMI is a screening measure and does not determine calorie needs.': 'বিএমআই {p0} · এটি স্বাস্থ্যঝুঁকি যাচাইয়ের প্রাথমিক সূচক, ক্যালরির চাহিদা নির্ধারণের উপায় নয়।',
   'BMI {p0} · {p1}': 'বিএমআই {p0} · {p1}',
   'Back to account options': 'অ্যাকাউন্টের অপশনে ফিরুন',
+  'Back': 'ফিরে যান',
   'Bangla': 'বাংলা',
   'Bangla analysis is unavailable. Try English or enter the estimate manually.': 'বাংলায় বিশ্লেষণ করা যাচ্ছে না। ইংরেজিতে চেষ্টা করুন অথবা নিজেই আনুমানিক হিসাব দিন।',
   'Bangla speech': 'বাংলায় বলুন',
@@ -965,8 +966,10 @@ const Map<String, String> bnCatalogue = {
   'Your day starts at midnight in this time zone.':
       'এই সময় অঞ্চলের মধ্যরাতে আপনার দিন শুরু হয়।',
   'Log': 'যোগ করুন',
-  'Know what\'s on your plate before you eat it.':
-      'আপনার প্লেটে কী আছে, খাওয়ার আগেই জানুন।',
+  "*Know*\nwhat's on your plate\n*before*\nyou eat it.":
+      'আপনার প্লেটে কী আছে,\n*খাওয়ার আগেই*\n*জানুন।*',
+  'Your plate, right where you left it.':
+      'আপনার প্লেট, ঠিক যেখানে রেখে গিয়েছিলেন।',
   'Plans': 'প্ল্যান',
   'Planned for a later release. Nothing is charged today.':
       'পরবর্তী সংস্করণের জন্য পরিকল্পিত। আজ কোনো অর্থ কাটা হয় না।',
