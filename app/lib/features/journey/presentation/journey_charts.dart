@@ -255,8 +255,11 @@ class WeightChart extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 24,
                     interval: span,
-                    getTitlesWidget: (v, meta) => Padding(
-                      padding: const EdgeInsets.only(top: 5),
+                    getTitlesWidget: (v, meta) => SideTitleWidget(
+                      meta: meta,
+                      space: 5,
+                      // Keep the first and last dates inside the chart.
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                       child: Text(
                         date.format(
                           first.toLocal().add(

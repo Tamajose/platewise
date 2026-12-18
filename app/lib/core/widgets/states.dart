@@ -80,9 +80,13 @@ class EmptyState extends StatelessWidget {
     this.message, {
     super.key,
     this.icon = Icons.ramen_dining_outlined,
+    this.action,
   });
   final String title, message;
   final IconData icon;
+
+  /// A button under the message, for the one thing to do next.
+  final Widget? action;
   @override
   Widget build(BuildContext context) => FadeSlideIn(
     offset: 6,
@@ -110,6 +114,7 @@ class EmptyState extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: context.palette.muted),
                 ),
+                if (action != null) ...[const SizedBox(height: 14), action!],
               ],
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/water_repository.dart';
 import '../../../core/l10n/l10n.dart';
@@ -67,7 +68,11 @@ class _WaterAmountDialogState extends State<_WaterAmountDialog> {
         onPressed: () => Navigator.pop(context),
         child: Text(context.tr('Cancel')),
       ),
-      PrimaryButton(context.tr('Save water'), onPressed: submit),
+      PrimaryButton(
+        context.tr('Save water'),
+        color: context.palette.blue,
+        onPressed: submit,
+      ),
     ],
   );
 }

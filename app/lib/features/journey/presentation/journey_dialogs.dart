@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/core_providers.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/journey.dart';
 import 'journey_actions.dart';
@@ -46,12 +47,12 @@ abstract class _EntryState<T extends ConsumerStatefulWidget>
           ),
         );
 
-  List<Widget> buttons(String label) => [
+  List<Widget> buttons(String label, {Color? color}) => [
     TextButton(
       onPressed: busy ? null : () => Navigator.pop(context),
       child: Text(context.tr('Cancel')),
     ),
-    PrimaryButton(label, onPressed: busy ? null : submit),
+    PrimaryButton(label, color: color, onPressed: busy ? null : submit),
   ];
 }
 
@@ -209,7 +210,7 @@ class _ActivityDialogState extends _EntryState<_ActivityDialog> {
         ],
       ),
     ),
-    actions: buttons(context.tr('Save activity')),
+    actions: buttons(context.tr('Save activity'), color: context.palette.burn),
   );
 }
 

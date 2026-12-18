@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:platewise/app/app.dart';
 import 'package:platewise/core/data/demo/demo_store.dart';
 import 'package:platewise/core/domain/domain.dart';
+import 'package:platewise/core/widgets/widgets.dart';
 import 'package:platewise/features/journey/data/journey_mapper.dart';
 import 'package:platewise/features/journey/data/journey_providers.dart';
 import 'package:platewise/features/journey/data/journey_repositories.dart';
@@ -11,7 +12,6 @@ import 'package:platewise/features/journey/domain/journey.dart';
 import 'package:platewise/features/onboarding/data/onboarding_providers.dart';
 import 'package:platewise/features/onboarding/data/onboarding_repositories.dart';
 import 'package:platewise/features/today/data/today_providers.dart';
-import 'package:platewise/features/today/presentation/today_screen.dart';
 import 'package:platewise/features/today/domain/today_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -185,9 +185,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Meals today'), findsOneWidget);
-      await tester.tap(
-        find.widgetWithText(SegmentedButton<TodayView>, 'Burned'),
-      );
+      await tester.tap(find.text('Burned'));
       await tester.pumpAndSettle();
       return repo;
     }
@@ -279,7 +277,13 @@ void main() {
       await tester.tap(find.text('Save goals'));
       await tester.pumpAndSettle();
       expect((await repo.load()).goal.dailyBurn, 400);
-      expect(find.text('400 kcal'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(Surface, 'Your goals'),
+          matching: find.text('400'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byTooltip('Weight entry actions'));
       await tester.pumpAndSettle();

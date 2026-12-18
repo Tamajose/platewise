@@ -87,186 +87,299 @@ class _Content extends ConsumerWidget {
       double.parse(displayWeight(kg, us: us).toStringAsFixed(1)),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          context.tr(
-            'Log what you burn and how your weight moves. Every number here is one you enter.',
+    final kcal = context.tr('kcal');
+
+    // Today's burn: the ring beside a short ledger, then the one thing to do.
+    final burnCard = Surface(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(context.tr('Burned today'), style: theme.titleMedium),
           ),
-          style: theme.bodyMedium?.copyWith(color: context.palette.muted),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          context.tr('Burned today'),
-          style: theme.bodyMedium?.copyWith(color: context.palette.muted),
-        ),
-        const SizedBox(height: 14),
-        _BurnRing(burned: burned, goal: goal.dailyBurn),
-        if (overview != null) ...[
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              _Figure(context.tr('Eaten'), context.number(eaten)),
-              _Figure(
-                context.tr('Eaten minus burned'),
-                context.number(eaten - burned),
-              ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 16),
-        PrimaryButton(
-          context.tr('Log activity'),
-          icon: Icons.directions_walk_rounded,
-          onPressed: () => askActivity(context, weightKg: weightKg),
-        ),
-        const Divider(height: 40),
-        SectionTitle(context.tr('Last 7 days')),
-        const SizedBox(height: 8),
-        BurnChart(journey: journey, today: today, zone: zone),
-        if (journey.activities.isNotEmpty) ...[
-          const Divider(height: 40),
-          SectionTitle(context.tr('Recent activity')),
-          const SizedBox(height: 4),
-          for (final a in journey.activities.reversed.take(8))
-            _Row(
-              icon: a.kind == ActivityKind.steps
-                  ? Icons.directions_walk_rounded
-                  : Icons.fitness_center_rounded,
-              title: a.kind == ActivityKind.steps
-                  ? context.tr('{p0} steps', {'p0': context.number(a.steps!)})
-                  : [
-                      a.label ?? context.tr('Workout'),
-                      context.tr('{p0} min', {
-                        'p0': context.number(a.minutes!),
-                      }),
-                    ].join(' · '),
-              subtitle:
-                  '${context.tr('{p0} kcal', {'p0': context.number(a.calories)})} · ${context.dateFormat('MMM d').format(localTime(a.at, zone))}',
-              menuLabel: context.tr('Activity entry actions'),
-              onRemove: () => remove(
-                context,
-                ref,
-                title: context.tr('Remove activity?'),
-                action: () => actions.removeActivity(a.id),
-              ),
-            ),
-        ],
-        const Divider(height: 40),
-        SectionTitle(context.tr('Weight')),
-        const SizedBox(height: 8),
-        if (latest == null)
-          EmptyState(
-            context.tr('No weight logged yet'),
-            context.tr('Add a check-in to see how it moves over time.'),
-            icon: Icons.monitor_weight_outlined,
-          )
-        else ...[
-          Text.rich(
-            TextSpan(
+          const SizedBox(height: 18),
+          _BurnRing(
+            burned: burned,
+            goal: goal.dailyBurn,
+            ledger: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextSpan(
-                  text: weightText(latest.kg),
-                  style: theme.headlineMedium,
-                ),
-                TextSpan(text: ' $unit', style: theme.titleMedium),
+                if (goal.dailyBurn != null) ...[
+                  LedgerLine(
+                    context.tr('Daily goal'),
+                    context.number(goal.dailyBurn!),
+                    unit: kcal,
+                  ),
+                  if (overview != null) const LedgerRule(),
+                ] else
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Text(
+                      context.tr('Set a daily burn goal to fill the ring.'),
+                      style: theme.bodySmall?.copyWith(
+                        color: context.palette.muted,
+                      ),
+                    ),
+                  ),
+                if (overview != null) ...[
+                  LedgerLine(
+                    context.tr('Eaten'),
+                    context.number(eaten),
+                    unit: kcal,
+                  ),
+                  const LedgerRule(),
+                  LedgerLine(
+                    context.tr('Eaten minus burned'),
+                    context.number(eaten - burned),
+                    unit: kcal,
+                  ),
+                ],
               ],
             ),
           ),
-          if (change != null)
-            Text(
-              change == 0
-                  ? context.tr('No change in the last 90 days')
-                  : context.tr('{p0} {p1} over the last 90 days', {
-                      'p0':
-                          '${change > 0 ? '+' : '−'}${context.number(double.parse(change.abs().toStringAsFixed(1)))}',
-                      'p1': unit,
-                    }),
-              style: theme.bodySmall,
-            ),
-          const SizedBox(height: 12),
-          WeightChart(weights: recentWeights, goalKg: goal.weightKg, us: us),
-        ],
-        const SizedBox(height: 12),
-        SecondaryButton(
-          context.tr('Log weight'),
-          icon: Icons.monitor_weight_outlined,
-          onPressed: () => askWeight(context, us: us),
-        ),
-        for (final w in journey.weights.reversed.take(4))
-          _Row(
-            icon: Icons.monitor_weight_outlined,
-            title: '${weightText(w.kg)} $unit',
-            subtitle: context.dateFormat('MMM d').format(localTime(w.at, zone)),
-            menuLabel: context.tr('Weight entry actions'),
-            onRemove: () => remove(
-              context,
-              ref,
-              title: context.tr('Remove weight entry?'),
-              action: () => actions.removeWeight(w.id),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            context.tr('Log activity'),
+            color: context.palette.burn,
+            icon: Icons.directions_walk_rounded,
+            onPressed: () => askActivity(context, weightKg: weightKg),
+          ),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: context.palette.line),
+          const SizedBox(height: 14),
+          CardNote(
+            context.tr(
+              'Log what you burn and how your weight moves. Every number here is one you enter.',
             ),
           ),
-        const Divider(height: 40),
-        SectionTitle(context.tr('Your goals')),
-        const SizedBox(height: 4),
-        Material(
-          type: MaterialType.transparency,
-          child: Column(
-            children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.tr('Goal weight')),
-                trailing: Text(
-                  goal.weightKg == null
-                      ? context.tr('Not set')
-                      : '${weightText(goal.weightKg!)} $unit',
-                ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.tr('Daily burn goal')),
-                trailing: Text(
-                  goal.dailyBurn == null
-                      ? context.tr('Not set')
-                      : context.tr('{p0} kcal', {
-                          'p0': context.number(goal.dailyBurn!),
-                        }),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        SecondaryButton(
-          context.tr('Set goals'),
-          icon: Icons.flag_outlined,
-          onPressed: () => askGoal(context, goal: goal, us: us),
-        ),
-        const SizedBox(height: 20),
-        const DisclaimerNotice(
-          text: 'Calories burned and weight are numbers you enter, and step burn is only an estimate. PlateWise does not suggest how much to burn or lose. For weight advice, speak to a healthcare professional.',
-        ),
-      ],
-    );
-  }
-}
-
-class _Figure extends StatelessWidget {
-  const _Figure(this.label, this.value);
-  final String label, value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: theme.titleLarge),
-          Text(label, style: theme.bodySmall),
         ],
       ),
+    );
+
+    final weekCard = Surface(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(context.tr('Last 7 days'), style: theme.titleMedium),
+          ),
+          const SizedBox(height: 12),
+          BurnChart(journey: journey, today: today, zone: zone),
+        ],
+      ),
+    );
+
+    final activity = journey.activities.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle(context.tr('Recent activity')),
+              const SizedBox(height: 4),
+              for (final a in journey.activities.reversed.take(8))
+                _Row(
+                  icon: a.kind == ActivityKind.steps
+                      ? Icons.directions_walk_rounded
+                      : Icons.fitness_center_rounded,
+                  title: a.kind == ActivityKind.steps
+                      ? context.tr('{p0} steps', {
+                          'p0': context.number(a.steps!),
+                        })
+                      : [
+                          a.label ?? context.tr('Workout'),
+                          context.tr('{p0} min', {
+                            'p0': context.number(a.minutes!),
+                          }),
+                        ].join(' · '),
+                  subtitle:
+                      '${context.tr('{p0} kcal', {'p0': context.number(a.calories)})} · ${context.dateFormat('MMM d').format(localTime(a.at, zone))}',
+                  menuLabel: context.tr('Activity entry actions'),
+                  onRemove: () => remove(
+                    context,
+                    ref,
+                    title: context.tr('Remove activity?'),
+                    action: () => actions.removeActivity(a.id),
+                  ),
+                ),
+            ],
+          );
+
+    final weightCard = Surface(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(context.tr('Weight'), style: theme.titleMedium),
+          ),
+          const SizedBox(height: 10),
+          if (latest == null) ...[
+            Text(context.tr('No weight logged yet'), style: theme.titleSmall),
+            const SizedBox(height: 2),
+            Text(
+              context.tr('Add a check-in to see how it moves over time.'),
+              style: theme.bodySmall?.copyWith(color: context.palette.muted),
+            ),
+          ] else ...[
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: weightText(latest.kg),
+                    style: theme.headlineMedium,
+                  ),
+                  TextSpan(text: ' $unit', style: theme.titleMedium),
+                ],
+              ),
+            ),
+            if (change != null)
+              Text(
+                change == 0
+                    ? context.tr('No change in the last 90 days')
+                    : context.tr('{p0} {p1} over the last 90 days', {
+                        'p0':
+                            '${change > 0 ? '+' : '−'}${context.number(double.parse(change.abs().toStringAsFixed(1)))}',
+                        'p1': unit,
+                      }),
+                style: theme.bodySmall?.copyWith(color: context.palette.muted),
+              ),
+            const SizedBox(height: 12),
+            WeightChart(weights: recentWeights, goalKg: goal.weightKg, us: us),
+          ],
+          const SizedBox(height: 14),
+          SecondaryButton(
+            context.tr('Log weight'),
+            icon: Icons.monitor_weight_outlined,
+            onPressed: () => askWeight(context, us: us),
+          ),
+          for (final w in journey.weights.reversed.take(4))
+            _Row(
+              icon: Icons.monitor_weight_outlined,
+              title: '${weightText(w.kg)} $unit',
+              subtitle: context
+                  .dateFormat('MMM d')
+                  .format(localTime(w.at, zone)),
+              menuLabel: context.tr('Weight entry actions'),
+              onRemove: () => remove(
+                context,
+                ref,
+                title: context.tr('Remove weight entry?'),
+                action: () => actions.removeWeight(w.id),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final goalsCard = Surface(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(context.tr('Your goals'), style: theme.titleMedium),
+          ),
+          const SizedBox(height: 8),
+          LedgerLine(
+            context.tr('Goal weight'),
+            goal.weightKg == null
+                ? context.tr('Not set')
+                : weightText(goal.weightKg!),
+            unit: goal.weightKg == null ? null : unit,
+          ),
+          const LedgerRule(),
+          LedgerLine(
+            context.tr('Daily burn goal'),
+            goal.dailyBurn == null
+                ? context.tr('Not set')
+                : context.number(goal.dailyBurn!),
+            unit: goal.dailyBurn == null ? null : kcal,
+          ),
+          const SizedBox(height: 14),
+          SecondaryButton(
+            context.tr('Set goals'),
+            icon: Icons.flag_outlined,
+            onPressed: () => askGoal(context, goal: goal, us: us),
+          ),
+        ],
+      ),
+    );
+
+    final disclaimer = const DisclaimerNotice(
+      text: 'Calories burned and weight are numbers you enter, and step burn is only an estimate. PlateWise does not suggest how much to burn or lose. For weight advice, speak to a healthcare professional.',
+    );
+
+    // Two columns when there is room, as on Intake: the day's burn and its
+    // history on the left, weight and goals on the right.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide =
+            box.maxWidth >= 860 &&
+            MediaQuery.textScalerOf(context).scale(14) <= 20;
+        if (!wide) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              burnCard,
+              const SizedBox(height: 14),
+              weekCard,
+              const SizedBox(height: 14),
+              weightCard,
+              const SizedBox(height: 14),
+              goalsCard,
+              if (activity != null) ...[const SizedBox(height: 28), activity],
+              const SizedBox(height: 24),
+              disclaimer,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      burnCard,
+                      const SizedBox(height: 14),
+                      weekCard,
+                      if (activity != null) ...[
+                        const SizedBox(height: 28),
+                        activity,
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      weightCard,
+                      const SizedBox(height: 14),
+                      goalsCard,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            disclaimer,
+          ],
+        );
+      },
     );
   }
 }
@@ -307,11 +420,17 @@ class _Row extends StatelessWidget {
 }
 
 /// Calories burned today as an orange ring that fills toward the daily burn
-/// goal. Without a goal the ring stays empty and says how to fill it.
+/// goal, with [ledger] beside it (under it when the card is narrow or the text
+/// large). Without a goal the ring stays empty.
 class _BurnRing extends StatelessWidget {
-  const _BurnRing({required this.burned, required this.goal});
+  const _BurnRing({
+    required this.burned,
+    required this.goal,
+    required this.ledger,
+  });
   final int burned;
   final int? goal;
+  final Widget ledger;
 
   @override
   Widget build(BuildContext context) {
@@ -353,36 +472,16 @@ class _BurnRing extends StatelessWidget {
         ),
       ),
     );
-    final detail = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (goal != null) ...[
-          Text(context.tr('Daily goal'), style: muted),
-          Text(context.number(goal!), style: style.headlineSmall),
-        ] else
-          Text(
-            context.tr('Set a daily burn goal to fill the ring.'),
-            style: muted,
-          ),
-      ],
-    );
     return LayoutBuilder(
-      builder: (context, box) => box.maxWidth >= size + 150
+      builder: (context, box) => box.maxWidth >= size + 200
           ? Row(
               children: [
                 ring,
-                const SizedBox(width: 28),
-                Expanded(child: detail),
+                const SizedBox(width: 32),
+                Expanded(child: ledger),
               ],
             )
-          : Column(
-              children: [
-                ring,
-                const SizedBox(height: 16),
-                Align(alignment: Alignment.centerLeft, child: detail),
-              ],
-            ),
+          : Column(children: [ring, const SizedBox(height: 18), ledger]),
     );
   }
 }

@@ -5,8 +5,8 @@ import '../../../core/theme/plate_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// Calories left today as one ring: the number in the middle, the label under
-/// it, and what was logged against the target below.
+/// Calories left today in one card: the ring with the number in the middle,
+/// then what was eaten against the target as a short ledger beside it.
 class CalorieSummary extends StatelessWidget {
   const CalorieSummary(this.log, {super.key});
   final DayLog log;
@@ -58,81 +58,109 @@ class CalorieSummary extends StatelessWidget {
         ),
       ),
     );
-    final stats = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final ledger = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Stat(context.tr('Eaten'), context.number(consumed)),
-        const SizedBox(height: 14),
+        LedgerLine(
+          context.tr('Eaten'),
+          context.number(consumed),
+          unit: context.tr('kcal'),
+        ),
+        const LedgerRule(),
         target == null
-            ? Text(context.tr('Set a target in Settings'), style: muted)
-            : _Stat(context.tr('Target'), context.number(target)),
-      ],
-    );
-    final ranges = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          log.logged
-              ? context.tr('Intake range · {p0} kcal', {'p0': log.intake.label})
-              : context.tr('Estimates appear after your first confirmed meal.'),
-          style: muted,
-        ),
-        if (target != null && log.logged)
-          Text(
-            context.tr('Remaining range · {p0} kcal', {
-              'p0': log.intake.remaining(target).label,
-            }),
-            style: muted,
-          ),
-      ],
-    );
-    // No card: the ring is the page's focus and needs no container. Beside the
-    // ring when there is room, under it when text is large or the screen narrow.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.tr('Daily calorie estimate'),
-          style: style.bodyMedium?.copyWith(color: context.palette.muted),
-        ),
-        const SizedBox(height: 14),
-        LayoutBuilder(
-          builder: (context, box) => box.maxWidth >= ringSize + 150
-              ? Row(
-                  children: [
-                    ring,
-                    const SizedBox(width: 28),
-                    Expanded(child: stats),
-                  ],
-                )
-              : Column(
-                  children: [
-                    ring,
-                    const SizedBox(height: 16),
-                    Align(alignment: Alignment.centerLeft, child: stats),
-                  ],
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  context.tr('Set a target in Settings'),
+                  style: muted,
                 ),
-        ),
-        const SizedBox(height: 14),
-        ranges,
+              )
+            : LedgerLine(
+                context.tr('Target'),
+                context.number(target),
+                unit: context.tr('kcal'),
+              ),
+        if (log.hasActivity) ...[
+          const LedgerRule(),
+          LedgerLine(
+            context.tr('Burned'),
+            context.number(log.burned),
+            unit: context.tr('kcal'),
+          ),
+        ],
       ],
     );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value);
-  final String label, value;
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: t.bodySmall?.copyWith(color: context.palette.muted)),
-        Text(value, style: t.headlineSmall),
-      ],
+    final note = log.logged
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('Intake range · {p0} kcal', {
+                  'p0': log.intake.label,
+                }),
+                style: muted,
+              ),
+              if (target != null)
+                Text(
+                  context.tr('Remaining range · {p0} kcal', {
+                    'p0': log.intake.remaining(target).label,
+                  }),
+                  style: muted,
+                ),
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: context.palette.muted,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.tr(
+                    'Estimates appear after your first confirmed meal.',
+                  ),
+                  style: muted,
+                ),
+              ),
+            ],
+          );
+    return Surface(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              context.tr('Daily calorie estimate'),
+              style: style.titleMedium,
+            ),
+          ),
+          const SizedBox(height: 18),
+          // Beside the ring when there is room, under it when text is large or
+          // the card narrow.
+          LayoutBuilder(
+            builder: (context, box) => box.maxWidth >= ringSize + 200
+                ? Row(
+                    children: [
+                      ring,
+                      const SizedBox(width: 32),
+                      Expanded(child: ledger),
+                    ],
+                  )
+                : Column(children: [ring, const SizedBox(height: 18), ledger]),
+          ),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: context.palette.line),
+          const SizedBox(height: 14),
+          note,
+        ],
+      ),
     );
   }
 }

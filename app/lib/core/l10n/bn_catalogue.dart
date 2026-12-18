@@ -307,6 +307,7 @@ const Map<String, String> bnCatalogue = {
   'High estimate (kcal)': 'আনুমানিক সর্বোচ্চ ক্যালরি',
   'Historical target': 'সেদিনের ক্যালরির লক্ষ্য',
   'Hydration': 'পানির হিসাব',
+  'Log your first meal': 'প্রথম খাবার যোগ করুন',
   'I couldn’t find a plausible portion and recipe adjustment within that budget. Try a different dish or increase the meal budget.': 'এই ক্যালরি বাজেটের মধ্যে বাস্তবসম্মত পরিমাণ ও রান্নার পরিবর্তন খুঁজে পাওয়া যায়নি। অন্য পদ দিয়ে চেষ্টা করুন অথবা বাজেট বাড়ান।',
   'IANA timezone': 'IANA টাইম জোন',
   'If you’re under 18, pregnant or breastfeeding, have eating-disorder concerns, or need an individualized nutrition plan, continue without a target and ask a qualified professional.': 'বয়স 18-এর কম হলে, গর্ভাবস্থায় বা শিশুকে বুকের দুধ খাওয়ানোর সময়, খাদ্যাভ্যাসজনিত ব্যাধি নিয়ে উদ্বেগ থাকলে কিংবা ব্যক্তিগত পুষ্টি পরিকল্পনার প্রয়োজন হলে ক্যালরির লক্ষ্য ছাড়াই এগিয়ে যান। একজন যোগ্য স্বাস্থ্য পেশাজীবীর পরামর্শ নিন।',

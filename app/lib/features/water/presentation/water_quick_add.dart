@@ -107,6 +107,7 @@ class WaterQuickAdd extends ConsumerWidget {
               for (final preset in [250, 500])
                 SecondaryButton(
                   context.tr('+{p0} ml', {'p0': preset}),
+                  color: context.palette.blue,
                   onPressed: state.busy
                       ? null
                       : () => add(context, ref, preset),
@@ -114,6 +115,7 @@ class WaterQuickAdd extends ConsumerWidget {
               if (!compact)
                 SecondaryButton(
                   context.tr('Custom'),
+                  color: context.palette.blue,
                   icon: Icons.add,
                   onPressed: state.busy
                       ? null
