@@ -62,7 +62,10 @@ Deno.test("the English summary fits one text part of 160 characters", () => {
 
 Deno.test("the Bangla summary uses Bangla digits and fits one part of 70 characters", () => {
   const text = buildSummary("bn", day);
-  assert.equal(text, "PlateWise ক্যাল:\nগ্রহণ ১৯৫০/২০০০\nখরচ ৪৫০/৫০০\nSTOP platewise to 21213");
+  assert.equal(
+    text,
+    "PlateWise ক্যাল:\nগ্রহণ ১৯৫০/২০০০\nখরচ ৪৫০/৫০০\nSTOP platewise to 21213",
+  );
   assert.ok([...buildSummary("bn", biggest)].length <= 70);
   // The opt-out command stays in Latin letters and digits, because it is typed as written.
   assert.ok(!/[0-9]/.test(text.replace(/STOP platewise to 21213/, "")));
