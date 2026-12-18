@@ -34,7 +34,10 @@ export type Candidate = {
   calorie_target: number | null;
   water_goal_ml: number;
   water_ml: number;
-  meals: { names: string[]; kcal: number }[];
+  /** Calories burned today by logged activity, and the daily burn goal if one is set. */
+  burned_kcal?: number;
+  burn_target?: number | null;
+  meals:{ names: string[]; kcal: number }[];
 };
 
 function check(error: { code?: string; message?: string } | null) {

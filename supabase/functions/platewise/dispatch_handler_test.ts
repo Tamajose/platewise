@@ -15,6 +15,8 @@ function person(overrides: Partial<Candidate> = {}): Candidate {
     water_goal_ml: 2000,
     water_ml: 500,
     meals: [{ names: ["Rice"], kcal: 600 }],
+    burned_kcal: 450,
+    burn_target: 500,
     ...overrides,
   };
 }
