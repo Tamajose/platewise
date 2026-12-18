@@ -38,47 +38,34 @@ Deno.test("numbers use separators, and Bangla digits in Bangla", () => {
   assert.equal(count(2100, "bn"), "২,১০০");
 });
 
-Deno.test("the summary lists meals and a total that counts every meal", () => {
-  const text = buildSummary("en", [
-    { names: ["Rice", "Chicken curry"], kcal: 640 },
-    { names: ["Banana"], kcal: 105 },
-  ], 2100);
+const day = { intake: 1950, intakeTarget: 2000, burned: 450, burnTarget: 500 };
+const biggest = { intake: 9999, intakeTarget: 5000, burned: 5000, burnTarget: 5000 };
+
+Deno.test("the summary gives intake and burn against their targets", () => {
   assert.equal(
-    text,
-    "PlateWise today:\nRice, Chicken curry 640\nBanana 105\nTotal 745 kcal (target 2,100)\nSend STOP platewise to 21213 to opt out.",
+    buildSummary("en", day),
+    "PlateWise today:\nTotal Intake 1950 kcal (target 2000)\nCalories Burned 450 kcal (target 500)\nSee the app for details.\nSend STOP platewise to 21213 to opt out.",
   );
 });
 
-Deno.test("a long day shows the largest meals and still totals all of them", () => {
-  const meals = Array.from({ length: 8 }, (_, i) => ({ names: ["Meal " + i], kcal: 100 + i }));
-  const text = buildSummary("en", meals, null);
-  assert.equal(text.split("\n").filter((line) => /^Meal \d \d+$/.test(line)).length, 5);
-  assert.ok(text.includes("+3 more"));
-  assert.ok(text.includes("Total 828 kcal\n"));
+Deno.test("a target that is not set is left out, and a quiet day still reports", () => {
+  const text = buildSummary("en", { intake: 0, intakeTarget: null, burned: 0, burnTarget: null });
+  assert.ok(text.includes("Total Intake 0 kcal\n"), text);
+  assert.ok(text.includes("Calories Burned 0 kcal\n"), text);
   assert.ok(!text.includes("target"));
-  assert.ok(text.includes("Meal 7 107"));
-  assert.ok(!text.includes("Meal 0 100"));
 });
 
-Deno.test("long food names are shortened", () => {
-  const text = buildSummary("en", [{ names: ["Grilled chicken with roasted vegetables"], kcal: 500 }], null);
-  assert.ok(text.includes("Grilled chicken wi.. 500"), text);
+Deno.test("the English summary fits one text part of 160 characters", () => {
+  assert.ok(buildSummary("en", day).length <= 160);
+  assert.ok(buildSummary("en", biggest).length <= 160, String(buildSummary("en", biggest).length));
 });
 
-Deno.test("a day with no meals says so", () => {
-  assert.equal(
-    buildSummary("en", [], 2000),
-    "PlateWise: No meals logged today. Send STOP platewise to 21213 to opt out.",
-  );
-  assert.ok(buildSummary("bn", [], 2000).includes("আজ কোনো খাবার লগ করা হয়নি"));
-});
-
-Deno.test("the Bangla summary uses Bangla digits and words", () => {
-  const text = buildSummary("bn", [{ names: ["ভাত"], kcal: 640 }], 2100);
-  assert.ok(text.includes("ভাত ৬৪০"));
-  assert.ok(text.includes("মোট ৬৪০ ক্যালরি (লক্ষ্য ২,১০০)"));
-  // The shortcode stays in Latin digits, because it is typed as written.
-  assert.ok(!/[0-9]/.test(text.replace(/STOP platewise|21213|PlateWise/g, "")));
+Deno.test("the Bangla summary uses Bangla digits and fits one part of 70 characters", () => {
+  const text = buildSummary("bn", day);
+  assert.equal(text, "PlateWise ক্যাল:\nগ্রহণ ১৯৫০/২০০০\nখরচ ৪৫০/৫০০\nSTOP platewise to 21213");
+  assert.ok([...buildSummary("bn", biggest)].length <= 70);
+  // The opt-out command stays in Latin letters and digits, because it is typed as written.
+  assert.ok(!/[0-9]/.test(text.replace(/STOP platewise to 21213/, "")));
 });
 
 Deno.test("the water reminder gives the amount against the goal", () => {

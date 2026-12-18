@@ -83,7 +83,8 @@ Deno.test("due people get their message, once", async () => {
   const body = await (await call(services, { kind: "summary" })).json();
   assert.equal(body.result.summary.sent, 1);
   assert.equal(sentMessages[0].to, "tel:8801712345678");
-  assert.ok(sentMessages[0].text.includes("Total 600 kcal (target 2,000)"));
+  assert.ok(sentMessages[0].text.includes("Total Intake 600 kcal (target 2000)"));
+  assert.ok(sentMessages[0].text.includes("Calories Burned 450 kcal (target 500)"));
   assert.deepEqual(finished, [{ uid: "u1", kind: "summary", status: "sent", code: undefined }]);
   // The same day is already reserved, so a second run sends nothing.
   const again = await (await call(services, { kind: "summary" })).json();
@@ -113,7 +114,7 @@ Deno.test("the water reminder says how much was logged", async () => {
 Deno.test("a person's language picks the wording", async () => {
   const { services, sentMessages } = setup([person({ language: "bn", meals: [] })]);
   await call(services, { kind: "summary" });
-  assert.ok(sentMessages[0].text.includes("আজ কোনো খাবার লগ করা হয়নি"));
+  assert.ok(sentMessages[0].text.includes("গ্রহণ ০/২০০০"));
 });
 
 Deno.test("a failed send is recorded and does not stop the others", async () => {

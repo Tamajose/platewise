@@ -3,7 +3,6 @@ import type { Language } from "./ports.ts";
 /** The wording of the consent the person agrees to. Change it when the wording changes. */
 export const consentVersion = "2026-12-01";
 
-export type MealLine = { names: string[]; kcal: number };
 export type Kind = "summary" | "water";
 
 /**
@@ -40,58 +39,49 @@ export function count(value: number, language: Language): string {
   return language === "bn" ? text.replace(/\d/g, (digit) => bangla[Number(digit)]) : text;
 }
 
-const maxMeals = 5;
-const maxName = 20;
-
-/** A meal's foods as one short label. */
-function label(meal: MealLine): string {
-  const joined = meal.names.join(", ").trim() || "Meal";
-  return joined.length > maxName ? joined.slice(0, maxName - 2).trimEnd() + ".." : joined;
-}
-
 const stop = {
   en: "Send STOP platewise to 21213 to opt out.",
   bn: "বন্ধ করতে 21213 নম্বরে STOP platewise পাঠান।",
 };
 
+/** What one day's message reports: calories eaten and burned, each with its target if there is one. */
+export type DaySummary = {
+  intake: number;
+  intakeTarget: number | null;
+  burned: number;
+  burnTarget: number | null;
+};
+
+/** A whole number with no separators, in Bangla digits for Bangla. Texts are short, so no commas. */
+function plain(value: number, language: Language): string {
+  const text = String(Math.round(value));
+  return language === "bn" ? text.replace(/\d/g, (digit) => bangla[Number(digit)]) : text;
+}
+
 /**
- * The end-of-day message: each meal with its calories, then the total. Only the
- * largest few meals are listed, because a long text costs more to send, and the
- * total always counts every meal.
+ * The end-of-day message: calories eaten and burned against their targets. It is
+ * written to fit one text part, which holds 160 characters in English and only
+ * 70 in Bangla, and it still fits at four-digit amounts. In Bangla each line
+ * reads eaten/target or burned/target.
  */
-export function buildSummary(
-  language: Language,
-  meals: readonly MealLine[],
-  target: number | null,
-): string {
-  if (meals.length === 0) {
-    return language === "bn"
-      ? `PlateWise: আজ কোনো খাবার লগ করা হয়নি। ${stop.bn}`
-      : `PlateWise: No meals logged today. ${stop.en}`;
-  }
-  const total = meals.reduce((sum, meal) => sum + meal.kcal, 0);
-  const shown = meals.length <= maxMeals
-    ? meals
-    : [...meals].sort((a, b) => b.kcal - a.kcal).slice(0, maxMeals);
-  const lines = shown.map((meal) => `${label(meal)} ${count(meal.kcal, language)}`);
-  const hidden = meals.length - shown.length;
-  if (hidden > 0) {
-    lines.push(language === "bn" ? `আরও ${count(hidden, language)}টি` : `+${hidden} more`);
-  }
+export function buildSummary(language: Language, day: DaySummary): string {
   if (language === "bn") {
-    const goal = target ? ` (লক্ষ্য ${count(target, language)})` : "";
+    const line = (name: string, amount: number, target: number | null) =>
+      `${name} ${plain(amount, language)}` + (target ? `/${plain(target, language)}` : "");
     return [
-      "PlateWise আজ:",
-      ...lines,
-      `মোট ${count(total, language)} ক্যালরি${goal}`,
-      stop.bn,
+      "PlateWise ক্যাল:",
+      line("গ্রহণ", day.intake, day.intakeTarget),
+      line("খরচ", day.burned, day.burnTarget),
+      "STOP platewise to 21213",
     ].join("\n");
   }
-  const goal = target ? ` (target ${count(target, language)})` : "";
+  const line = (name: string, amount: number, target: number | null) =>
+    `${name} ${plain(amount, language)} kcal` + (target ? ` (target ${plain(target, language)})` : "");
   return [
     "PlateWise today:",
-    ...lines,
-    `Total ${count(total, language)} kcal${goal}`,
+    line("Total Intake", day.intake, day.intakeTarget),
+    line("Calories Burned", day.burned, day.burnTarget),
+    "See the app for details.",
     stop.en,
   ].join("\n");
 }

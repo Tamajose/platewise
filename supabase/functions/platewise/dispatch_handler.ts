@@ -41,7 +41,12 @@ const reply = (status: number, body: Record<string, unknown>) =>
 
 const message = (kind: Kind, person: Candidate) =>
   kind === "summary"
-    ? buildSummary(person.language, person.meals, person.calorie_target)
+    ? buildSummary(person.language, {
+      intake: person.meals.reduce((sum, meal) => sum + meal.kcal, 0),
+      intakeTarget: person.calorie_target,
+      burned: person.burned_kcal ?? 0,
+      burnTarget: person.burn_target ?? null,
+    })
     : buildWaterReminder(person.language, person.water_ml, person.water_goal_ml);
 
 /**
