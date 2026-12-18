@@ -9,6 +9,8 @@ const Map<String, String> bnCatalogue = {
   'Eaten': 'খাওয়া হয়েছে',
   'Target': 'লক্ষ্য',
   'You': 'আপনি',
+  'Track': 'ট্র্যাক',
+  'Eat': 'খাওয়া',
   'This week': 'এই সপ্তাহ',
   'See your weekly progress': 'আপনার সাপ্তাহিক অগ্রগতি দেখুন',
   'Your last seven days': 'গত সাত দিন',

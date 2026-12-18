@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:platewise/app/app.dart';
+import 'package:platewise/app/sidebar.dart';
 import 'package:platewise/app/entry_route.dart';
 import 'package:platewise/core/data/demo/demo_store.dart';
 import 'package:platewise/core/domain/domain.dart';
@@ -268,7 +269,7 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(), width: 1300);
-      final rail = find.byType(NavigationRail);
+      final rail = find.byType(AppSidebar);
       expect(
         find.descendant(of: rail, matching: find.text('PlateWise')),
         findsOneWidget,
@@ -295,7 +296,7 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(), width: 1300);
-      final rail = find.byType(NavigationRail);
+      final rail = find.byType(AppSidebar);
       await tester.tap(
         find.descendant(of: rail, matching: find.text('Log meal')),
       );
@@ -307,7 +308,7 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(), width: 1300);
-      final rail = find.byType(NavigationRail);
+      final rail = find.byType(AppSidebar);
       Finder inRail(String text) =>
           find.descendant(of: rail, matching: find.text(text));
       for (final label in [
@@ -324,7 +325,10 @@ void main() {
       ]) {
         expect(inRail(label), findsOneWidget, reason: label);
       }
-      expect(tester.widget<NavigationRail>(rail).destinations, hasLength(9));
+      expect(
+        find.descendant(of: rail, matching: find.byType(SidebarRow)),
+        findsNWidgets(9),
+      );
       expect(inRail('You'), findsNothing);
     });
 
@@ -332,33 +336,29 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(), width: 1300);
-      final rail = find.byType(NavigationRail);
-      for (final (label, index) in [
-        ('Settings', 8),
-        ('Export stats', 7),
-        ('Find a nutritionist', 6),
-        ('Profile and goals', 5),
-        ('Text messages', 4),
-        ('Progress', 3),
-        ('Nearby', 2),
+      final rail = find.byType(AppSidebar);
+      for (final label in [
+        'Settings',
+        'Export stats',
+        'Find a nutritionist',
+        'Profile and goals',
+        'Text messages',
+        'Progress',
+        'Nearby',
       ]) {
         await tester.tap(find.descendant(of: rail, matching: find.text(label)));
         await tester.pumpAndSettle();
         // The sidebar is still there and marks the page, and the language
         // switcher is not repeated in the page's own bar.
-        expect(find.byType(NavigationRail), findsOneWidget, reason: label);
-        expect(
-          tester.widget<NavigationRail>(rail).selectedIndex,
-          index,
-          reason: label,
-        );
+        expect(find.byType(AppSidebar), findsOneWidget, reason: label);
+        expect(selectedRow(tester), label);
         expect(find.byType(LanguageSwitchButton), findsOneWidget);
         expect(find.byType(AppBar), findsNothing, reason: label);
         await tester.tap(
           find.descendant(of: rail, matching: find.text('Today')),
         );
         await tester.pumpAndSettle();
-        expect(tester.widget<NavigationRail>(rail).selectedIndex, 0);
+        expect(selectedRow(tester), 'Today');
       }
     });
 
@@ -366,17 +366,17 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(), width: 1300);
-      final before = tester.element(find.byType(NavigationRail));
+      final before = tester.element(find.byType(AppSidebar));
       for (final label in ['Settings', 'Text messages', 'Progress', 'Today']) {
         await tester.tap(
           find.descendant(
-            of: find.byType(NavigationRail),
+            of: find.byType(AppSidebar),
             matching: find.text(label),
           ),
         );
         await tester.pumpAndSettle();
       }
-      expect(tester.element(find.byType(NavigationRail)), same(before));
+      expect(tester.element(find.byType(AppSidebar)), same(before));
     });
 
     testWidgets('on a phone Progress keeps a back arrow to the tab', (
@@ -386,7 +386,7 @@ void main() {
       await tester.tap(find.text('This week'));
       await tester.pumpAndSettle();
       expect(find.text('Intake and target'), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(AppSidebar), findsNothing);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.text('This week'), findsOneWidget);
@@ -398,12 +398,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(AppSidebar), findsNothing);
     });
 
     testWidgets('a wide window uses the side rail', (tester) async {
       await show(tester, overview(), width: 1300);
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(AppSidebar), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
     });
 
@@ -411,22 +411,13 @@ void main() {
       tester,
     ) async {
       await show(tester, overview(), width: 1300);
-      expect(
-        tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
-        isTrue,
-      );
+      expect(find.text('Settings'), findsOneWidget);
       await tester.tap(find.byTooltip('Collapse sidebar'));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
-        isFalse,
-      );
+      expect(find.text('Settings'), findsNothing);
       await tester.tap(find.byTooltip('Expand sidebar'));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
-        isTrue,
-      );
+      expect(find.text('Settings'), findsOneWidget);
     });
 
     testWidgets('a failed start shows the reason and retries', (tester) async {
@@ -458,3 +449,9 @@ void main() {
     });
   });
 }
+
+/// The name of the sidebar row marked as the current page.
+String selectedRow(WidgetTester tester) => tester
+    .widgetList<SidebarRow>(find.byType(SidebarRow))
+    .singleWhere((row) => row.selected)
+    .label;
