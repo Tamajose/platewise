@@ -46,13 +46,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Routes.plans, builder: (_, _) => const PlansScreen()),
-      GoRoute(
-        path: Routes.nutritionists,
-        builder: (context, _) => Standalone(
-          title: context.tr('Nutritionists'),
-          body: const NutritionistsScreen(),
-        ),
-      ),
       // Each main screen is a branch that stays alive while another is open,
       // so switching keeps scroll position and typed text, and eases between
       // screens instead of cutting.
@@ -94,16 +87,62 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: Routes.me, builder: (_, _) => const MeScreen()),
             ],
           ),
+          // The wide layout lists these in the sidebar beside the four tabs,
+          // so they share its shell and the sidebar stays put. On a phone
+          // they are reached from Today and You and open with a back arrow.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.progress,
+                builder: (context, _) => Standalone(
+                  title: context.tr('Progress'),
+                  body: const ProgressScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Routes.sms, builder: (_, _) => const SmsScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.settings,
+                builder: (_, _) => const SettingsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.profile,
+                builder: (_, _) =>
+                    ProfileScreen(account: () => const AccountSection()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.nutritionists,
+                builder: (context, _) => Standalone(
+                  title: context.tr('Nutritionists'),
+                  body: const NutritionistsScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.export,
+                builder: (_, _) => const ExportScreen(),
+              ),
+            ],
+          ),
         ],
-      ),
-      // Reached from Today's weekly card and from You, so it is a screen of
-      // its own with a back arrow, not a tab.
-      GoRoute(
-        path: Routes.progress,
-        builder: (context, _) => Standalone(
-          title: context.tr('Progress'),
-          body: const ProgressScreen(),
-        ),
       ),
       GoRoute(
         path: Routes.menuReview,
@@ -119,12 +158,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.water, builder: (_, _) => const WaterScreen()),
       GoRoute(
-        path: Routes.profile,
-        builder: (_, _) => ProfileScreen(account: () => const AccountSection()),
-      ),
-      GoRoute(path: Routes.export, builder: (_, _) => const ExportScreen()),
-      GoRoute(path: Routes.sms, builder: (_, _) => const SmsScreen()),
-      GoRoute(
         path: Routes.correction,
         builder: (_, _) => const CorrectionScreen(),
       ),
@@ -134,7 +167,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           initialSignIn: state.uri.queryParameters['mode'] == 'signin',
         ),
       ),
-      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
     ],
   );
   ref.onDispose(router.dispose);

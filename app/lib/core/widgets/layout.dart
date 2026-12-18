@@ -148,17 +148,23 @@ class Standalone extends StatelessWidget {
   final bool brand;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: PlateAppBar(
-      title: brand
-          ? const Wordmark()
-          : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      actions: [
-        ...?actions,
-        if (context
-                .findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
-            null) ...const [LanguageSwitchButton(), ThemeSwitchButton()],
-      ],
-    ),
+    // Beside the sidebar the page has its own heading and the sidebar already
+    // carries the brand, language and appearance buttons, so no bar.
+    appBar: FramedBySidebar.of(context)
+        ? null
+        : PlateAppBar(
+            title: brand
+                ? const Wordmark()
+                : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            actions: [
+              ...?actions,
+              if (context
+                      .findAncestorWidgetOfExactType<
+                        UncontrolledProviderScope
+                      >() !=
+                  null) ...const [LanguageSwitchButton(), ThemeSwitchButton()],
+            ],
+          ),
     body: body,
     bottomNavigationBar: bottom == null ? null : BottomAction(child: bottom!),
   );
@@ -213,3 +219,21 @@ class Surface extends StatelessWidget {
     child: child,
   );
 }
+
+/// Marks a page that sits beside the wide layout's sidebar, which already has
+/// the language and appearance buttons, so the page's own bar leaves them out.
+class FramedBySidebar extends InheritedWidget {
+  const FramedBySidebar({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FramedBySidebar>() != null;
+
+  @override
+  bool updateShouldNotify(FramedBySidebar oldWidget) => false;
+}
+
+/// Wide enough for the sidebar, and the text is not enlarged so far that it
+/// would not fit.
+bool useSidebar(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 1000 &&
+    MediaQuery.textScalerOf(context).scale(14) <= 20;

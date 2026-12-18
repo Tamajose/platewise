@@ -20,55 +20,61 @@ class MeScreen extends ConsumerWidget {
     final demo = ref.watch(sessionRepositoryProvider).isDemo;
     // The list never waits on the account; only sign out needs it.
     final account = demo ? null : ref.watch(accountProvider).value;
+    // The wide layout lists every page in its sidebar, so there the page has
+    // only sign out.
+    final inSidebar = useSidebar(context);
     return PageScroll(
       children: [
         PageHeading(context.tr('You')),
         const SizedBox(height: 14),
-        Material(
-          type: MaterialType.transparency,
-          child: Column(
-            children: [
-              _Link(
-                icon: Icons.person_outline_rounded,
-                title: context.tr('Profile and goals'),
-                detail: context.tr('Account, body measures and daily targets'),
-                onTap: () => context.push(Routes.profile),
-              ),
-              _Link(
-                icon: Icons.insights_outlined,
-                title: context.tr('Progress'),
-                detail: context.tr('Your last seven days'),
-                onTap: () => context.push(Routes.progress),
-              ),
-              _Link(
-                icon: Icons.sms_outlined,
-                title: context.tr('Text messages'),
-                detail: context.tr('Daily summary and water reminders'),
-                onTap: () => context.push(Routes.sms),
-              ),
-              _Link(
-                icon: Icons.medical_services_outlined,
-                title: context.tr('Find a nutritionist'),
-                detail: context.tr('Coming soon'),
-                onTap: () => context.push(Routes.nutritionists),
-              ),
-              _Link(
-                icon: Icons.file_download_outlined,
-                title: context.tr('Export stats'),
-                detail: context.tr(
-                  'Daily calories, water and activity as a spreadsheet',
+        if (!inSidebar)
+          Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
+                _Link(
+                  icon: Icons.person_outline_rounded,
+                  title: context.tr('Profile and goals'),
+                  detail: context.tr(
+                    'Account, body measures and daily targets',
+                  ),
+                  onTap: () => context.push(Routes.profile),
                 ),
-                onTap: () => context.push(Routes.export),
-              ),
-              _Link(
-                icon: Icons.settings_outlined,
-                title: context.tr('Settings'),
-                detail: context.tr('Appearance, data and deletion'),
-                onTap: () => context.push(Routes.settings),
-              ),
-            ],
+                _Link(
+                  icon: Icons.insights_outlined,
+                  title: context.tr('Progress'),
+                  detail: context.tr('Your last seven days'),
+                  onTap: () => context.push(Routes.progress),
+                ),
+                _Link(
+                  icon: Icons.sms_outlined,
+                  title: context.tr('Text messages'),
+                  detail: context.tr('Daily summary and water reminders'),
+                  onTap: () => context.push(Routes.sms),
+                ),
+                _Link(
+                  icon: Icons.medical_services_outlined,
+                  title: context.tr('Find a nutritionist'),
+                  detail: context.tr('Coming soon'),
+                  onTap: () => context.push(Routes.nutritionists),
+                ),
+                _Link(
+                  icon: Icons.file_download_outlined,
+                  title: context.tr('Export stats'),
+                  detail: context.tr(
+                    'Daily calories, water and activity as a spreadsheet',
+                  ),
+                  onTap: () => context.push(Routes.export),
+                ),
+                _Link(
+                  icon: Icons.settings_outlined,
+                  title: context.tr('Settings'),
+                  detail: context.tr('Appearance, data and deletion'),
+                  onTap: () => context.push(Routes.settings),
+                ),
+              ],
+            ),
           ),
-        ),
         if (account != null) ...[
           const SizedBox(height: 24),
           SecondaryButton(

@@ -303,21 +303,102 @@ void main() {
       expect(find.text('What did you eat?'), findsOneWidget);
     });
 
-    testWidgets('the side rail keeps the phone structure: Today, Decide, '
-        'Nearby, You, with Log and no Progress tab', (tester) async {
+    testWidgets('the side rail lists every page, with Log meal above them', (
+      tester,
+    ) async {
       await show(tester, overview(), width: 1300);
       final rail = find.byType(NavigationRail);
       Finder inRail(String text) =>
           find.descendant(of: rail, matching: find.text(text));
-      for (final label in ['Today', 'Decide', 'Nearby', 'You', 'Log meal']) {
+      for (final label in [
+        'Log meal',
+        'Today',
+        'Decide',
+        'Nearby',
+        'Progress',
+        'Text messages',
+        'Profile and goals',
+        'Find a nutritionist',
+        'Export stats',
+        'Settings',
+      ]) {
         expect(inRail(label), findsOneWidget, reason: label);
       }
-      expect(inRail('Progress'), findsNothing);
-      expect(tester.widget<NavigationRail>(rail).destinations, hasLength(4));
-      await tester.tap(inRail('You'));
+      expect(tester.widget<NavigationRail>(rail).destinations, hasLength(9));
+      expect(inRail('You'), findsNothing);
+    });
+
+    testWidgets('each page opens beside the sidebar, which marks it', (
+      tester,
+    ) async {
+      await show(tester, overview(), width: 1300);
+      final rail = find.byType(NavigationRail);
+      for (final (label, index) in [
+        ('Settings', 8),
+        ('Export stats', 7),
+        ('Find a nutritionist', 6),
+        ('Profile and goals', 5),
+        ('Text messages', 4),
+        ('Progress', 3),
+        ('Nearby', 2),
+      ]) {
+        await tester.tap(find.descendant(of: rail, matching: find.text(label)));
+        await tester.pumpAndSettle();
+        // The sidebar is still there and marks the page, and the language
+        // switcher is not repeated in the page's own bar.
+        expect(find.byType(NavigationRail), findsOneWidget, reason: label);
+        expect(
+          tester.widget<NavigationRail>(rail).selectedIndex,
+          index,
+          reason: label,
+        );
+        expect(find.byType(LanguageSwitchButton), findsOneWidget);
+        expect(find.byType(AppBar), findsNothing, reason: label);
+        await tester.tap(
+          find.descendant(of: rail, matching: find.text('Today')),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.widget<NavigationRail>(rail).selectedIndex, 0);
+      }
+    });
+
+    testWidgets('the sidebar is one and the same while moving between pages', (
+      tester,
+    ) async {
+      await show(tester, overview(), width: 1300);
+      final before = tester.element(find.byType(NavigationRail));
+      for (final label in ['Settings', 'Text messages', 'Progress', 'Today']) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationRail),
+            matching: find.text(label),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(tester.element(find.byType(NavigationRail)), same(before));
+    });
+
+    testWidgets('on a phone Progress keeps a back arrow to the tab', (
+      tester,
+    ) async {
+      await show(tester, overview());
+      await tester.tap(find.text('This week'));
       await tester.pumpAndSettle();
-      expect(find.text('Profile and goals'), findsOneWidget);
-      expect(tester.widget<NavigationRail>(rail).selectedIndex, 3);
+      expect(find.text('Intake and target'), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+    });
+
+    testWidgets('on a phone those pages have no sidebar', (tester) async {
+      await show(tester, overview());
+      await tester.tap(find.text('You').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationRail), findsNothing);
     });
 
     testWidgets('a wide window uses the side rail', (tester) async {
